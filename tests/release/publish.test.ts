@@ -159,7 +159,8 @@ describe("npm publish layout", () => {
     expect(release).toContain("changesets/action@v1");
     expect(release).toContain("publish: pnpm release");
     expect(release).toContain("version: pnpm version-packages");
-    expect(release).toContain("createGithubReleases: true");
+    expect(release).toContain("createGithubReleases: false");
+    expect(release).toContain("node scripts/public-sdk-releases.mjs");
     expect(release).toContain("packages: write");
     expect(release).toContain("NPM_TOKEN:");
     expect(readme).toContain(
