@@ -73,12 +73,25 @@ describe("public SDK GitHub releases", () => {
     expect(plan?.body).toContain(
       "https://github.com/larkxai/larkx/blob/main/packages/react-native/CHANGELOG.md",
     );
-    expect(plan?.body).toContain("## New capabilities");
-    expect(plan?.body).toContain("## Improvements");
     expect(plan?.body).toContain("## Bug fixes");
-    expect(plan?.body).toContain("## Breaking changes");
-    expect(plan?.body).toContain("None recorded in this version's changelog.");
+    expect(plan?.body).not.toContain("## New capabilities");
+    expect(plan?.body).not.toContain("## Improvements");
+    expect(plan?.body).not.toContain("## Breaking changes");
+    expect(plan?.body).not.toContain("None recorded");
     expect(plan?.body).not.toContain("A2A protocol 1.0");
+  });
+
+  it("keeps a minor release on its changelog capabilities", () => {
+    const plan = planPublicSdkReleases(
+      [{ name: "@larkxai/react-native", version: "0.3.0" }],
+      readSdkChangelog,
+    )[0];
+    expect(plan?.body).toContain("## New capabilities");
+    expect(plan?.body).toContain(
+      "A2A is the planned interoperability protocol and is not implemented",
+    );
+    expect(plan?.body).not.toContain("## Bug fixes");
+    expect(plan?.body).not.toContain("None recorded");
   });
 
   it("keeps a future SDK off Latest unless that SDK is configured to take it", () => {
@@ -185,9 +198,17 @@ describe("public SDK GitHub releases", () => {
   it("creates GitHub Releases from the public SDK step, not for every package", () => {
     const release = readFileSync(join(root, ".github/workflows/release.yml"), "utf8");
     expect(release).toContain("createGithubReleases: false");
-    expect(release).toContain("node scripts/public-sdk-releases.mjs");
-    expect(release).toContain("PUBLISHED_PACKAGES:");
     expect(release).toContain("publish: pnpm release");
     expect(release).toContain('NPM_CONFIG_PROVENANCE: "true"');
+    expect(release).toContain("GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}");
+    const publishJob = release.slice(0, release.indexOf("public-sdk-releases:"));
+    const releaseJob = release.slice(release.indexOf("public-sdk-releases:"));
+    expect(publishJob).not.toContain("public-sdk-releases.mjs");
+    expect(publishJob).toContain("NPM_TOKEN:");
+    expect(releaseJob).toContain("node scripts/public-sdk-releases.mjs");
+    expect(releaseJob).toContain("GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}");
+    expect(releaseJob).toContain("workflow_dispatch");
+    expect(releaseJob).not.toContain("NPM_TOKEN");
+    expect(releaseJob).not.toContain("pnpm release");
   });
 });
