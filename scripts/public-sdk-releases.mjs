@@ -20,7 +20,11 @@ export const publicSdks = [
 
 const docsUrl = "https://docs.larkx.ai";
 const websiteUrl = "https://larkx.ai";
-const noneRecorded = "None recorded in this version's changelog.";
+const changeSections = [
+  ["New capabilities", "Minor Changes"],
+  ["Bug fixes", "Patch Changes"],
+  ["Breaking changes", "Major Changes"],
+];
 
 export function parsePublishedPackages(value) {
   if (value == null || value.trim() === "") return [];
@@ -72,37 +76,16 @@ function subsections(section) {
   return result;
 }
 
-function recorded(sections, heading) {
-  const value = sections.get(heading);
-  return value && value.length > 0 ? value : noneRecorded;
-}
-
 export function releaseBody(sdk, version, section) {
   const sections = subsections(section);
   const changelogUrl = `https://github.com/larkxai/larkx/blob/main/${sdk.changelogPath}`;
-  return [
-    `${sdk.title} v${version} (${sdk.name}).`,
-    "",
-    "## Summary",
-    "",
-    `${sdk.title} v${version}.`,
-    "",
-    "## New capabilities",
-    "",
-    recorded(sections, "Minor Changes"),
-    "",
-    "## Improvements",
-    "",
-    noneRecorded,
-    "",
-    "## Bug fixes",
-    "",
-    recorded(sections, "Patch Changes"),
-    "",
-    "## Breaking changes",
-    "",
-    recorded(sections, "Major Changes"),
-    "",
+  const lines = [`${sdk.title} v${version}.`, ""];
+  for (const [heading, source] of changeSections) {
+    const value = sections.get(source);
+    if (!value) continue;
+    lines.push(`## ${heading}`, "", value, "");
+  }
+  lines.push(
     "## Installation",
     "",
     "```sh",
@@ -121,7 +104,8 @@ export function releaseBody(sdk, version, section) {
     "",
     changelogUrl,
     "",
-  ].join("\n");
+  );
+  return lines.join("\n");
 }
 
 function compareVersions(left, right) {

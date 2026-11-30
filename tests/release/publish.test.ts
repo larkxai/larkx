@@ -163,6 +163,8 @@ describe("npm publish layout", () => {
     expect(release).toContain("node scripts/public-sdk-releases.mjs");
     expect(release).toContain("packages: write");
     expect(release).toContain("NPM_TOKEN:");
+    expect(release).toContain('NPM_CONFIG_PROVENANCE: "true"');
+    expect(release).toContain("GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}");
     expect(readme).toContain(
       "https://github.com/larkxai/larkx/actions/workflows/ci.yml/badge.svg?branch=main",
     );
