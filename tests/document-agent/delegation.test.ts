@@ -22,9 +22,12 @@ import {
   defineTool,
   localAgent,
   sqlite,
+  type Agent,
   type JsonSchema,
+  type LocalAgent,
   type Model,
   type Runtime,
+  type Tool,
 } from "../../packages/host/src/runtime.js";
 
 const openRuntimes: Runtime[] = [];
@@ -239,31 +242,35 @@ async function openAssistant(
     },
   });
   openRuntimes.push(runtime);
-  const bound = bindDocumentAgents(createMemoryDocuments(documents), results, {
-    model,
-    defineTool: (tool) =>
-      defineTool({
-        name: tool.name,
-        description: tool.description,
-        effects: tool.effects,
-        schema: tool.schema as JsonSchema,
-        handler: (input, context) => tool.handler(input as Json, context),
-      }),
-    localAgent: (agent, spec) =>
-      localAgent(agent, { description: spec.description, schema: spec.schema as JsonSchema }),
-    createAgent: (plan) =>
-      runtime.createAgent({
-        name: plan.name,
-        version: plan.version,
-        instructions: plan.instructions,
-        model,
-        tools: [...plan.tools],
-        agents: [...plan.agents],
-        maxIterations: plan.maxIterations,
-        maxToolCalls: plan.maxToolCalls,
-        maxContextChars: plan.maxContextChars,
-      }),
-  });
+  const bound = bindDocumentAgents<Tool, LocalAgent, Agent>(
+    createMemoryDocuments(documents),
+    results,
+    {
+      model,
+      defineTool: (tool) =>
+        defineTool({
+          name: tool.name,
+          description: tool.description,
+          effects: tool.effects,
+          schema: tool.schema as JsonSchema,
+          handler: (input, context) => tool.handler(input as Json, context),
+        }),
+      localAgent: (agent, spec) =>
+        localAgent(agent, { description: spec.description, schema: spec.schema as JsonSchema }),
+      createAgent: (plan) =>
+        runtime.createAgent({
+          name: plan.name,
+          version: plan.version,
+          instructions: plan.instructions,
+          model,
+          tools: [...plan.tools],
+          agents: [...plan.agents],
+          maxIterations: plan.maxIterations,
+          maxToolCalls: plan.maxToolCalls,
+          maxContextChars: plan.maxContextChars,
+        }),
+    },
+  );
   return { runtime, orchestrator: bound.orchestrator };
 }
 
