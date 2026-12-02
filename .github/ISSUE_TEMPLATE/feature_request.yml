@@ -1,0 +1,19 @@
+name: Feature request
+description: A gap in on-device execution that the public SDK does not cover.
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem are you solving?
+      description: Describe the device, offline, or recovery situation. A request for a second server-side agent framework, a model host, or an inference engine needs a specific on-device requirement.
+    validations:
+      required: true
+  - type: textarea
+    id: tried
+    attributes:
+      label: What did you try?
+      description: Include the SDK version and whether an existing integration already covers it.
+    validations:
+      required: false

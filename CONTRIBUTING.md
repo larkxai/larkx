@@ -1,6 +1,6 @@
 # Contributing
 
-LarkX is Apache-2.0. Keep the C++ execution engine correct before adding surface area.
+LarkX is Apache-2.0. Keep the C++ execution engine correct before adding surface area. Community expectations are in [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md). Report a vulnerability through [SECURITY.md](SECURITY.md), not a public issue.
 
 ## Setup
 

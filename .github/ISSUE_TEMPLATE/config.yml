@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Documentation
+    url: https://docs.larkx.ai
+    about: Installation, tutorials, and the API reference for @larkxai/react-native.
+  - name: Security vulnerability
+    url: https://github.com/larkxai/larkx/blob/main/SECURITY.md
+    about: Report a vulnerability privately. Do not open a public issue for an unfixed vulnerability.

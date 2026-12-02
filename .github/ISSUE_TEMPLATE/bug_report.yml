@@ -1,0 +1,49 @@
+name: Bug report
+description: Something in the public SDK or the on-device runtime does not behave as documented.
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Do not include model prompts, credentials, or production data. Report an unfixed vulnerability through SECURITY.md, not this form.
+  - type: input
+    id: version
+    attributes:
+      label: Package and version
+      description: The public package is @larkxai/react-native. Include the version you installed.
+      placeholder: "@larkxai/react-native 0.4.1"
+    validations:
+      required: true
+  - type: dropdown
+    id: platform
+    attributes:
+      label: Where it ran
+      options:
+        - iOS
+        - Android
+        - Both iOS and Android
+        - Development host in this repository
+        - Not sure
+    validations:
+      required: true
+  - type: textarea
+    id: happened
+    attributes:
+      label: What happened
+      description: Include the error text and whether the run was recovered, blocked, or lost.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Minimal reproduction
+      description: A short agent definition or the steps from a public example. Leave out private prompts and data.
+    validations:
+      required: true
