@@ -12,6 +12,8 @@ Register the definition again after a process restart before resuming a run. The
 
 The label is not a proof. An idempotent tool still has to use the operation id.
 
+A local child agent is a separate run. The parent step uses execution target `agent` and request kind `LARKX_REQUEST_LOCAL_AGENT`. The host drives the child, then submits with no result body. The core copies the child run's stored output. See [local-agents.md](local-agents.md).
+
 LarkX is this on-device agent runtime. It does not offer a general server workflow function, caller-supplied step keys, or a second loop.
 
 ## Product boundary

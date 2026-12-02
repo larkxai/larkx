@@ -41,6 +41,7 @@ const RequestKind = {
   Cancelled: 8,
   Paused: 9,
   Delegate: 10,
+  LocalAgent: 11,
 } as const;
 
 export interface SqliteStorage {
@@ -78,6 +79,13 @@ export interface ToolContext {
   readonly stepKey: string;
   readonly callId: string;
   readonly signal: AbortSignal;
+}
+
+export interface LocalAgent {
+  readonly name: string;
+  readonly version: number;
+  readonly description: string;
+  readonly schema: JsonSchema;
 }
 
 export interface Tool {
@@ -244,6 +252,12 @@ export interface AgentOptions {
   readonly model: Model;
   readonly instructions: string;
   readonly tools?: readonly Tool[];
+  /**
+   * Local child agents this agent may delegate to. Delegation is a child run,
+   * not a tool call. Register each child with `createAgent` before the parent
+   * starts. The same model instance may be shared.
+   */
+  readonly agents?: readonly LocalAgent[];
   /** Registered remote agents. A non-empty list authorizes remote delegation. */
   readonly remoteAgents?: readonly RemoteAgent[];
   readonly maxIterations?: number;
@@ -289,7 +303,9 @@ export interface HostEvent {
     | "remote-response"
     | "remote-waiting"
     | "remote-input-required"
-    | "remote-auth-required";
+    | "remote-auth-required"
+    | "agent-requested"
+    | "agent-committed";
   readonly runId: string;
   readonly stepKey?: string;
   /** Registered tool or remote agent name for this observation, when the runtime named one. */
@@ -301,6 +317,9 @@ export interface HostEvent {
   readonly outcome?: string;
   readonly taskId?: string;
   readonly contextId?: string;
+  readonly childRunId?: string;
+  readonly invocationId?: string;
+  readonly resumed?: boolean;
   readonly prompt?: string;
   readonly waitingFor?: string;
   readonly atMs: number;
@@ -338,6 +357,7 @@ interface RegisteredAgent {
   readonly model: Model;
   readonly tools: ReadonlyMap<string, Tool>;
   readonly remotes: ReadonlyMap<string, RemoteAgent>;
+  readonly locals: ReadonlyMap<string, LocalAgent>;
 }
 
 type Settlement =
@@ -394,6 +414,31 @@ export function defineTool(definition: {
     effects: definition.effects,
     ...(definition.retry !== undefined ? { retry: definition.retry } : {}),
     handler,
+  };
+}
+
+/** Names a registered local agent the parent may delegate to. */
+export function localAgent(
+  agent: { readonly name: string; readonly version: number },
+  definition: { readonly description: string; readonly schema: JsonSchema },
+): LocalAgent {
+  if (!AGENT_NAME.test(agent.name)) {
+    throw invalid(`Agent name "${agent.name}" must match ${AGENT_NAME.source}.`);
+  }
+  if (!Number.isInteger(agent.version) || agent.version < 1) {
+    throw invalid("Agent version must be an integer greater than or equal to 1.");
+  }
+  if (definition.description.trim().length === 0) {
+    throw invalid(`Local agent "${agent.name}" needs a description.`);
+  }
+  if (definition.schema.type !== "object") {
+    throw invalid(`Local agent "${agent.name}" input schema must be an object.`);
+  }
+  return {
+    name: agent.name,
+    version: agent.version,
+    description: definition.description.trim(),
+    schema: definition.schema,
   };
 }
 
@@ -575,6 +620,16 @@ export class Runtime {
       }
       remotes.set(remote.name, remote);
     }
+    const locals = new Map<string, LocalAgent>();
+    for (const local of options.agents ?? []) {
+      if (tools.has(local.name) || remotes.has(local.name) || locals.has(local.name)) {
+        throw invalid(`Local agent "${local.name}" collides with another capability.`);
+      }
+      if (local.name === options.name) {
+        throw invalid(`Local agent "${local.name}" cannot delegate to itself.`);
+      }
+      locals.set(local.name, local);
+    }
     const key = agentKey(options.name, options.version);
     if (this.agents.has(key)) {
       throw invalid(
@@ -587,6 +642,7 @@ export class Runtime {
       model: options.model,
       tools,
       remotes,
+      locals,
     };
     this.agents.set(key, registered);
     const ready = this.call("registerAgent", {
@@ -615,6 +671,12 @@ export class Runtime {
         modelInitialIntervalMs: options.modelRetry?.initialIntervalMs ?? -1,
         modelMaxIntervalMs: options.modelRetry?.maxIntervalMs ?? -1,
         modelBackoff: options.modelRetry?.backoff ?? "",
+        localAgents: [...locals.values()].map((local) => ({
+          name: local.name,
+          version: local.version,
+          description: local.description,
+          schema: local.schema as unknown as JsonValue,
+        })),
         remoteAgents: [...remotes.values()].map((remote) => {
           const capabilities =
             remote.transport.type === "a2a"
@@ -1003,6 +1065,7 @@ export class Run {
   private resumeEpoch = 0;
   private pauseWaiters: Array<() => void> = [];
   private inflight: AbortController | null = null;
+  private childRun: Run | null = null;
   private reconcileWait: {
     resolve(value: ReconcileInput): void;
     reject(error: LarkxError): void;
@@ -1096,11 +1159,15 @@ export class Run {
     this.pauseRequested = false;
     this.resumeEpoch += 1;
     this.inflight?.abort();
+    const child = this.childRun;
     this.wakePause();
     this.reconcileWait?.reject(cancelled("Execution cancelled."));
     this.reconcileWait = null;
     this.inputWait?.reject(cancelled("Execution cancelled."));
     this.inputWait = null;
+    if (child !== null) {
+      await child.cancel().catch(() => undefined);
+    }
     await this.runtime.call("cancel", { runId: this.runId, nowMs: this.runtime.now() });
   }
 
@@ -1319,6 +1386,9 @@ export class Run {
       case RequestKind.Delegate:
         await this.invokeDelegation(request);
         return;
+      case RequestKind.LocalAgent:
+        await this.invokeLocalAgent(request);
+        return;
       case RequestKind.Reconcile: {
         const detail = readRecord(JSON.parse(request.detailJson) as unknown, "Reconcile request");
         if (detail.reason === "remote_auth_required") {
@@ -1369,6 +1439,64 @@ export class Run {
         return;
       default:
         throw permanent(`Native runtime returned an unknown request kind ${String(request.kind)}.`);
+    }
+  }
+
+  private async invokeLocalAgent(request: DriveRequest): Promise<void> {
+    await this.beforeHostWork();
+    const detail = readRecord(JSON.parse(request.detailJson) as unknown, "Local agent request");
+    const childRunId = readString(detail, "childRunId");
+    const agentName = readString(detail, "agent");
+    const invocationId = readString(detail, "invocationId");
+    await this.runtime.emit({
+      ...this.event("agent-requested", request),
+      toolName: agentName,
+      childRunId,
+      invocationId,
+      resumed: readBoolean(detail, "resumed"),
+    });
+    const child = await this.runtime.resume(childRunId);
+    this.childRun = child;
+    const controller = new AbortController();
+    this.inflight = controller;
+    const stopChild = () => {
+      void child.cancel().catch(() => undefined);
+    };
+    controller.signal.addEventListener("abort", stopChild);
+    try {
+      if (this.shouldCancel(request)) {
+        await child.cancel();
+      }
+      await child.result().catch(() => undefined);
+      if (!this.alive()) {
+        return;
+      }
+      const status = await child.getStatus();
+      if (
+        status.status !== "COMPLETED" &&
+        status.status !== "FAILED" &&
+        status.status !== "CANCELLED"
+      ) {
+        throw permanent(`Delegated agent ${agentName} is ${status.status}.`);
+      }
+      await this.runtime.call("submitLocalAgent", {
+        runId: this.runId,
+        requestId: request.requestId,
+        nowMs: this.runtime.now(),
+      });
+      await this.runtime.emit({
+        ...this.event("agent-committed", request),
+        toolName: agentName,
+        childRunId,
+        invocationId,
+        status: status.status,
+        resumed: readBoolean(detail, "resumed"),
+      });
+    } finally {
+      controller.signal.removeEventListener("abort", stopChild);
+      this.inflight = null;
+      this.childRun = null;
+      await this.pauseIfRequested();
     }
   }
 

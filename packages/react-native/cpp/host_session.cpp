@@ -396,6 +396,37 @@ Status Session::invoke(const std::string& method, const std::string& args_json, 
         stored_remotes.push_back(std::move(item));
       }
     }
+    struct StoredLocal {
+      std::string name;
+      std::string description;
+      std::string schema;
+      int32_t version = 0;
+    };
+    std::vector<StoredLocal> stored_locals;
+    const Json* locals = field(*agent, "localAgents");
+    if (locals != nullptr && locals->kind == Json::Kind::Array) {
+      for (const Json& local : locals->array) {
+        if (local.kind != Json::Kind::Object) {
+          return invalid("Local agent registration must be an object.");
+        }
+        StoredLocal item;
+        item.name = string_field(local, "name");
+        item.description = string_field(local, "description");
+        item.version = static_cast<int32_t>(int_field(local, "version", 0, numbers));
+        if (!numbers.ok()) {
+          return numbers;
+        }
+        const Json* schema = field(local, "schema");
+        if (schema == nullptr) {
+          item.schema = "{\"additionalProperties\":true,\"type\":\"object\"}";
+        } else if (schema->kind == Json::Kind::String) {
+          item.schema = schema->text;
+        } else {
+          item.schema = canonical_json(*schema);
+        }
+        stored_locals.push_back(std::move(item));
+      }
+    }
     std::vector<larkx_tool_spec> specs(stored.size());
     for (size_t index = 0; index < stored.size(); index += 1) {
       specs[index].name = stored[index].name.c_str();
@@ -442,6 +473,15 @@ Status Session::invoke(const std::string& method, const std::string& args_json, 
     spec.remote_agents = remote_specs.empty() ? nullptr : remote_specs.data();
     spec.remote_count = static_cast<int32_t>(remote_specs.size());
     spec.allow_remote = bool_field(*agent, "allowRemote", !stored_remotes.empty()) ? 1 : 0;
+    std::vector<larkx_local_agent_spec> local_specs(stored_locals.size());
+    for (size_t index = 0; index < stored_locals.size(); index += 1) {
+      local_specs[index].name = stored_locals[index].name.c_str();
+      local_specs[index].version = stored_locals[index].version;
+      local_specs[index].description = stored_locals[index].description.c_str();
+      local_specs[index].input_schema_json = stored_locals[index].schema.c_str();
+    }
+    spec.local_agents = local_specs.empty() ? nullptr : local_specs.data();
+    spec.local_agent_count = static_cast<int32_t>(local_specs.size());
     if (!numbers.ok()) {
       return numbers;
     }
@@ -503,6 +543,12 @@ Status Session::invoke(const std::string& method, const std::string& args_json, 
   if (method == "provideInput") {
     const larkx_code code = larkx_run_provide_input(runtime_, run_id.c_str(), string_field(args, "stepKey").c_str(),
                                                    string_field(args, "text").c_str(), now, &error);
+    out = "{}";
+    return call_code(code, error);
+  }
+  if (method == "submitLocalAgent") {
+    const larkx_code code =
+        larkx_run_submit_local_agent(runtime_, run_id.c_str(), string_field(args, "requestId").c_str(), now, &error);
     out = "{}";
     return call_code(code, error);
   }

@@ -54,7 +54,7 @@ enum class AttemptStatus { Started, Completed, Failed, Interrupted, Cancelled };
 
 enum class EffectType { Pure, Idempotent, NonIdempotent };
 
-enum class ExecutionTarget { Local, Cloud, Hybrid };
+enum class ExecutionTarget { Local, Cloud, Hybrid, LocalAgent };
 
 enum class SelectedTarget { Local, Cloud };
 

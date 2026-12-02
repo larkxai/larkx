@@ -706,6 +706,23 @@ larkx::AgentRegistration registration_from(const larkx_agent_spec* spec) {
       agent.remote_agents.push_back(std::move(item));
     }
   }
+  if (spec->local_agent_count > 0 && spec->local_agents == nullptr) {
+    larkx::LocalAgentRegistration missing;
+    missing.version = 0;
+    agent.local_agents.push_back(std::move(missing));
+    return agent;
+  }
+  if (spec->local_agents != nullptr) {
+    for (int32_t index = 0; index < spec->local_agent_count; index += 1) {
+      const larkx_local_agent_spec& local = spec->local_agents[index];
+      larkx::LocalAgentRegistration item;
+      item.name = local.name == nullptr ? "" : local.name;
+      item.version = local.version;
+      item.description = local.description == nullptr ? "" : local.description;
+      item.schema_json = local.input_schema_json == nullptr ? "" : local.input_schema_json;
+      agent.local_agents.push_back(std::move(item));
+    }
+  }
   return agent;
 }
 
@@ -813,6 +830,15 @@ larkx_code larkx_run_submit_reconcile(larkx_runtime* runtime, const char* run_id
   auto status = runtime->impl->submit_reconcile(run_id == nullptr ? "" : run_id, request_id == nullptr ? "" : request_id,
                                                 resolution == nullptr ? "" : resolution, output_json == nullptr ? "null" : output_json,
                                                 message == nullptr ? "" : message, now_ms);
+  return status.ok() ? ok(err) : fail(err, status);
+}
+
+larkx_code larkx_run_submit_local_agent(larkx_runtime* runtime, const char* run_id, const char* request_id, int64_t now_ms,
+                                       larkx_error* err) {
+  if (runtime == nullptr || runtime->impl == nullptr) {
+    return fail(err, larkx::Status::fail(larkx::Code::InvalidArgument, "Local agent submit is missing a runtime."));
+  }
+  auto status = runtime->impl->submit_local_agent(run_id == nullptr ? "" : run_id, request_id == nullptr ? "" : request_id, now_ms);
   return status.ok() ? ok(err) : fail(err, status);
 }
 

@@ -29,6 +29,13 @@ struct RemoteRegistration {
   int64_t poll_interval_ms = 1000;
 };
 
+struct LocalAgentRegistration {
+  std::string name;
+  int32_t version = 1;
+  std::string description;
+  std::string schema_json;
+};
+
 struct AgentRegistration {
   std::string name;
   int32_t version = 1;
@@ -39,6 +46,7 @@ struct AgentRegistration {
   bool allow_remote = false;
   std::vector<ToolRegistration> tools;
   std::vector<RemoteRegistration> remote_agents;
+  std::vector<LocalAgentRegistration> local_agents;
   int32_t max_iterations = 0;
   int32_t max_tool_calls = 0;
   int32_t max_invalid_tool_requests = 0;
@@ -84,6 +92,7 @@ class Runtime {
                           const std::string& output_json, const std::string& message, int64_t now_ms);
   Status submit_delegation(const std::string& run_id, const std::string& request_id, const std::string& body_json,
                            int64_t now_ms);
+  Status submit_local_agent(const std::string& run_id, const std::string& request_id, int64_t now_ms);
   Status provide_input(const std::string& run_id, const std::string& step_key, const std::string& text, int64_t now_ms);
   Status delegations_json(const std::string& run_id, std::string& out);
   Status pause(const std::string& run_id, int64_t now_ms);

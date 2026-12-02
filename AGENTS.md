@@ -60,7 +60,7 @@ Local inference integrates Cactus and, when developers ask, other existing engin
 
 ## What is implemented
 
-- `native/` — the C++ runtime. ABI version 4. SQLite schema version 3. The agent loop asks the host to invoke a model, a tool, or a remote delegation and then commits the submitted result.
+- `native/` — the C++ runtime. ABI version 5. SQLite schema version 3. The agent loop asks the host to invoke a model, a tool, a local child agent, or a remote delegation and then commits the submitted result.
 - `@larkxai/protocol` — private workspace module. Version 1 states, errors, effect classes, and canonical JSON. Bundled into `@larkxai/react-native`. Not published on its own.
 - `@larkxai/host` — private workspace module. The TypeScript driver. It does not plan steps. It must not import React Native, Node, Expo, or Cactus.
 - `@larkxai/node` — private Node host. It vendors the C++ sources and builds `packages/node/build/larkx_native.node` with `packages/node/scripts/build-native.sh`. Keep the addon, the crash tests, and the remote-delegation tests. Do not publish this package.
