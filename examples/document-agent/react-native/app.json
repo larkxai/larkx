@@ -1,0 +1,19 @@
+{
+  "expo": {
+    "name": "Document Assistant",
+    "slug": "larkx-document-assistant",
+    "scheme": "larkx-documents",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "automatic",
+    "newArchEnabled": true,
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "ai.larkx.documentassistant"
+    },
+    "android": {
+      "package": "ai.larkx.documentassistant"
+    },
+    "plugins": ["expo-sqlite"]
+  }
+}

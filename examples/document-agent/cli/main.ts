@@ -1,0 +1,469 @@
+import { createInterface } from "node:readline/promises";
+import { existsSync, mkdirSync, readFileSync } from "node:fs";
+import { basename, join } from "node:path";
+import { homedir, platform } from "node:os";
+import { stdin, stdout } from "node:process";
+
+import {
+  createRuntime,
+  defineTool,
+  localAgent,
+  sqlite,
+  type Agent,
+  type HostEvent,
+  type JsonSchema,
+  type LocalAgent,
+  type Model,
+  type Runtime,
+  type Tool,
+} from "@larkxai/node";
+
+import { agentLabel } from "../shared/agents/names.js";
+import { bindDocumentAgents } from "../shared/agents/register.js";
+import { createScriptedDocumentModel } from "../shared/agents/scripted.js";
+import { timelineFromHistory, type TimelineEvent } from "../shared/agents/timeline.js";
+import { FIXTURES, fixtureByName } from "../shared/fixtures/index.js";
+import type { Json } from "../shared/json.js";
+import {
+  createMemoryDocuments,
+  type DocumentLibrary,
+  type StoredDocument,
+} from "../shared/tools/library.js";
+import { extractPdfText } from "../shared/tools/pdf.js";
+import { createGgufModel } from "./gguf.js";
+import { createFileResults, recallDocuments, rememberDocuments } from "./storage.js";
+
+interface CliOptions {
+  readonly files: readonly string[];
+  readonly prompt?: string;
+  readonly interactive: boolean;
+  readonly resume?: string;
+  readonly model: string;
+  readonly database: string;
+  readonly outputDir: string;
+  readonly interruptAfter?: string;
+  readonly prepareModel: boolean;
+  readonly examples: boolean;
+}
+
+const DEFAULT_MODEL = join(
+  homedir(),
+  ".larkx",
+  "document-agent",
+  "models",
+  "qwen2.5-1.5b-instruct-q4_k_m.gguf",
+);
+
+async function main(): Promise<void> {
+  const options = parseArgs(process.argv.slice(2));
+  if (options.prepareModel) {
+    stdout.write(
+      `Prepare a local GGUF before offline execution.\nExpected file: ${options.model === "scripted" || options.model === "local" ? DEFAULT_MODEL : options.model}\n`,
+    );
+    stdout.write("Install node-llama-cpp in examples/document-agent, then pass --model <path>.\n");
+    stdout.write("A Qwen2.5 1.5B Instruct Q4_K_M GGUF is a suitable desktop model.\n");
+    stdout.write(
+      "The phone example uses Cactus qwen3-0.6b instead. Neither path calls a cloud model.\n",
+    );
+    return;
+  }
+  const root = join(homedir(), ".larkx", "document-agent");
+  const database = options.database.length > 0 ? options.database : join(root, "runs.sqlite");
+  const outputDir = options.outputDir.length > 0 ? options.outputDir : join(root, "results");
+  mkdirSync(join(database, ".."), { recursive: true });
+  const runtime = await createRuntime({
+    storage: sqlite(database),
+    ownerId: "document-assistant",
+    leaseMs: 0,
+  });
+  const attached: StoredDocument[] = [];
+  const library: DocumentLibrary = {
+    list: () => attached.map((document) => ({ name: document.name, bytes: document.text.length })),
+    read: (name) => {
+      const document = attached.find((item) => item.name === name);
+      return document === undefined
+        ? { ok: false, name, error: `No local document is named ${name}.` }
+        : { ok: true, name, text: document.text };
+    },
+    search: (name, query) => createMemoryDocuments(attached).search(name, query),
+  };
+  const model = createModel(options);
+  const bound = bindDocumentAgents<Tool, LocalAgent, Agent>(library, createFileResults(outputDir), {
+    model,
+    defineTool: (tool) =>
+      defineTool({
+        name: tool.name,
+        description: tool.description,
+        effects: tool.effects,
+        schema: tool.schema as JsonSchema,
+        handler: (input, context) => tool.handler(input as Json, context),
+      }),
+    localAgent: (agent, spec) =>
+      localAgent(agent, { description: spec.description, schema: spec.schema as JsonSchema }),
+    createAgent: (plan) =>
+      runtime.createAgent({
+        name: plan.name,
+        version: plan.version,
+        instructions: plan.instructions,
+        model: plan.model as Model,
+        tools: [...plan.tools],
+        agents: [...plan.agents],
+        maxIterations: plan.maxIterations,
+        maxToolCalls: plan.maxToolCalls,
+        maxContextChars: plan.maxContextChars,
+      }),
+  });
+  try {
+    if (options.interactive) {
+      await interactive(runtime, options, database, outputDir, attached, bound.orchestrator);
+      return;
+    }
+    if (options.resume !== undefined) {
+      replaceDocuments(attached, recallDocuments(sessionPath(database)));
+      await drive(runtime, options, outputDir, attached, bound.orchestrator, "", options.resume);
+      return;
+    }
+    if (options.prompt === undefined) {
+      throw new Error("Pass --prompt, --interactive, or --resume <runId>.");
+    }
+    replaceDocuments(attached, loadDocuments(options));
+    rememberDocuments(sessionPath(database), attached);
+    await drive(
+      runtime,
+      options,
+      outputDir,
+      attached,
+      bound.orchestrator,
+      options.prompt,
+      undefined,
+    );
+  } finally {
+    await runtime.close();
+  }
+}
+
+async function interactive(
+  runtime: Runtime,
+  options: CliOptions,
+  database: string,
+  outputDir: string,
+  attached: StoredDocument[],
+  orchestrator: Agent,
+): Promise<void> {
+  const input = createInterface({ input: stdin, output: stdout });
+  stdout.write(
+    "Document Assistant. Commands: /examples, /attach <path>, /resume <runId>, /new, /quit\n",
+  );
+  try {
+    for (;;) {
+      const line = (await input.question("> ")).trim();
+      if (line === "/quit") {
+        return;
+      }
+      if (line === "/new") {
+        attached.splice(0, attached.length);
+        stdout.write("Started a new conversation.\n");
+        continue;
+      }
+      if (line === "/examples") {
+        replaceDocuments(attached, FIXTURES);
+        stdout.write(`Attached ${FIXTURES.map((item) => item.name).join(", ")}.\n`);
+        continue;
+      }
+      if (line.startsWith("/attach ")) {
+        attached.push(readDocument(line.slice("/attach ".length).trim()));
+        stdout.write(`Attached ${attached[attached.length - 1]?.name ?? "document"}.\n`);
+        continue;
+      }
+      if (line.startsWith("/resume ")) {
+        replaceDocuments(attached, recallDocuments(sessionPath(database)));
+        await drive(
+          runtime,
+          options,
+          outputDir,
+          attached,
+          orchestrator,
+          "",
+          line.slice("/resume ".length).trim(),
+        );
+        continue;
+      }
+      if (line.length === 0) {
+        continue;
+      }
+      rememberDocuments(sessionPath(database), attached);
+      await drive(runtime, options, outputDir, attached, orchestrator, line, undefined);
+    }
+  } finally {
+    input.close();
+  }
+}
+
+async function drive(
+  runtime: Runtime,
+  options: CliOptions,
+  outputDir: string,
+  documents: readonly StoredDocument[],
+  orchestrator: Agent,
+  prompt: string,
+  resume: string | undefined,
+): Promise<void> {
+  const results = createFileResults(outputDir);
+  const before = results.list().filter((item) => item.kind === "checklist").length;
+  printHeader(runtime, options);
+  const active =
+    resume === undefined
+      ? await orchestrator.start({ message: userText(prompt, documents), defer: true })
+      : await runtime.resume(resume, { defer: true });
+  if (resume !== undefined) {
+    await printRecovered(runtime, resume);
+  }
+  stdout.write(`Run ID: ${active.runId}\n\n`);
+  const names = new Map<string, string>();
+  const planned = { value: false };
+  const stop = runtime.observe((event) => {
+    printEvent(event, active.runId, names, planned);
+    if (
+      options.interruptAfter !== undefined &&
+      event.type === "agent-committed" &&
+      event.toolName === options.interruptAfter
+    ) {
+      stdout.write(`Interrupting after ${agentLabel(options.interruptAfter)} committed.\n`);
+      process.kill(process.pid, "SIGKILL");
+    }
+  });
+  active.schedule();
+  try {
+    const result = await active.result();
+    const saved = results.list().filter((item) => item.kind === "checklist").length > before;
+    stdout.write("\nRun completed.\n");
+    if (saved) {
+      stdout.write("Checklist saved locally.\n");
+    }
+    stdout.write(`${result.message}\n`);
+  } finally {
+    stop();
+  }
+}
+
+function createModel(options: CliOptions): Model {
+  if (options.model === "scripted") {
+    const scripted = createScriptedDocumentModel();
+    return {
+      id: scripted.id,
+      model: scripted.model,
+      capabilities: scripted.capabilities,
+      complete: (request) => scripted.complete(request),
+    };
+  }
+  return createGgufModel(options.model === "local" ? DEFAULT_MODEL : options.model) as Model;
+}
+
+function printHeader(runtime: Runtime, options: CliOptions): void {
+  const system = platform() === "darwin" ? "macOS" : platform() === "win32" ? "Windows" : "Linux";
+  stdout.write("LarkX Multi-Agent Document Assistant\n\n");
+  stdout.write(`Platform: ${system}\n`);
+  stdout.write(
+    `Runtime: ${runtime.versions.backend === "native-cpp" ? "Native C++" : runtime.versions.backend}\n`,
+  );
+  stdout.write(`Inference: ${options.model === "scripted" ? "Scripted" : "Local"}\n`);
+  stdout.write("Storage: SQLite\n");
+  stdout.write(`Network: ${networkStatus()}\n`);
+  stdout.write("This run does not use the network.\n\n");
+}
+
+function printEvent(
+  event: HostEvent,
+  parentId: string,
+  names: Map<string, string>,
+  planned: { value: boolean },
+): void {
+  if (
+    event.type === "agent-requested" &&
+    event.childRunId !== undefined &&
+    event.toolName !== undefined
+  ) {
+    names.set(event.childRunId, event.toolName);
+  }
+  if (event.runId === parentId && event.type === "model-requested" && !planned.value) {
+    planned.value = true;
+    stdout.write("[Orchestrator] Planning\n");
+    return;
+  }
+  if (event.type === "agent-requested" && event.toolName !== undefined) {
+    stdout.write(
+      `  [${agentLabel(event.toolName)}] ${event.resumed === true ? "Continuing" : "Started"}\n`,
+    );
+    return;
+  }
+  if (event.type === "tool-requested" && event.toolName !== undefined) {
+    const agent = names.get(event.runId);
+    if (agent !== undefined) {
+      stdout.write(`  [${agentLabel(agent)}] ${event.toolName}\n`);
+    }
+    return;
+  }
+  if (event.type === "agent-committed" && event.toolName !== undefined) {
+    stdout.write(`  [${agentLabel(event.toolName)}] Completed\n`);
+  }
+}
+
+async function printRecovered(runtime: Runtime, runId: string): Promise<void> {
+  const parent = await runtime.resume(runId, { defer: true });
+  const history = await parent.getHistory();
+  const children = new Map<string, readonly TimelineEvent[]>();
+  for (const event of history.events) {
+    const payload = payloadRecord(event.payload);
+    const childRunId = typeof payload.childRunId === "string" ? payload.childRunId : "";
+    if (event.type === "STEP_STARTED" && childRunId.length > 0 && !children.has(childRunId)) {
+      const child = await runtime.resume(childRunId, { defer: true });
+      const childHistory = await child.getHistory();
+      children.set(childRunId, childHistory.events.map(toTimelineEvent));
+    }
+  }
+  for (const row of timelineFromHistory(history.events.map(toTimelineEvent), children)) {
+    if (row.phase === "tool" && row.tool !== undefined) {
+      stdout.write(`  [${row.label}] ${row.tool}\n`);
+    } else if (row.phase === "recovered" || row.phase === "completed") {
+      stdout.write(`  [${row.label}] Recovered\n`);
+    }
+  }
+}
+
+function toTimelineEvent(item: {
+  readonly type?: string;
+  readonly payload: unknown;
+}): TimelineEvent {
+  const payload = payloadRecord(item.payload);
+  return item.type === undefined ? { payload } : { type: item.type, payload };
+}
+
+function payloadRecord(value: unknown): { readonly [key: string]: unknown } {
+  return typeof value === "object" && value !== null && !Array.isArray(value)
+    ? (value as { readonly [key: string]: unknown })
+    : {};
+}
+
+function userText(prompt: string, documents: readonly StoredDocument[]): string {
+  if (documents.length === 0) {
+    return prompt;
+  }
+  return `${prompt}\n\nAttached documents:\n${documents.map((document) => `- ${document.name}`).join("\n")}`;
+}
+
+function loadDocuments(options: CliOptions): StoredDocument[] {
+  const documents = options.examples ? [...FIXTURES] : [];
+  for (const file of options.files) {
+    documents.push(readDocument(file));
+  }
+  return documents;
+}
+
+function readDocument(file: string): StoredDocument {
+  const fixture = fixtureByName(file) ?? fixtureByName(basename(file));
+  if (!existsSync(file)) {
+    if (fixture !== undefined) {
+      return fixture;
+    }
+    throw new Error(`Document not found: ${file}`);
+  }
+  const bytes = readFileSync(file);
+  if (file.toLowerCase().endsWith(".pdf")) {
+    const extracted = extractPdfText(bytes);
+    if (extracted.error !== undefined) {
+      throw new Error(extracted.error);
+    }
+    return { name: basename(file), text: extracted.text };
+  }
+  const text = bytes.toString("utf8");
+  if (text.includes("\u0000")) {
+    throw new Error(`${file} is not a text document.`);
+  }
+  return { name: basename(file), text };
+}
+
+function replaceDocuments(target: StoredDocument[], next: readonly StoredDocument[]): void {
+  target.splice(0, target.length, ...next);
+}
+
+function sessionPath(database: string): string {
+  return `${database}.documents.json`;
+}
+
+function networkStatus(): string {
+  try {
+    const routes = readFileSync("/proc/net/route", "utf8").split("\n").slice(1);
+    const online = routes.some((line) => {
+      const parts = line.trim().split(/\s+/);
+      return parts[1] === "00000000" && parts[2] !== undefined && parts[2] !== "00000000";
+    });
+    return online ? "Online" : "Offline";
+  } catch {
+    return "Unknown";
+  }
+}
+
+function parseArgs(argv: readonly string[]): CliOptions {
+  const files: string[] = [];
+  let prompt: string | undefined;
+  let interactive = false;
+  let resume: string | undefined;
+  let model = "local";
+  let database = "";
+  let outputDir = "";
+  let interruptAfter: string | undefined;
+  let prepareModel = false;
+  let examples = false;
+  for (let index = 0; index < argv.length; index += 1) {
+    const token = argv[index];
+    const next = argv[index + 1];
+    if (token === "--file" && next !== undefined) {
+      files.push(next);
+      index += 1;
+    } else if (token === "--prompt" && next !== undefined) {
+      prompt = next;
+      index += 1;
+    } else if (token === "--interactive") {
+      interactive = true;
+    } else if (token === "--resume" && next !== undefined) {
+      resume = next;
+      index += 1;
+    } else if (token === "--model" && next !== undefined) {
+      model = next;
+      index += 1;
+    } else if (token === "--database" && next !== undefined) {
+      database = next;
+      index += 1;
+    } else if (token === "--output-dir" && next !== undefined) {
+      outputDir = next;
+      index += 1;
+    } else if (token === "--interrupt-after" && next !== undefined) {
+      interruptAfter = next;
+      index += 1;
+    } else if (token === "--prepare-model") {
+      prepareModel = true;
+    } else if (token === "--examples") {
+      examples = true;
+    } else if (token !== undefined) {
+      throw new Error(`Unknown argument ${token}`);
+    }
+  }
+  return {
+    files,
+    ...(prompt === undefined ? {} : { prompt }),
+    interactive,
+    ...(resume === undefined ? {} : { resume }),
+    model,
+    database,
+    outputDir,
+    ...(interruptAfter === undefined ? {} : { interruptAfter }),
+    prepareModel,
+    examples,
+  };
+}
+
+main().catch((error: unknown) => {
+  const message = error instanceof Error ? error.message : "Document assistant failed.";
+  process.stderr.write(`${message}\n`);
+  process.exitCode = 1;
+});

@@ -1,0 +1,165 @@
+import type { Json } from "../json.js";
+import {
+  ACTION_INSTRUCTIONS,
+  AGENT_DESCRIPTIONS,
+  DEADLINE_INSTRUCTIONS,
+  DOCUMENT_INSTRUCTIONS,
+  FINANCIAL_INSTRUCTIONS,
+  ORCHESTRATOR_INSTRUCTIONS,
+} from "../prompts/index.js";
+import { taskSchema, type ObjectSchema } from "../schemas/index.js";
+import {
+  actionToolDefinitions,
+  deadlineToolDefinitions,
+  documentToolDefinitions,
+  financialToolDefinitions,
+  type ToolCallContext,
+  type ToolDefinition,
+} from "../tools/definitions.js";
+import type { DocumentLibrary, ResultLibrary } from "../tools/library.js";
+import {
+  ACTION_AGENT,
+  DEADLINE_AGENT,
+  DOCUMENT_AGENT,
+  FINANCIAL_AGENT,
+  ORCHESTRATOR,
+} from "./names.js";
+
+export interface AgentPlan {
+  readonly name: string;
+  readonly version: 1;
+  readonly instructions: string;
+  readonly tools: readonly ToolDefinition[];
+  readonly delegates: readonly {
+    readonly name: string;
+    readonly version: 1;
+    readonly description: string;
+    readonly schema: ObjectSchema;
+  }[];
+}
+
+export interface BoundAgent<TAgent> {
+  readonly name: string;
+  readonly agent: TAgent;
+}
+
+export function documentAgentPlans(
+  documents: DocumentLibrary,
+  results: ResultLibrary,
+): readonly AgentPlan[] {
+  const delegate = (name: keyof typeof AGENT_DESCRIPTIONS) => ({
+    name,
+    version: 1 as const,
+    description: AGENT_DESCRIPTIONS[name],
+    schema: taskSchema,
+  });
+  return [
+    {
+      name: DOCUMENT_AGENT,
+      version: 1,
+      instructions: DOCUMENT_INSTRUCTIONS,
+      tools: documentToolDefinitions(documents),
+      delegates: [],
+    },
+    {
+      name: FINANCIAL_AGENT,
+      version: 1,
+      instructions: FINANCIAL_INSTRUCTIONS,
+      tools: financialToolDefinitions(),
+      delegates: [],
+    },
+    {
+      name: DEADLINE_AGENT,
+      version: 1,
+      instructions: DEADLINE_INSTRUCTIONS,
+      tools: deadlineToolDefinitions(),
+      delegates: [],
+    },
+    {
+      name: ACTION_AGENT,
+      version: 1,
+      instructions: ACTION_INSTRUCTIONS,
+      tools: actionToolDefinitions(results),
+      delegates: [],
+    },
+    {
+      name: ORCHESTRATOR,
+      version: 1,
+      instructions: ORCHESTRATOR_INSTRUCTIONS,
+      tools: [],
+      delegates: [
+        delegate(DOCUMENT_AGENT),
+        delegate(FINANCIAL_AGENT),
+        delegate(DEADLINE_AGENT),
+        delegate(ACTION_AGENT),
+      ],
+    },
+  ];
+}
+
+export interface RuntimeBinders<TTool, TLocal, TAgent> {
+  readonly model: {
+    readonly id: string;
+    readonly model: string;
+    readonly capabilities?: { readonly toolCalling?: boolean };
+    complete(
+      request: { readonly messages: readonly Json[]; readonly tools: readonly Json[] },
+      context: { readonly signal: AbortSignal },
+    ): Promise<{
+      readonly message: string | null;
+      readonly finish: "stop" | "tool_calls" | "length" | "error";
+      readonly calls: readonly {
+        readonly id: string;
+        readonly name: string;
+        readonly arguments: { readonly [key: string]: Json };
+      }[];
+    }>;
+  };
+  readonly defineTool: (tool: ToolDefinition) => TTool;
+  readonly localAgent: (
+    agent: { readonly name: string; readonly version: number },
+    options: { readonly description: string; readonly schema: ObjectSchema },
+  ) => TLocal;
+  readonly createAgent: (options: {
+    readonly name: string;
+    readonly version: number;
+    readonly instructions: string;
+    readonly model: RuntimeBinders<TTool, TLocal, TAgent>["model"];
+    readonly tools: readonly TTool[];
+    readonly agents: readonly TLocal[];
+    readonly maxIterations: number;
+    readonly maxToolCalls: number;
+    readonly maxContextChars: number;
+  }) => TAgent;
+}
+
+export function bindDocumentAgents<TTool, TLocal, TAgent>(
+  documents: DocumentLibrary,
+  results: ResultLibrary,
+  binders: RuntimeBinders<TTool, TLocal, TAgent>,
+): { readonly orchestrator: TAgent; readonly agents: readonly BoundAgent<TAgent>[] } {
+  const agents = documentAgentPlans(documents, results).map((plan) => ({
+    name: plan.name,
+    agent: binders.createAgent({
+      name: plan.name,
+      version: plan.version,
+      instructions: plan.instructions,
+      model: binders.model,
+      tools: plan.tools.map((tool) =>
+        binders.defineTool({
+          ...tool,
+          handler: (input, context) => tool.handler(input, context as ToolCallContext),
+        }),
+      ),
+      agents: plan.delegates.map((delegate) => binders.localAgent(delegate, delegate)),
+      maxIterations: 24,
+      maxToolCalls: 32,
+      maxContextChars: 32000,
+    }),
+  }));
+  const orchestrator = agents.find((agent) => agent.name === ORCHESTRATOR);
+  if (orchestrator === undefined) {
+    throw new Error("Orchestrator was not registered.");
+  }
+  return { orchestrator: orchestrator.agent, agents };
+}
