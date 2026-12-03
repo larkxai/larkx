@@ -12,10 +12,11 @@ import {
   rentalAgreement,
 } from "../../examples/document-agent/shared/fixtures/index.js";
 import type { Json } from "../../examples/document-agent/shared/json.js";
+import { createMemoryResults } from "../../examples/document-agent/shared/tools/library.js";
 import {
-  createMemoryDocuments,
-  createMemoryResults,
-} from "../../examples/document-agent/shared/tools/library.js";
+  createMemorySnapshotStore,
+  type DocumentSnapshotStore,
+} from "../../examples/document-agent/shared/tools/snapshots.js";
 import { createNodeTransport } from "../../packages/node/src/node-client.js";
 import {
   createRuntime,
@@ -190,6 +191,82 @@ describe("local document agents", () => {
     );
   });
 
+  it("reads the original snapshot after attachments change", async () => {
+    const documents = [{ name: "rental-agreement.md", text: rentalAgreement }];
+    const snapshots = createMemorySnapshotStore();
+    const directory = tempDirectory();
+    const path = join(directory, "agent.sqlite");
+    const first = await openAssistant(
+      documents,
+      createMemoryResults(),
+      scriptedModel(createScriptedDocumentModel()),
+      path,
+      snapshots,
+    );
+    first.runtime.holdExecution(async (event) => {
+      if (event.type === "tool-committed" && event.toolName === "list_documents") {
+        await first.runtime.close();
+      }
+    });
+    await expect(
+      (
+        await first.orchestrator.start({
+          message: `${FLAGSHIP_PROMPT}\n\nAttached documents:\n- rental-agreement.md`,
+          runId: "snapshot-recovery",
+        })
+      ).result(),
+    ).rejects.toThrow();
+    documents[0] = {
+      name: "rental-agreement.md",
+      text: rentalAgreement.replaceAll("€1,200", "€9,999"),
+    };
+    const second = await openAssistant(
+      documents,
+      createMemoryResults(),
+      scriptedModel(createScriptedDocumentModel()),
+      path,
+      snapshots,
+    );
+    const resumed = await second.runtime.resume("snapshot-recovery");
+    const result = await resumed.result();
+    expect(result.message).toContain("€1,200");
+    expect(result.message).not.toContain("€9,999");
+  });
+
+  it("cancels the persisted child when the parent run has no in-memory pointer", async () => {
+    const { runtime, orchestrator } = await openAssistant(
+      [{ name: "rental-agreement.md", text: rentalAgreement }],
+      createMemoryResults(),
+      scriptedModel(createScriptedDocumentModel()),
+    );
+    runtime.holdExecution(async (event) => {
+      if (event.type === "agent-requested" && event.toolName === "document-agent") {
+        const parent = await runtime.resume(event.runId, { defer: true });
+        await parent.cancel();
+      }
+    });
+    await expect((await orchestrator.start({ message: FLAGSHIP_PROMPT })).result()).rejects.toThrow(
+      /cancel/i,
+    );
+  });
+
+  it("joins a second resume to the run that is already driving", async () => {
+    const { runtime, orchestrator } = await openAssistant(
+      [],
+      createMemoryResults(),
+      scriptedModel(createScriptedDocumentModel()),
+    );
+    const started = await orchestrator.start({ message: "hello", defer: true });
+    const [left, right] = await Promise.all([
+      runtime.resume(started.runId),
+      runtime.resume(started.runId),
+    ]);
+    expect(left.runId).toBe(started.runId);
+    expect(right.runId).toBe(started.runId);
+    const result = await left.result();
+    expect((await right.result()).message).toBe(result.message);
+  });
+
   it("does not call the network while the agents run", async () => {
     const calls: string[] = [];
     const original = globalThis.fetch;
@@ -225,10 +302,11 @@ function scriptedModel(scripted: ReturnType<typeof createScriptedDocumentModel>)
 }
 
 async function openAssistant(
-  documents: readonly { name: string; text: string }[],
+  documents: { name: string; text: string }[],
   results: ReturnType<typeof createMemoryResults>,
   model: Model,
   path = join(tempDirectory(), "agent.sqlite"),
+  snapshots: DocumentSnapshotStore = createMemorySnapshotStore(),
 ) {
   let now = 50_000;
   const runtime = await createRuntime({
@@ -242,35 +320,39 @@ async function openAssistant(
     },
   });
   openRuntimes.push(runtime);
-  const bound = bindDocumentAgents<Tool, LocalAgent, Agent>(
-    createMemoryDocuments(documents),
-    results,
-    {
-      model,
-      defineTool: (tool) =>
-        defineTool({
-          name: tool.name,
-          description: tool.description,
-          effects: tool.effects,
-          schema: tool.schema as JsonSchema,
-          handler: (input, context) => tool.handler(input as Json, context),
-        }),
-      localAgent: (agent, spec) =>
-        localAgent(agent, { description: spec.description, schema: spec.schema as JsonSchema }),
-      createAgent: (plan) =>
-        runtime.createAgent({
-          name: plan.name,
-          version: plan.version,
-          instructions: plan.instructions,
-          model,
-          tools: [...plan.tools],
-          agents: [...plan.agents],
-          maxIterations: plan.maxIterations,
-          maxToolCalls: plan.maxToolCalls,
-          maxContextChars: plan.maxContextChars,
-        }),
-    },
-  );
+  runtime.holdExecution((event) => {
+    if (event.type === "run-started") {
+      snapshots.capture(event.runId, documents);
+    }
+    if (event.type === "agent-requested" && event.childRunId !== undefined) {
+      snapshots.alias(event.childRunId, event.runId);
+    }
+  });
+  const bound = bindDocumentAgents<Tool, LocalAgent, Agent>(snapshots, results, {
+    model,
+    defineTool: (tool) =>
+      defineTool({
+        name: tool.name,
+        description: tool.description,
+        effects: tool.effects,
+        schema: tool.schema as JsonSchema,
+        handler: (input, context) => tool.handler(input as Json, context),
+      }),
+    localAgent: (agent, spec) =>
+      localAgent(agent, { description: spec.description, schema: spec.schema as JsonSchema }),
+    createAgent: (plan) =>
+      runtime.createAgent({
+        name: plan.name,
+        version: plan.version,
+        instructions: plan.instructions,
+        model,
+        tools: [...plan.tools],
+        agents: [...plan.agents],
+        maxIterations: plan.maxIterations,
+        maxToolCalls: plan.maxToolCalls,
+        maxContextChars: plan.maxContextChars,
+      }),
+  });
   return { runtime, orchestrator: bound.orchestrator };
 }
 

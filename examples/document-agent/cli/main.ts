@@ -24,14 +24,11 @@ import { createScriptedDocumentModel } from "../shared/agents/scripted.js";
 import { timelineFromHistory, type TimelineEvent } from "../shared/agents/timeline.js";
 import { FIXTURES, fixtureByName } from "../shared/fixtures/index.js";
 import type { Json } from "../shared/json.js";
-import {
-  createMemoryDocuments,
-  type DocumentLibrary,
-  type StoredDocument,
-} from "../shared/tools/library.js";
+import type { StoredDocument } from "../shared/tools/library.js";
+import { childRunIds } from "../shared/tools/snapshots.js";
 import { extractPdfText } from "../shared/tools/pdf.js";
 import { createGgufModel } from "./gguf.js";
-import { createFileResults, recallDocuments, rememberDocuments } from "./storage.js";
+import { createFileResults, createRunSnapshots, rememberDocuments } from "./storage.js";
 
 interface CliOptions {
   readonly files: readonly string[];
@@ -77,50 +74,50 @@ async function main(): Promise<void> {
     leaseMs: 0,
   });
   const attached: StoredDocument[] = [];
-  const library: DocumentLibrary = {
-    list: () => attached.map((document) => ({ name: document.name, bytes: document.text.length })),
-    read: (name) => {
-      const document = attached.find((item) => item.name === name);
-      return document === undefined
-        ? { ok: false, name, error: `No local document is named ${name}.` }
-        : { ok: true, name, text: document.text };
-    },
-    search: (name, query) => createMemoryDocuments(attached).search(name, query),
-  };
+  const snapshots = createRunSnapshots(`${database}.snapshots`);
   const model = createModel(options);
-  const bound = bindDocumentAgents<Tool, LocalAgent, Agent>(library, createFileResults(outputDir), {
-    model,
-    defineTool: (tool) =>
-      defineTool({
-        name: tool.name,
-        description: tool.description,
-        effects: tool.effects,
-        schema: tool.schema as JsonSchema,
-        handler: (input, context) => tool.handler(input as Json, context),
-      }),
-    localAgent: (agent, spec) =>
-      localAgent(agent, { description: spec.description, schema: spec.schema as JsonSchema }),
-    createAgent: (plan) =>
-      runtime.createAgent({
-        name: plan.name,
-        version: plan.version,
-        instructions: plan.instructions,
-        model: plan.model as Model,
-        tools: [...plan.tools],
-        agents: [...plan.agents],
-        maxIterations: plan.maxIterations,
-        maxToolCalls: plan.maxToolCalls,
-        maxContextChars: plan.maxContextChars,
-      }),
+  await model.prepare();
+  const bound = bindDocumentAgents<Tool, LocalAgent, Agent>(
+    snapshots,
+    createFileResults(outputDir),
+    {
+      model,
+      defineTool: (tool) =>
+        defineTool({
+          name: tool.name,
+          description: tool.description,
+          effects: tool.effects,
+          schema: tool.schema as JsonSchema,
+          handler: (input, context) => tool.handler(input as Json, context),
+        }),
+      localAgent: (agent, spec) =>
+        localAgent(agent, { description: spec.description, schema: spec.schema as JsonSchema }),
+      createAgent: (plan) =>
+        runtime.createAgent({
+          name: plan.name,
+          version: plan.version,
+          instructions: plan.instructions,
+          model: plan.model as Model,
+          tools: [...plan.tools],
+          agents: [...plan.agents],
+          maxIterations: plan.maxIterations,
+          maxToolCalls: plan.maxToolCalls,
+          maxContextChars: plan.maxContextChars,
+        }),
+    },
+  );
+  runtime.holdExecution((event) => {
+    if (event.type === "agent-requested" && event.childRunId !== undefined) {
+      snapshots.alias(event.childRunId, event.runId);
+    }
   });
   try {
     if (options.interactive) {
-      await interactive(runtime, options, database, outputDir, attached, bound.orchestrator);
+      await interactive(runtime, options, snapshots, attached, bound.orchestrator);
       return;
     }
     if (options.resume !== undefined) {
-      replaceDocuments(attached, recallDocuments(sessionPath(database)));
-      await drive(runtime, options, outputDir, attached, bound.orchestrator, "", options.resume);
+      await drive(runtime, options, snapshots, attached, bound.orchestrator, "", options.resume);
       return;
     }
     if (options.prompt === undefined) {
@@ -131,13 +128,14 @@ async function main(): Promise<void> {
     await drive(
       runtime,
       options,
-      outputDir,
+      snapshots,
       attached,
       bound.orchestrator,
       options.prompt,
       undefined,
     );
   } finally {
+    await model.dispose();
     await runtime.close();
   }
 }
@@ -145,8 +143,7 @@ async function main(): Promise<void> {
 async function interactive(
   runtime: Runtime,
   options: CliOptions,
-  database: string,
-  outputDir: string,
+  snapshots: ReturnType<typeof createRunSnapshots>,
   attached: StoredDocument[],
   orchestrator: Agent,
 ): Promise<void> {
@@ -176,11 +173,10 @@ async function interactive(
         continue;
       }
       if (line.startsWith("/resume ")) {
-        replaceDocuments(attached, recallDocuments(sessionPath(database)));
         await drive(
           runtime,
           options,
-          outputDir,
+          snapshots,
           attached,
           orchestrator,
           "",
@@ -191,8 +187,7 @@ async function interactive(
       if (line.length === 0) {
         continue;
       }
-      rememberDocuments(sessionPath(database), attached);
-      await drive(runtime, options, outputDir, attached, orchestrator, line, undefined);
+      await drive(runtime, options, snapshots, attached, orchestrator, line, undefined);
     }
   } finally {
     input.close();
@@ -202,20 +197,27 @@ async function interactive(
 async function drive(
   runtime: Runtime,
   options: CliOptions,
-  outputDir: string,
+  snapshots: ReturnType<typeof createRunSnapshots>,
   documents: readonly StoredDocument[],
   orchestrator: Agent,
   prompt: string,
   resume: string | undefined,
 ): Promise<void> {
-  const results = createFileResults(outputDir);
+  const results = createFileResults(
+    options.outputDir.length > 0
+      ? options.outputDir
+      : join(homedir(), ".larkx", "document-agent", "results"),
+  );
   const before = results.list().filter((item) => item.kind === "checklist").length;
   printHeader(runtime, options);
   const active =
     resume === undefined
       ? await orchestrator.start({ message: userText(prompt, documents), defer: true })
       : await runtime.resume(resume, { defer: true });
-  if (resume !== undefined) {
+  if (resume === undefined) {
+    snapshots.capture(active.runId, documents);
+  } else {
+    await restoreSnapshots(runtime, active.runId, snapshots);
     await printRecovered(runtime, resume);
   }
   stdout.write(`Run ID: ${active.runId}\n\n`);
@@ -246,7 +248,9 @@ async function drive(
   }
 }
 
-function createModel(options: CliOptions): Model {
+function createModel(
+  options: CliOptions,
+): Model & { prepare(): Promise<void>; dispose(): Promise<void> } {
   if (options.model === "scripted") {
     const scripted = createScriptedDocumentModel();
     return {
@@ -254,9 +258,24 @@ function createModel(options: CliOptions): Model {
       model: scripted.model,
       capabilities: scripted.capabilities,
       complete: (request) => scripted.complete(request),
+      prepare: async () => undefined,
+      dispose: async () => undefined,
     };
   }
-  return createGgufModel(options.model === "local" ? DEFAULT_MODEL : options.model) as Model;
+  return createGgufModel(options.model === "local" ? DEFAULT_MODEL : options.model);
+}
+
+async function restoreSnapshots(
+  runtime: Runtime,
+  runId: string,
+  snapshots: ReturnType<typeof createRunSnapshots>,
+): Promise<void> {
+  const run = await runtime.resume(runId, { defer: true });
+  const history = await run.getHistory();
+  for (const childRunId of childRunIds(history.events)) {
+    snapshots.alias(childRunId, runId);
+    await restoreSnapshots(runtime, childRunId, snapshots);
+  }
 }
 
 function printHeader(runtime: Runtime, options: CliOptions): void {
@@ -304,7 +323,13 @@ function printEvent(
     return;
   }
   if (event.type === "agent-committed" && event.toolName !== undefined) {
-    stdout.write(`  [${agentLabel(event.toolName)}] Completed\n`);
+    const label =
+      event.status === "FAILED"
+        ? "Failed"
+        : event.status === "CANCELLED"
+          ? "Cancelled"
+          : "Completed";
+    stdout.write(`  [${agentLabel(event.toolName)}] ${label}\n`);
   }
 }
 
@@ -444,6 +469,8 @@ function parseArgs(argv: readonly string[]): CliOptions {
       prepareModel = true;
     } else if (token === "--examples") {
       examples = true;
+    } else if (token === "--") {
+      continue;
     } else if (token !== undefined) {
       throw new Error(`Unknown argument ${token}`);
     }

@@ -761,12 +761,25 @@ larkx_code larkx_runtime_open(const char* path, uint32_t flags, const char* owne
 
 void larkx_runtime_close(larkx_runtime* runtime) { delete runtime; }
 
-larkx_code larkx_agent_register(larkx_runtime* runtime, const larkx_agent_spec* spec, larkx_error* err) {
+larkx_code register_agent_prefix(larkx_runtime* runtime, const larkx_agent_spec* spec, size_t spec_bytes, larkx_error* err) {
   if (runtime == nullptr || runtime->impl == nullptr || spec == nullptr) {
     return fail(err, larkx::Status::fail(larkx::Code::InvalidArgument, "Agent registration is missing an argument."));
   }
-  auto status = runtime->impl->register_agent(registration_from(spec));
+  larkx_agent_spec safe{};
+  const size_t copy = spec_bytes < sizeof(safe) ? spec_bytes : sizeof(safe);
+  if (copy > 0) {
+    std::memcpy(&safe, spec, copy);
+  }
+  auto status = runtime->impl->register_agent(registration_from(&safe));
   return status.ok() ? ok(err) : fail(err, status);
+}
+
+larkx_code larkx_agent_register(larkx_runtime* runtime, const larkx_agent_spec* spec, larkx_error* err) {
+  return register_agent_prefix(runtime, spec, offsetof(larkx_agent_spec, local_agents), err);
+}
+
+larkx_code larkx_agent_register_locals(larkx_runtime* runtime, const larkx_agent_spec* spec, larkx_error* err) {
+  return register_agent_prefix(runtime, spec, sizeof(larkx_agent_spec), err);
 }
 
 larkx_code larkx_agent_start(larkx_runtime* runtime, const char* agent_name, int32_t agent_version, const char* run_id,

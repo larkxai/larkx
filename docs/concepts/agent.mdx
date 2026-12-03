@@ -22,7 +22,7 @@ const agent = runtime.createAgent({
 - `instructions` are the local system guidance for the model.
 - `model` implements `complete(request, context)`. Use `scriptedModel` in tests and examples. Use [Cactus](/integrations/cactus) for on-device inference.
 - `tools` are local functions. Each tool declares an effect class. See [Tool side effects](/concepts/tool-side-effects).
-- `agents` are optional local child agents from `localAgent`. Each child is its own run. A completed child is reused when the parent resumes.
+- `agents` are optional local child agents from `localAgent`. Each child is its own run. A completed child is reused when the parent resumes. An older runtime can open the same database, and it rejects a step whose execution target is `agent`.
 - `remoteAgents` are optional. With none, the agent stays on the device. Registering a remote agent authorizes the runtime to send that tool's arguments to that endpoint. A local child agent does not authorize that.
 
 The agent does not own the SQLite file. The runtime does. Create the agent again after a restart, with the same name and version, before `runtime.resume`.

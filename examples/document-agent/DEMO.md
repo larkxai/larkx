@@ -6,22 +6,30 @@ The agents read the rental agreement and employment contract, calculate the obli
 
 ## macOS CLI
 
+From a clean checkout, at the repository root:
+
 ```bash
 pnpm install
 pnpm --filter @larkxai/node exec sh scripts/build-native.sh
 pnpm --filter @larkxai/protocol --filter @larkxai/host --filter @larkxai/node build
 pnpm --filter @larkxai/example-document-agent build
-cd examples/document-agent
-pnpm add node-llama-cpp
+pnpm --filter @larkxai/example-document-agent add node-llama-cpp@3.22.4
+mkdir -p ~/.larkx/document-agent/models
+curl -L --fail -o ~/.larkx/document-agent/models/qwen2.5-1.5b-instruct-q4_k_m.gguf \
+  https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct-GGUF/resolve/main/qwen2.5-1.5b-instruct-q4_k_m.gguf
 ```
 
-Download a local GGUF, for example Qwen2.5-1.5B-Instruct Q4_K_M, and put it at:
+`node-llama-cpp` is installed for the desktop demo only. It is not a workspace dependency, because installing it builds llama.cpp. The command above pins 3.22.4.
+
+Download Qwen2.5-1.5B-Instruct Q4_K_M to:
 
 ```text
 ~/.larkx/document-agent/models/qwen2.5-1.5b-instruct-q4_k_m.gguf
 ```
 
-`pnpm demo:documents -- --prepare-model` prints that path. Turn on airplane mode after the file is on disk.
+`pnpm demo:documents -- --prepare-model` prints that path. The CLI loads that file once, before the first agent runs, and reuses it for every agent. It disposes the model when the process exits. A completion does not load the file again and does not download anything. Turn on airplane mode after the file is on disk.
+
+Each root run stores an immutable copy of its attachments beside the database, in `<database>.snapshots`. Resume reads that copy. Changing or deleting the original files does not change a run that already started.
 
 ```bash
 pnpm demo:documents -- \
@@ -41,19 +49,24 @@ pnpm demo:documents -- --resume <runId>
 
 ## iOS
 
+From the repository root, after `pnpm install` and `pnpm --filter @larkxai/react-native build`:
+
 ```bash
 cd examples/document-agent/react-native
-pnpm install
-pnpm exec expo run:ios
+pnpm exec expo run:ios --device
 ```
 
-This is a development build. Expo Go cannot load the native runtime or Cactus. The first launch downloads `qwen3-0.6b`. Airplane mode comes after that download finishes and the header says the local model is ready.
+This is a development build. Expo Go cannot load the native runtime or Cactus. The app downloads `qwen3-0.6b` when the device is online, then initializes one model and keeps it for later messages. Send stays disabled until the header says the local model is ready. A later send does not download the model, including when the device is offline. The model is released when the app unloads.
+
+Qwen3-0.6B can be too small for reliable multi-agent tool calling. The app does not substitute a scripted sequence. A larger Cactus-supported model can be selected in `cactusModel({ model })` after checking the Cactus model list. The desktop recording uses the GGUF file above.
 
 ## Android
 
+From the same root install:
+
 ```bash
 cd examples/document-agent/react-native
-pnpm exec expo run:android
+pnpm exec expo run:android --device
 ```
 
 Use the same model download and airplane-mode order as iOS.
@@ -65,7 +78,8 @@ Use the same model download and airplane-mode order as iOS.
 3. Send. The timeline is built from runtime events: agent name, child run, tool name, and completion.
 4. Open a row for the child run id and duration.
 5. The saved checklist and report stay on the device.
-6. Tap Hold, then Send. After the next child commits, the driver waits. The status says Interrupted. Force-quit the app. Relaunch. The banner says nothing is running until you resume. Resume continues the unfinished agents and marks the finished one recovered.
+6. Tap Hold. The header says Hold armed, and Send is the only action that stays available. After the next child commits, the driver waits. The status says Interrupted. Force-quit the app. Relaunch. The conversation, attachment names, and timeline are still there. The banner says nothing is running until you resume. Resume continues the unfinished agents and marks the finished one recovered.
+7. Tap a saved checklist or report to open it. A PDF the device cannot extract shows the error in the header and does not leave the app.
 
 Attach also opens the system file picker for text, Markdown, and text-based PDF. A compressed PDF is rejected on device with a local error. Nothing is uploaded.
 
@@ -83,10 +97,21 @@ The CLI prints the machine's actual route status. It also prints that the run do
 4. 40–50s. The answer shows the €1,200 rent, €2,400 deposit, €3,500 salary, and that the deposit and move-in are before January 5, 2027. The checklist is on the device.
 5. 50–60s. Cut to the Mac. The same prompt in the terminal shows the native runtime, local inference, SQLite, and the same agent tree. No cloud call.
 
+## Physical-device recording
+
+1. Build and install with the iOS or Android command above. Expo Go cannot load the runtime.
+2. Open the app while the phone is online. Wait until the header says the local model is ready. Send stays disabled until then.
+3. Turn on airplane mode. Confirm the header says Offline.
+4. Tap Examples. The rental agreement, employment contract, and travel itinerary appear on the composer.
+5. Send the flagship prompt. The timeline names come from runtime events.
+6. To record recovery, tap Hold. The header says Hold armed. After the next child commits, force-quit the app. Relaunch. The user message, attachment names, and timeline are restored. Resume continues the unfinished child and marks the finished one recovered.
+7. Tap the saved checklist to open it.
+
 ## Known limitations
 
-- This repository run did not launch an iOS simulator, an Android emulator, or Cactus on a device. The phone UI is implemented against the shared runtime and Cactus adapter. A device run is still required before the recording.
-- Desktop inference is a GGUF through `node-llama-cpp`. The phone model is Cactus `qwen3-0.6b`. They share prompts and tools. They are not the same weights. The 0.6B phone model may not follow the delegation format as reliably as the larger desktop model.
+- A Linux run with Qwen2.5-1.5B-Instruct Q4_K_M loaded the GGUF once and delegated to the document, financial, deadline, and action-plan agents. The document agent listed both files, read the rental agreement, and reported €1,200 rent, €2,400 deposit, December 10, 2026, and December 15, 2026. It did not read the employment contract. After `SIGKILL`, resume marked that child recovered and did not start it again. The financial agent then called `calculate` with invented amounts, the deadline agent used 2023 dates, and `save_checklist` was rejected for a missing title. `save_report` wrote a short rental note. The orchestrator then stopped at the invalid-tool limit. The flagship answer is not hardcoded, and this model is not reliable enough for the recording by itself.
+- This environment did not launch an iOS simulator, an Android emulator, or Cactus on a device. The phone UI is implemented against the shared runtime and Cactus adapter. A device run is still required before the recording. Qwen3-0.6B is smaller than the desktop model that already missed the employment contract, so it is not a substitute for that recording.
+- Desktop inference is a GGUF through `node-llama-cpp` 3.22.4. The phone model is Cactus `qwen3-0.6b`. They share prompts and tools. They are not the same weights.
 - `--model scripted` is for automated tests. Do not use it in the recording.
 - Compressed PDF text is not inflated on device. Attach text or Markdown, or a PDF whose text operators are stored uncompressed.
 - Telemetry is off unless the app passes `telemetry`. This example does not.

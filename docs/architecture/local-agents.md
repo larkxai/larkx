@@ -44,6 +44,20 @@ Agent names use the workflow grammar, so they cannot collide with tool names.
 
 ## Host
 
-`localAgent(agent, { description, schema })` and `createAgent({ agents })` are the public registration surface. Host events `agent-requested` and `agent-committed` carry `childRunId`, `invocationId`, and `resumed`. Cancelling the parent cancels the in-flight child run.
+`localAgent(agent, { description, schema })` and `createAgent({ agents })` are the public registration surface. Host events `agent-requested` and `agent-committed` carry `childRunId`, `invocationId`, and `resumed`. Cancelling the parent cancels the child run id stored on the parent step. The in-memory child pointer is only an optimization for the live driver. After a restart, cancel reads that persisted id. A native cancel request is also stored on the run, so a resumed parent receives `cancel_requested` and does not continue the child.
+
+A child whose non-idempotent tool was interrupted stays `BLOCKED` and asks the host to reconcile. The parent remains on the same local-agent step. The child's effect class is not changed to make that tool retry.
+
+## ABI 4 and existing databases
+
+`larkx_agent_register` copies only the version-4 prefix, through `allow_remote`, into a zeroed spec. It does not read `local_agents`. An older compiled caller that did not allocate those fields stays in bounds and registers with no local children. Bindings that set local agents call `larkx_agent_register_locals`.
+
+Schema version stays 3. An older runtime can open a database that contains local-agent rows. It fails closed when it loads a step whose execution target is `agent`, because that token is not in its execution-target table. A database that never used local delegation stays readable.
+
+Cloud telemetry still accepts only `local`, `cloud`, and `hybrid`, and event `kind` values `model`, `tool`, and `remote`. The host projects an on-device `agent` step and an `execution` of `agent` to `local`, and it omits `kind: "agent"` from the exported event. The on-device history keeps both. An older Cloud build therefore accepts the batch and shows the step as a generic step.
+
+## Document snapshots
+
+The runtime does not store document bytes. The document assistant writes one immutable snapshot per root run and aliases each child run id to it before that child starts. Recovery reads that snapshot. Replacing or removing the live attachments does not change a run that already started.
 
 `runtime.holdExecution` can pause the driver at an event boundary for a recording. The run does not advance while that hold is waiting, and a terminated process does not execute.

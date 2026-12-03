@@ -16,7 +16,8 @@
  * identity, and a continuation for remote input. Version 5 adds durable local
  * agent delegation: a parent run can start a child run, and recovery reuses a
  * completed child instead of executing it again. Zero the agent spec before
- * filling it. A null local-agent list preserves version 4 registration.
+ * filling it. larkx_agent_register reads only the version-4 prefix and does
+ * not touch local_agents. larkx_agent_register_locals reads the version-5 tail.
  * The runtime returns an execution request and the host submits the result.
  * The core does not call the host, a model SDK, HTTP, or a device API.
  * Telemetry export is not part of this ABI.
@@ -503,7 +504,18 @@ larkx_code larkx_runtime_open(
     larkx_error* err);
 void larkx_runtime_close(larkx_runtime* runtime);
 
+/**
+ * Registers an agent from the version-4 prefix of the spec, through
+ * allow_remote. It does not read local_agents. A caller compiled against
+ * version 4 does not allocate those fields.
+ */
 larkx_code larkx_agent_register(larkx_runtime* runtime, const larkx_agent_spec* spec, larkx_error* err);
+
+/**
+ * Registers an agent from a version-5 spec, including local_agents.
+ * The caller must pass a spec that was allocated with those fields.
+ */
+larkx_code larkx_agent_register_locals(larkx_runtime* runtime, const larkx_agent_spec* spec, larkx_error* err);
 
 /**
  * Persists the run identity before returning. Does not call a model.

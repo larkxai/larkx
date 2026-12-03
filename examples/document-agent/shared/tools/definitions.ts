@@ -24,10 +24,12 @@ import {
   type BudgetItem,
   type Cadence,
 } from "./analyze.js";
-import type { DocumentLibrary, ResultLibrary } from "./library.js";
+import type { ResultLibrary } from "./library.js";
+import type { DocumentSnapshotStore } from "./snapshots.js";
 
 export interface ToolCallContext {
   readonly operationId: string;
+  readonly runId: string;
 }
 
 export interface ToolDefinition {
@@ -38,25 +40,30 @@ export interface ToolDefinition {
   readonly handler: (input: Json, context: ToolCallContext) => Json | Promise<Json>;
 }
 
-export function documentToolDefinitions(documents: DocumentLibrary): readonly ToolDefinition[] {
+export function documentToolDefinitions(
+  snapshots: DocumentSnapshotStore,
+): readonly ToolDefinition[] {
   return [
     {
       name: "list_documents",
-      description: "List the documents attached to this conversation.",
+      description: "List the documents snapshotted for this run.",
       effects: "pure",
       schema: listDocumentsSchema,
-      handler: () => ({
-        documents: documents.list().map((item) => ({ name: item.name, bytes: item.bytes })),
+      handler: (_input, context) => ({
+        documents: snapshots
+          .libraryFor(context.runId)
+          .list()
+          .map((item) => ({ name: item.name, bytes: item.bytes })),
       }),
     },
     {
       name: "read_document",
-      description: "Read one attached local document.",
+      description: "Read one document from this run's snapshot.",
       effects: "pure",
       schema: readDocumentSchema,
-      handler: (input) => {
+      handler: (input, context) => {
         const name = requiredString(input, "name");
-        const result = documents.read(name);
+        const result = snapshots.libraryFor(context.runId).read(name);
         return result.ok
           ? { ok: true, name, text: result.text }
           : { ok: false, name, error: result.error };
@@ -64,11 +71,12 @@ export function documentToolDefinitions(documents: DocumentLibrary): readonly To
     },
     {
       name: "search_document",
-      description: "Find lines in one local document.",
+      description: "Find lines in one snapshotted local document.",
       effects: "pure",
       schema: searchDocumentSchema,
-      handler: (input) => ({
-        matches: documents
+      handler: (input, context) => ({
+        matches: snapshots
+          .libraryFor(context.runId)
           .search(requiredString(input, "name"), requiredString(input, "query"))
           .map((match) => ({ name: match.name, line: match.line, text: match.text })),
       }),

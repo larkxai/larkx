@@ -8,7 +8,7 @@ export interface TimelineEvent {
 export interface TimelineRow {
   readonly agent: string;
   readonly label: string;
-  readonly phase: "started" | "tool" | "completed" | "recovered";
+  readonly phase: "started" | "tool" | "completed" | "recovered" | "failed" | "cancelled";
   readonly tool?: string;
   readonly childRunId?: string;
   readonly durationMs?: number;
@@ -48,16 +48,46 @@ export function timelineFromHistory(
       const agent = stringValue(event.payload, "delegatedAgent");
       const recovered = event.payload.recovered === true;
       const duration = event.payload.durationMs;
+      const status = typeof event.payload.status === "string" ? event.payload.status : "";
       rows.push({
         agent,
         label: agentLabel(agent),
-        phase: recovered ? "recovered" : "completed",
+        phase: agentPhase(status, recovered),
         ...(typeof duration === "number" ? { durationMs: duration } : {}),
-        ...(typeof event.payload.status === "string" ? { status: event.payload.status } : {}),
+        ...(status.length === 0 ? {} : { status }),
       });
     }
   }
   return rows;
+}
+
+export function phaseLabel(phase: TimelineRow["phase"], tool?: string): string {
+  if (phase === "tool") {
+    return tool ?? "Tool";
+  }
+  if (phase === "recovered") {
+    return "Recovered";
+  }
+  if (phase === "failed") {
+    return "Failed";
+  }
+  if (phase === "cancelled") {
+    return "Cancelled";
+  }
+  if (phase === "started") {
+    return "Started";
+  }
+  return "Completed";
+}
+
+function agentPhase(status: string, recovered: boolean): TimelineRow["phase"] {
+  if (status === "FAILED") {
+    return "failed";
+  }
+  if (status === "CANCELLED") {
+    return "cancelled";
+  }
+  return recovered ? "recovered" : "completed";
 }
 
 function stringValue(payload: { readonly [key: string]: unknown }, key: string): string {

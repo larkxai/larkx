@@ -486,7 +486,7 @@ Status Session::invoke(const std::string& method, const std::string& args_json, 
       return numbers;
     }
     out = "{}";
-    return call_code(larkx_agent_register(runtime_, &spec, &error), error);
+    return call_code(larkx_agent_register_locals(runtime_, &spec, &error), error);
   }
 
   const std::string run_id = string_field(args, "runId");

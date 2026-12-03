@@ -3,6 +3,7 @@ import {
   KeyboardAvoidingView,
   Platform,
   Pressable,
+  SafeAreaView,
   ScrollView,
   StyleSheet,
   Text,
@@ -31,15 +32,15 @@ import {
 
 import { agentLabel } from "../shared/agents/names.js";
 import { bindDocumentAgents } from "../shared/agents/register.js";
-import { timelineFromHistory, type TimelineRow } from "../shared/agents/timeline.js";
+import { phaseLabel, timelineFromHistory, type TimelineRow } from "../shared/agents/timeline.js";
 import { FIXTURES, FLAGSHIP_PROMPT } from "../shared/fixtures/index.js";
 import type { Json } from "../shared/json.js";
 import {
   createJsonResults,
-  createMemoryDocuments,
   decodeStoredDocuments,
   type StoredDocument,
 } from "../shared/tools/library.js";
+import { childRunIds, createCallbackSnapshotStore } from "../shared/tools/snapshots.js";
 import { extractPdfText } from "../shared/tools/pdf.js";
 import { AGENT_MARK, dark, light } from "./src/theme";
 
@@ -48,6 +49,7 @@ interface ChatMessage {
   readonly role: "user" | "assistant";
   readonly text: string;
   readonly rows: readonly TimelineRow[];
+  readonly documents?: readonly string[];
 }
 
 export function App() {
@@ -56,13 +58,26 @@ export function App() {
   const [messages, setMessages] = useState<readonly ChatMessage[]>([]);
   const [draft, setDraft] = useState(FLAGSHIP_PROMPT);
   const [modelStatus, setModelStatus] = useState("Preparing local model");
+  const [modelReady, setModelReady] = useState(false);
   const [online, setOnline] = useState<boolean | null>(null);
   const [busy, setBusy] = useState(false);
+  const [holdArmed, setHoldArmed] = useState(false);
+  const [notice, setNotice] = useState<string | null>(null);
+  const [openSaved, setOpenSaved] = useState<string | null>(null);
+  const modelRef = useRef<ReturnType<typeof cactusModel> | null>(null);
   const [interrupted, setInterrupted] = useState<string | null>(null);
   const [saved, setSaved] = useState<readonly { kind: string; id: string; body: unknown }[]>([]);
   const [openRow, setOpenRow] = useState<string | null>(null);
   const pauseAfterAgent = useRef(false);
   const [hydrated, setHydrated] = useState(false);
+  const snapshots = useMemo(
+    () =>
+      createCallbackSnapshotStore(
+        (runId) => readLocalFile(`snapshot-${runId}.json`),
+        (runId, text) => writeLocalFile(`snapshot-${runId}.json`, text),
+      ),
+    [],
+  );
   const results = useMemo(
     () =>
       createJsonResults(
@@ -75,6 +90,7 @@ export function App() {
 
   useEffect(() => {
     setDocuments(decodeStoredDocuments(readLocalFile("document-assistant-documents.json")));
+    setMessages(decodeMessages(readLocalFile("document-assistant-messages.json")));
     setSaved(results.list());
     setHydrated(true);
   }, [results]);
@@ -84,7 +100,8 @@ export function App() {
       return;
     }
     writeLocalFile("document-assistant-documents.json", JSON.stringify(documents));
-  }, [documents, hydrated]);
+    writeLocalFile("document-assistant-messages.json", JSON.stringify(messages));
+  }, [documents, hydrated, messages]);
 
   useEffect(() => {
     let stop = false;
@@ -99,6 +116,47 @@ export function App() {
     return () => {
       stop = true;
       clearInterval(timer);
+    };
+  }, []);
+
+  useEffect(() => {
+    let cancelled = false;
+    const model = cactusModel({ model: "qwen3-0.6b" });
+    modelRef.current = model;
+    void (async () => {
+      try {
+        const state = await Network.getNetworkStateAsync();
+        if (state.isConnected === true) {
+          if (!cancelled) {
+            setModelStatus("Downloading local model");
+          }
+          await model.download({
+            onProgress: (progress) => {
+              if (!cancelled) {
+                setModelStatus(`Downloading ${Math.round(progress * 100)}%`);
+              }
+            },
+          });
+        }
+        if (!cancelled) {
+          setModelStatus("Loading local model");
+        }
+        await model.init();
+        if (!cancelled) {
+          setModelReady(true);
+          setModelStatus("Local model ready");
+        }
+      } catch (error) {
+        if (!cancelled) {
+          setModelReady(false);
+          setModelStatus(error instanceof Error ? error.message : "Local model unavailable");
+        }
+      }
+    })();
+    return () => {
+      cancelled = true;
+      void model.destroy();
+      modelRef.current = null;
     };
   }, []);
 
@@ -118,7 +176,12 @@ export function App() {
           !["COMPLETED", "FAILED", "CANCELLED"].includes(run.status),
       );
       if (!cancelled && pending !== undefined) {
-        setInterrupted(pending.runId);
+        await restoreSnapshotAliases(runtime, pending.runId, snapshots);
+        const rows = await recoveredRows(runtime, pending.runId);
+        if (!cancelled) {
+          setInterrupted(pending.runId);
+          setMessages((current) => updateAssistant(current, pending.runId, rows));
+        }
       }
       await runtime.close();
       runtime = undefined;
@@ -127,39 +190,44 @@ export function App() {
       cancelled = true;
       void runtime?.close();
     };
-  }, []);
+  }, [snapshots]);
 
   async function send(resumeId?: string): Promise<void> {
     const prompt = draft.trim();
     if (!resumeId && prompt.length === 0) {
       return;
     }
+    const model = modelRef.current;
+    if (model === null || !modelReady) {
+      setNotice(
+        "The local model is not ready. Download finishes before a run, and offline execution does not download it.",
+      );
+      return;
+    }
     setBusy(true);
+    setNotice(null);
     setInterrupted(null);
     const localDocuments = documents;
     if (!resumeId) {
       setMessages((current) => [
         ...current,
-        { id: `user-${Date.now()}`, role: "user", text: prompt, rows: [] },
+        {
+          id: `user-${Date.now()}`,
+          role: "user",
+          text: prompt,
+          rows: [],
+          documents: localDocuments.map((item) => item.name),
+        },
       ]);
     }
     let runtime: Runtime | undefined;
     try {
-      const model = cactusModel({ model: "qwen3-0.6b" });
-      setModelStatus("Downloading local model");
-      await model.download({
-        onProgress: (progress) => setModelStatus(`Downloading ${Math.round(progress * 100)}%`),
-      });
-      setModelStatus("Loading local model");
-      await model.init();
-      setModelStatus("Local model ready");
       runtime = await createRuntime({
         storage: sqlite("document-assistant.sqlite"),
         ownerId: "document-assistant",
         leaseMs: 0,
       });
-      const library = createMemoryDocuments(localDocuments);
-      const bound = bindDocumentAgents<Tool, LocalAgent, Agent>(library, results, {
+      const bound = bindDocumentAgents<Tool, LocalAgent, Agent>(snapshots, results, {
         model,
         defineTool: (tool) =>
           defineTool({
@@ -187,8 +255,15 @@ export function App() {
       const rows: TimelineRow[] = [];
       const names = new Map<string, string>();
       runtime.holdExecution(async (event) => {
+        if (event.type === "run-started" && resumeId === undefined) {
+          snapshots.capture(event.runId, localDocuments);
+        }
+        if (event.type === "agent-requested" && event.childRunId !== undefined) {
+          snapshots.alias(event.childRunId, event.runId);
+        }
         if (pauseAfterAgent.current && event.type === "agent-committed") {
           pauseAfterAgent.current = false;
+          setHoldArmed(false);
           setModelStatus("Interrupted");
           await new Promise<void>(() => undefined);
         }
@@ -197,13 +272,16 @@ export function App() {
         resumeId === undefined
           ? await bound.orchestrator.start({
               message:
-                documents.length === 0
+                localDocuments.length === 0
                   ? prompt
-                  : `${prompt}\n\nAttached documents:\n${documents.map((item) => `- ${item.name}`).join("\n")}`,
+                  : `${prompt}\n\nAttached documents:\n${localDocuments.map((item) => `- ${item.name}`).join("\n")}`,
               defer: true,
             })
           : await runtime.resume(resumeId, { defer: true });
-      if (resumeId !== undefined) {
+      if (resumeId === undefined) {
+        snapshots.capture(active.runId, localDocuments);
+      } else {
+        await restoreSnapshotAliases(runtime, resumeId, snapshots);
         rows.push(...(await recoveredRows(runtime, resumeId)));
       }
       runtime.observe((event) => {
@@ -233,155 +311,185 @@ export function App() {
   }
 
   return (
-    <KeyboardAvoidingView
-      style={styles.page}
-      behavior={Platform.OS === "ios" ? "padding" : undefined}
-    >
-      <View style={styles.header}>
-        <Text style={styles.title}>Document Assistant</Text>
-        <Text style={styles.subtitle}>Running on-device</Text>
-        <View style={styles.chips}>
-          <Text style={styles.chip}>{modelStatus}</Text>
-          <Text style={styles.chip}>
-            {online === null ? "Checking network" : online ? "Online" : "Offline"}
-          </Text>
-        </View>
-        <Text style={styles.brand}>Powered by LarkX</Text>
-      </View>
-      {interrupted !== null ? (
-        <Pressable style={styles.banner} onPress={() => void send(interrupted)}>
-          <Text style={styles.bannerTitle}>Stopped on this device</Text>
-          <Text style={styles.bannerBody}>Nothing is running until you resume {interrupted}.</Text>
-        </Pressable>
-      ) : null}
-      <ScrollView style={styles.transcript} contentContainerStyle={styles.transcriptContent}>
-        {messages.map((message) => (
-          <View key={message.id} style={message.role === "user" ? styles.user : styles.assistant}>
-            {message.rows.map((row, index) => (
-              <Pressable
-                key={`${row.agent}-${row.phase}-${index}`}
-                onPress={() => setOpenRow(openRow === `${index}` ? null : `${index}`)}
-              >
-                <Text style={styles.agent}>
-                  {AGENT_MARK[row.agent] ?? "•"} {row.label} —{" "}
-                  {row.phase === "tool"
-                    ? row.tool
-                    : row.phase === "recovered"
-                      ? "Recovered"
-                      : row.phase === "started"
-                        ? "Started"
-                        : "Completed"}
-                </Text>
-                {openRow === `${index}` ? (
-                  <Text style={styles.detail}>
-                    {[
-                      row.childRunId === undefined ? "" : `Child ${row.childRunId}`,
-                      row.durationMs === undefined ? "" : `${String(row.durationMs)} ms`,
-                      row.status ?? "",
-                    ]
-                      .filter((item) => item.length > 0)
-                      .join(" · ") || "No further runtime detail"}
-                  </Text>
-                ) : null}
-              </Pressable>
-            ))}
-            {message.text.length > 0 ? <Text style={styles.body}>{message.text}</Text> : null}
+    <SafeAreaView style={styles.page}>
+      <KeyboardAvoidingView
+        style={styles.page}
+        behavior={Platform.OS === "ios" ? "padding" : undefined}
+      >
+        <View style={styles.header}>
+          <Text style={styles.title}>Document Assistant</Text>
+          <Text style={styles.subtitle}>Running on-device</Text>
+          <View style={styles.chips}>
+            <Text style={styles.chip}>{modelStatus}</Text>
+            <Text style={styles.chip}>
+              {online === null ? "Checking network" : online ? "Online" : "Offline"}
+            </Text>
           </View>
-        ))}
-        {saved.length > 0 ? (
-          <View style={styles.assistant}>
-            <Text style={styles.agent}>Saved on this device</Text>
-            {saved.map((item) => (
-              <Text key={`${item.kind}-${item.id}`} style={styles.detail}>
-                {item.kind} {item.id}
+          <Text style={styles.brand}>Powered by LarkX</Text>
+          {holdArmed ? (
+            <Text style={styles.brand}>Hold armed. The next completed agent waits.</Text>
+          ) : null}
+          {notice !== null ? <Text style={styles.error}>{notice}</Text> : null}
+        </View>
+        {interrupted !== null ? (
+          <Pressable style={styles.banner} disabled={busy} onPress={() => void send(interrupted)}>
+            <Text style={styles.bannerTitle}>Stopped on this device</Text>
+            <Text style={styles.bannerBody}>
+              Nothing is running until you resume {interrupted}.
+            </Text>
+          </Pressable>
+        ) : null}
+        <ScrollView style={styles.transcript} contentContainerStyle={styles.transcriptContent}>
+          {messages.map((message) => (
+            <View key={message.id} style={message.role === "user" ? styles.user : styles.assistant}>
+              {message.rows.map((row, index) => (
+                <Pressable
+                  key={`${row.agent}-${row.phase}-${index}`}
+                  onPress={() => setOpenRow(openRow === `${index}` ? null : `${index}`)}
+                >
+                  <Text style={styles.agent}>
+                    {AGENT_MARK[row.agent] ?? "•"} {row.label} — {phaseLabel(row.phase, row.tool)}
+                  </Text>
+                  {openRow === `${index}` ? (
+                    <Text style={styles.detail}>
+                      {[
+                        row.childRunId === undefined ? "" : `Child ${row.childRunId}`,
+                        row.durationMs === undefined ? "" : `${String(row.durationMs)} ms`,
+                        row.status ?? "",
+                      ]
+                        .filter((item) => item.length > 0)
+                        .join(" · ") || "No further runtime detail"}
+                    </Text>
+                  ) : null}
+                </Pressable>
+              ))}
+              {message.documents !== undefined && message.documents.length > 0 ? (
+                <Text style={styles.detail}>{message.documents.join(", ")}</Text>
+              ) : null}
+              {message.text.length > 0 ? <Text style={styles.body}>{message.text}</Text> : null}
+            </View>
+          ))}
+          {saved.length > 0 ? (
+            <View style={styles.assistant}>
+              <Text style={styles.agent}>Saved on this device</Text>
+              {saved.map((item) => (
+                <Pressable
+                  key={`${item.kind}-${item.id}`}
+                  onPress={() => setOpenSaved(openSaved === item.id ? null : item.id)}
+                >
+                  <Text style={styles.detail}>
+                    {item.kind} {item.id}
+                  </Text>
+                  {openSaved === item.id ? (
+                    <Text style={styles.body}>{JSON.stringify(item.body, null, 2)}</Text>
+                  ) : null}
+                </Pressable>
+              ))}
+            </View>
+          ) : null}
+        </ScrollView>
+        <View style={styles.composer}>
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            contentContainerStyle={styles.attachments}
+          >
+            {documents.map((document) => (
+              <Text key={document.name} style={styles.attachment}>
+                {document.name}
               </Text>
             ))}
+          </ScrollView>
+          <View style={styles.actions}>
+            <Pressable
+              style={styles.action}
+              disabled={busy}
+              onPress={() => void attach(setDocuments, setNotice)}
+            >
+              <Text style={styles.actionText}>Attach</Text>
+            </Pressable>
+            <Pressable style={styles.action} disabled={busy} onPress={() => setDocuments(FIXTURES)}>
+              <Text style={styles.actionText}>Examples</Text>
+            </Pressable>
+            <Pressable
+              style={styles.action}
+              disabled={busy}
+              onPress={() => {
+                setMessages([]);
+                setDocuments([]);
+                setSaved([]);
+                setNotice(null);
+              }}
+            >
+              <Text style={styles.actionText}>New</Text>
+            </Pressable>
+            <Pressable
+              style={styles.action}
+              onPress={() => {
+                pauseAfterAgent.current = true;
+                setHoldArmed(true);
+              }}
+            >
+              <Text style={styles.actionText}>{holdArmed ? "Hold armed" : "Hold"}</Text>
+            </Pressable>
           </View>
-        ) : null}
-      </ScrollView>
-      <View style={styles.composer}>
-        <ScrollView
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          contentContainerStyle={styles.attachments}
-        >
-          {documents.map((document) => (
-            <Text key={document.name} style={styles.attachment}>
-              {document.name}
+          <TextInput
+            value={draft}
+            onChangeText={setDraft}
+            editable={!busy}
+            placeholder="Ask about the attached documents"
+            placeholderTextColor={palette.muted}
+            style={styles.input}
+            multiline
+          />
+          <Pressable
+            style={[styles.send, busy || !modelReady ? styles.disabled : null]}
+            disabled={busy || !modelReady}
+            onPress={() => void send()}
+          >
+            <Text style={styles.sendText}>
+              {busy ? "Running" : modelReady ? "Send" : "Waiting for model"}
             </Text>
-          ))}
-        </ScrollView>
-        <View style={styles.actions}>
-          <Pressable style={styles.action} onPress={() => void attach(setDocuments)}>
-            <Text style={styles.actionText}>Attach</Text>
-          </Pressable>
-          <Pressable style={styles.action} onPress={() => setDocuments(FIXTURES)}>
-            <Text style={styles.actionText}>Examples</Text>
-          </Pressable>
-          <Pressable
-            style={styles.action}
-            onPress={() => {
-              setMessages([]);
-              setDocuments([]);
-              setSaved([]);
-            }}
-          >
-            <Text style={styles.actionText}>New</Text>
-          </Pressable>
-          <Pressable
-            style={styles.action}
-            onPress={() => {
-              pauseAfterAgent.current = true;
-            }}
-          >
-            <Text style={styles.actionText}>Hold</Text>
           </Pressable>
         </View>
-        <TextInput
-          value={draft}
-          onChangeText={setDraft}
-          placeholder="Ask about the attached documents"
-          placeholderTextColor={palette.muted}
-          style={styles.input}
-          multiline
-        />
-        <Pressable
-          style={[styles.send, busy ? styles.disabled : null]}
-          disabled={busy}
-          onPress={() => void send()}
-        >
-          <Text style={styles.sendText}>{busy ? "Running" : "Send"}</Text>
-        </Pressable>
-      </View>
-    </KeyboardAvoidingView>
+      </KeyboardAvoidingView>
+    </SafeAreaView>
   );
 }
 
 async function attach(
   setDocuments: (update: (current: readonly StoredDocument[]) => readonly StoredDocument[]) => void,
+  setNotice: (notice: string | null) => void,
 ): Promise<void> {
-  const picked = await DocumentPicker.getDocumentAsync({
-    multiple: true,
-    copyToCacheDirectory: true,
-    type: ["text/plain", "text/markdown", "application/pdf", "*/*"],
-  });
-  if (picked.canceled) {
-    return;
-  }
-  const next: StoredDocument[] = [];
-  for (const asset of picked.assets) {
-    const file = new File(asset.uri);
-    if (asset.name.toLowerCase().endsWith(".pdf")) {
-      const extracted = extractPdfText(await file.bytes());
-      if (extracted.error !== undefined) {
-        throw new Error(extracted.error);
-      }
-      next.push({ name: asset.name, text: extracted.text });
-    } else {
-      next.push({ name: asset.name, text: await file.text() });
+  try {
+    const picked = await DocumentPicker.getDocumentAsync({
+      multiple: true,
+      copyToCacheDirectory: true,
+      type: ["text/plain", "text/markdown", "application/pdf", "*/*"],
+    });
+    if (picked.canceled) {
+      return;
     }
+    const next: StoredDocument[] = [];
+    for (const asset of picked.assets) {
+      const file = new File(asset.uri);
+      if (asset.name.toLowerCase().endsWith(".pdf")) {
+        const extracted = extractPdfText(await file.bytes());
+        if (extracted.error !== undefined) {
+          throw new Error(extracted.error);
+        }
+        next.push({ name: asset.name, text: extracted.text });
+      } else {
+        next.push({ name: asset.name, text: await file.text() });
+      }
+    }
+    setNotice(null);
+    setDocuments((current) => [...current, ...next]);
+  } catch (error) {
+    setNotice(
+      error instanceof Error ? error.message : "The document could not be read on this device.",
+    );
   }
-  setDocuments((current) => [...current, ...next]);
 }
 
 function liveRow(
@@ -413,7 +521,12 @@ function liveRow(
     return {
       agent: event.toolName,
       label: agentLabel(event.toolName),
-      phase: "completed",
+      phase:
+        event.status === "FAILED"
+          ? "failed"
+          : event.status === "CANCELLED"
+            ? "cancelled"
+            : "completed",
       ...(event.status === undefined ? {} : { status: event.status }),
     };
   }
@@ -470,6 +583,31 @@ function updateAssistant(
     : current.map((message) => (message.id === id ? next : message));
 }
 
+async function restoreSnapshotAliases(
+  runtime: Runtime,
+  runId: string,
+  snapshots: ReturnType<typeof createCallbackSnapshotStore>,
+): Promise<void> {
+  const run = await runtime.resume(runId, { defer: true });
+  const history = await run.getHistory();
+  for (const childRunId of childRunIds(history.events)) {
+    snapshots.alias(childRunId, runId);
+    await restoreSnapshotAliases(runtime, childRunId, snapshots);
+  }
+}
+
+function decodeMessages(text: string | null): ChatMessage[] {
+  if (text === null) {
+    return [];
+  }
+  try {
+    const parsed: unknown = JSON.parse(text);
+    return Array.isArray(parsed) ? (parsed as ChatMessage[]) : [];
+  } catch {
+    return [];
+  }
+}
+
 function readLocalFile(name: string): string | null {
   const file = new File(Paths.document, name);
   return file.exists ? file.textSync() : null;
@@ -492,7 +630,7 @@ function record(value: unknown): { readonly [key: string]: unknown } {
 function createStyles(palette: typeof light) {
   return StyleSheet.create({
     page: { flex: 1, backgroundColor: palette.background },
-    header: { paddingTop: 58, paddingHorizontal: 20, paddingBottom: 12 },
+    header: { paddingTop: 12, paddingHorizontal: 20, paddingBottom: 12 },
     title: { color: palette.ink, fontSize: 28, fontWeight: "700" },
     subtitle: { color: palette.accent, marginTop: 2, fontSize: 14 },
     chips: { flexDirection: "row", gap: 8, marginTop: 10 },
@@ -508,6 +646,7 @@ function createStyles(palette: typeof light) {
       fontSize: 12,
     },
     brand: { color: palette.muted, marginTop: 8, fontSize: 12 },
+    error: { color: palette.danger, marginTop: 8, fontSize: 13 },
     banner: {
       marginHorizontal: 20,
       marginBottom: 8,

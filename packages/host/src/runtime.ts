@@ -1159,7 +1159,7 @@ export class Run {
     this.pauseRequested = false;
     this.resumeEpoch += 1;
     this.inflight?.abort();
-    const child = this.childRun;
+    const child = this.childRun ?? (await this.persistedLocalChild());
     this.wakePause();
     this.reconcileWait?.reject(cancelled("Execution cancelled."));
     this.reconcileWait = null;
@@ -1738,6 +1738,38 @@ export class Run {
       return;
     }
     await this.runtime.call("pause", { runId: this.runId, nowMs: this.runtime.now() });
+  }
+
+  /**
+   * The in-memory child pointer is only the live driver. After a restart the
+   * same child run id is on the parent step event, so cancel still reaches it.
+   */
+  private async persistedLocalChild(): Promise<Run | null> {
+    const history = await this.getHistory().catch(() => null);
+    if (history === null) {
+      return null;
+    }
+    let childRunId = "";
+    for (const event of history.events) {
+      const payload = event.payload;
+      if (typeof payload !== "object" || payload === null || Array.isArray(payload)) {
+        continue;
+      }
+      if (
+        event.type === "STEP_STARTED" &&
+        payload.kind === "agent" &&
+        typeof payload.childRunId === "string"
+      ) {
+        childRunId = payload.childRunId;
+      }
+      if (event.type === "STEP_COMPLETED" && payload.kind === "agent") {
+        childRunId = "";
+      }
+    }
+    if (childRunId.length === 0) {
+      return null;
+    }
+    return this.runtime.resume(childRunId, { defer: true }).catch(() => null);
   }
 
   private shouldCancel(request: DriveRequest): boolean {

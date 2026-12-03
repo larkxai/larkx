@@ -9,6 +9,10 @@ import {
 import { join } from "node:path";
 
 import type { ResultLibrary, SavedRecord, StoredDocument } from "../shared/tools/library.js";
+import {
+  createCallbackSnapshotStore,
+  type DocumentSnapshotStore,
+} from "../shared/tools/snapshots.js";
 
 export function createFileResults(directory: string): ResultLibrary {
   mkdirSync(directory, { recursive: true });
@@ -41,6 +45,22 @@ export function createFileResults(directory: string): ResultLibrary {
         .map((name) => readRecord(join(directory, name)));
     },
   };
+}
+
+export function createRunSnapshots(directory: string): DocumentSnapshotStore {
+  mkdirSync(directory, { recursive: true });
+  return createCallbackSnapshotStore(
+    (runId) => {
+      const path = join(directory, `${safeId(runId)}.json`);
+      return existsSync(path) ? readFileSync(path, "utf8") : null;
+    },
+    (runId, text) => {
+      const path = join(directory, `${safeId(runId)}.json`);
+      if (!existsSync(path)) {
+        writeFileSync(path, text);
+      }
+    },
+  );
 }
 
 export function rememberDocuments(path: string, documents: readonly StoredDocument[]): void {

@@ -2,6 +2,7 @@
 
 #include <sqlite3.h>
 
+#include <cstdint>
 #include <cstdio>
 #include <cstring>
 #include <iostream>
@@ -1222,7 +1223,7 @@ void register_parent(larkx_runtime* runtime, const char* name, const larkx_local
   spec.model_max_interval_ms = -1;
   spec.model_backoff = "fixed";
   larkx_error error{};
-  CHECK(larkx_agent_register(runtime, &spec, &error) == LARKX_OK);
+  CHECK(larkx_agent_register_locals(runtime, &spec, &error) == LARKX_OK);
 }
 
 void test_local_agent_delegation_is_durable() {
@@ -1370,6 +1371,198 @@ void test_local_agent_delegation_is_durable() {
   std::remove(cycle_path.c_str());
 }
 
+void delete_child_run(const std::string& path, const std::string& run_id) {
+  sqlite3* db = nullptr;
+  CHECK(sqlite3_open(path.c_str(), &db) == SQLITE_OK);
+  const char* tables[] = {"workflow_events", "step_attempts", "workflow_steps", "outbox", "delegations", "workflow_runs"};
+  for (const char* table : tables) {
+    const std::string sql = std::string("DELETE FROM ") + table + " WHERE run_id = ?";
+    sqlite3_stmt* stmt = nullptr;
+    CHECK(sqlite3_prepare_v2(db, sql.c_str(), -1, &stmt, nullptr) == SQLITE_OK);
+    sqlite3_bind_text(stmt, 1, run_id.c_str(), -1, SQLITE_TRANSIENT);
+    CHECK(sqlite3_step(stmt) == SQLITE_DONE);
+    sqlite3_finalize(stmt);
+  }
+  sqlite3_close(db);
+}
+
+void test_local_agent_recovery_boundaries() {
+  const auto path = temp_db();
+  auto* runtime = open_runtime(path);
+  register_agent(runtime, "specialist", 1, nullptr, 0);
+  larkx_local_agent_spec local{};
+  local.name = "specialist";
+  local.version = 1;
+  local.description = "Handle one task.";
+  local.input_schema_json =
+      "{\"additionalProperties\":false,\"properties\":{\"task\":{\"type\":\"string\"}},\"required\":[\"task\"],\"type\":\"object\"}";
+  register_parent(runtime, "router", &local, 1, nullptr, 0);
+  larkx_agent_spec poisoned{};
+  poisoned.name = "legacy";
+  poisoned.version = 1;
+  poisoned.instructions = "No local agents.";
+  poisoned.model_id = "scripted";
+  poisoned.model_name = "scripted-1";
+  poisoned.tool_calling = 1;
+  poisoned.model_backoff = "fixed";
+  poisoned.local_agent_count = 99;
+  poisoned.local_agents = reinterpret_cast<const larkx_local_agent_spec*>(static_cast<uintptr_t>(1));
+  larkx_error error{};
+  CHECK(larkx_agent_register(runtime, &poisoned, &error) == LARKX_OK);
+  start_run(runtime, "router", 1, "boundary-1", "Plan");
+  const auto model = drive(runtime, "boundary-1");
+  submit_model(runtime, "boundary-1", model.request.request_id,
+               "{\"calls\":[{\"arguments\":{\"task\":\"keep\"},\"id\":\"agent-1\",\"name\":\"specialist\"}],\"finish\":\"tool_calls\",\"message\":null}");
+  const auto issued = drive(runtime, "boundary-1");
+  CHECK(issued.request.kind == LARKX_REQUEST_LOCAL_AGENT);
+  const std::string child = json_string(issued.detail, "childRunId");
+  larkx_runtime_close(runtime);
+  delete_child_run(path, child);
+  auto* recreated = open_runtime(path);
+  register_agent(recreated, "specialist", 1, nullptr, 0);
+  register_parent(recreated, "router", &local, 1, nullptr, 0);
+  const auto again = drive(recreated, "boundary-1");
+  CHECK(again.request.kind == LARKX_REQUEST_LOCAL_AGENT);
+  CHECK(json_string(again.detail, "childRunId") == child);
+  CHECK(contains(again.detail, "\"resumed\":false"));
+  const auto child_model = drive(recreated, child.c_str());
+  CHECK(child_model.request.kind == LARKX_REQUEST_INVOKE_MODEL);
+  larkx_runtime_close(recreated);
+
+  const auto model_path = temp_db();
+  auto* model_runtime = open_runtime(model_path);
+  register_agent(model_runtime, "specialist", 1, nullptr, 0);
+  register_parent(model_runtime, "router", &local, 1, nullptr, 0);
+  start_run(model_runtime, "router", 1, "model-boundary", "Plan");
+  const auto model_decision = drive(model_runtime, "model-boundary");
+  submit_model(model_runtime, "model-boundary", model_decision.request.request_id,
+               "{\"calls\":[{\"arguments\":{\"task\":\"keep\"},\"id\":\"agent-1\",\"name\":\"specialist\"}],\"finish\":\"tool_calls\",\"message\":null}");
+  const auto model_child_request = drive(model_runtime, "model-boundary");
+  const std::string model_child = json_string(model_child_request.detail, "childRunId");
+  const auto open_model = drive(model_runtime, model_child.c_str());
+  CHECK(open_model.request.kind == LARKX_REQUEST_INVOKE_MODEL);
+  larkx_runtime_close(model_runtime);
+  auto* model_recovered = open_runtime(model_path);
+  register_agent(model_recovered, "specialist", 1, nullptr, 0);
+  register_parent(model_recovered, "router", &local, 1, nullptr, 0);
+  const auto parent_waiting = drive(model_recovered, "model-boundary");
+  CHECK(parent_waiting.request.kind == LARKX_REQUEST_LOCAL_AGENT);
+  CHECK(json_string(parent_waiting.detail, "childRunId") == model_child);
+  const auto model_again = drive(model_recovered, model_child.c_str());
+  CHECK(model_again.request.kind == LARKX_REQUEST_INVOKE_MODEL);
+  larkx_runtime_close(model_recovered);
+
+  const auto tool_path = temp_db();
+  auto* tool_runtime = open_runtime(tool_path);
+  const auto pure = note_tool("pure");
+  register_agent(tool_runtime, "specialist", 1, &pure, 1);
+  register_parent(tool_runtime, "router", &local, 1, nullptr, 0);
+  start_run(tool_runtime, "router", 1, "tool-boundary", "Plan");
+  const auto tool_decision = drive(tool_runtime, "tool-boundary");
+  submit_model(tool_runtime, "tool-boundary", tool_decision.request.request_id,
+               "{\"calls\":[{\"arguments\":{\"task\":\"keep\"},\"id\":\"agent-1\",\"name\":\"specialist\"}],\"finish\":\"tool_calls\",\"message\":null}");
+  const auto tool_child_request = drive(tool_runtime, "tool-boundary");
+  const std::string tool_child = json_string(tool_child_request.detail, "childRunId");
+  const auto child_decision = drive(tool_runtime, tool_child.c_str());
+  submit_model(tool_runtime, tool_child.c_str(), child_decision.request.request_id,
+               "{\"calls\":[{\"arguments\":{},\"id\":\"tool-1\",\"name\":\"get_note\"}],\"finish\":\"tool_calls\",\"message\":null}");
+  const auto tool_open = drive(tool_runtime, tool_child.c_str());
+  CHECK(tool_open.request.kind == LARKX_REQUEST_INVOKE_TOOL);
+  larkx_runtime_close(tool_runtime);
+  auto* tool_recovered = open_runtime(tool_path);
+  register_agent(tool_recovered, "specialist", 1, &pure, 1);
+  register_parent(tool_recovered, "router", &local, 1, nullptr, 0);
+  const auto tool_again = drive(tool_recovered, tool_child.c_str());
+  CHECK(tool_again.request.kind == LARKX_REQUEST_INVOKE_TOOL);
+  larkx_runtime_close(tool_recovered);
+
+  const auto blocked_path = temp_db();
+  auto* blocked_runtime = open_runtime(blocked_path);
+  const auto once = note_tool("non-idempotent");
+  register_agent(blocked_runtime, "specialist", 1, &once, 1);
+  register_parent(blocked_runtime, "router", &local, 1, nullptr, 0);
+  start_run(blocked_runtime, "router", 1, "blocked-boundary", "Plan");
+  const auto blocked_decision = drive(blocked_runtime, "blocked-boundary");
+  submit_model(blocked_runtime, "blocked-boundary", blocked_decision.request.request_id,
+               "{\"calls\":[{\"arguments\":{\"task\":\"keep\"},\"id\":\"agent-1\",\"name\":\"specialist\"}],\"finish\":\"tool_calls\",\"message\":null}");
+  const auto blocked_child_request = drive(blocked_runtime, "blocked-boundary");
+  const std::string blocked_child = json_string(blocked_child_request.detail, "childRunId");
+  const auto blocked_model = drive(blocked_runtime, blocked_child.c_str());
+  submit_model(blocked_runtime, blocked_child.c_str(), blocked_model.request.request_id,
+               "{\"calls\":[{\"arguments\":{},\"id\":\"tool-1\",\"name\":\"get_note\"}],\"finish\":\"tool_calls\",\"message\":null}");
+  const auto blocked_tool = drive(blocked_runtime, blocked_child.c_str());
+  CHECK(blocked_tool.request.kind == LARKX_REQUEST_INVOKE_TOOL);
+  larkx_runtime_close(blocked_runtime);
+  auto* blocked_recovered = open_runtime(blocked_path);
+  register_agent(blocked_recovered, "specialist", 1, &once, 1);
+  register_parent(blocked_recovered, "router", &local, 1, nullptr, 0);
+  const auto blocked_parent = drive(blocked_recovered, "blocked-boundary");
+  CHECK(blocked_parent.request.kind == LARKX_REQUEST_LOCAL_AGENT);
+  CHECK(json_string(blocked_parent.detail, "childRunId") == blocked_child);
+  const auto reconcile = drive(blocked_recovered, blocked_child.c_str());
+  CHECK(reconcile.request.kind == LARKX_REQUEST_RECONCILE);
+  larkx_run_info blocked_info{};
+  CHECK(larkx_run_inspect(blocked_recovered, blocked_child.c_str(), &blocked_info, &error) == LARKX_OK);
+  CHECK(std::strcmp(blocked_info.status, "BLOCKED") == 0);
+  larkx_runtime_close(blocked_recovered);
+
+  const auto cancel_path = temp_db();
+  auto* cancel_runtime = open_runtime(cancel_path);
+  register_agent(cancel_runtime, "specialist", 1, nullptr, 0);
+  register_parent(cancel_runtime, "router", &local, 1, nullptr, 0);
+  start_run(cancel_runtime, "router", 1, "cancel-boundary", "Plan");
+  const auto cancel_decision = drive(cancel_runtime, "cancel-boundary");
+  submit_model(cancel_runtime, "cancel-boundary", cancel_decision.request.request_id,
+               "{\"calls\":[{\"arguments\":{\"task\":\"keep\"},\"id\":\"agent-1\",\"name\":\"specialist\"}],\"finish\":\"tool_calls\",\"message\":null}");
+  const auto cancel_child_request = drive(cancel_runtime, "cancel-boundary");
+  const std::string cancel_child = json_string(cancel_child_request.detail, "childRunId");
+  larkx_runtime_close(cancel_runtime);
+  auto* cancel_recovered = open_runtime(cancel_path);
+  register_agent(cancel_recovered, "specialist", 1, nullptr, 0);
+  register_parent(cancel_recovered, "router", &local, 1, nullptr, 0);
+  CHECK(larkx_run_cancel(cancel_recovered, "cancel-boundary", 40, &error) == LARKX_OK);
+  const auto cancel_request = drive(cancel_recovered, "cancel-boundary");
+  CHECK(cancel_request.request.kind == LARKX_REQUEST_LOCAL_AGENT);
+  CHECK(cancel_request.request.cancel_requested == 1);
+  CHECK(json_string(cancel_request.detail, "childRunId") == cancel_child);
+  CHECK(larkx_run_cancel(cancel_recovered, cancel_child.c_str(), 41, &error) == LARKX_OK);
+  const auto child_cancelled = drive(cancel_recovered, cancel_child.c_str());
+  CHECK(child_cancelled.request.kind == LARKX_REQUEST_CANCELLED);
+  CHECK(larkx_run_submit_local_agent(cancel_recovered, "cancel-boundary", cancel_request.request.request_id, 42, &error) == LARKX_OK);
+  const auto parent_after_cancel = drive(cancel_recovered, "cancel-boundary");
+  CHECK(parent_after_cancel.request.kind == LARKX_REQUEST_CANCELLED);
+  larkx_runtime_close(cancel_recovered);
+
+  const auto failed_path = temp_db();
+  auto* failed_runtime = open_runtime(failed_path);
+  register_agent(failed_runtime, "specialist", 1, nullptr, 0);
+  register_parent(failed_runtime, "router", &local, 1, nullptr, 0);
+  start_run(failed_runtime, "router", 1, "failed-boundary", "Plan");
+  const auto failed_decision = drive(failed_runtime, "failed-boundary");
+  submit_model(failed_runtime, "failed-boundary", failed_decision.request.request_id,
+               "{\"calls\":[{\"arguments\":{\"task\":\"keep\"},\"id\":\"agent-1\",\"name\":\"specialist\"}],\"finish\":\"tool_calls\",\"message\":null}");
+  const auto failed_child_request = drive(failed_runtime, "failed-boundary");
+  const std::string failed_child = json_string(failed_child_request.detail, "childRunId");
+  const auto failed_model = drive(failed_runtime, failed_child.c_str());
+  submit_model(failed_runtime, failed_child.c_str(), failed_model.request.request_id,
+               "{\"message\":null,\"finish\":\"tool_calls\",\"calls\":[{\"id\":\"bad\",\"name\":\"missing\",\"arguments\":\"nope\"}]}");
+  const auto failed_child_drive = drive(failed_runtime, failed_child.c_str());
+  CHECK(failed_child_drive.request.kind == LARKX_REQUEST_FAILED);
+  larkx_runtime_close(failed_runtime);
+  auto* failed_recovered = open_runtime(failed_path);
+  register_agent(failed_recovered, "specialist", 1, nullptr, 0);
+  register_parent(failed_recovered, "router", &local, 1, nullptr, 0);
+  const auto failed_parent = drive(failed_recovered, "failed-boundary");
+  CHECK(failed_parent.request.kind == LARKX_REQUEST_INVOKE_MODEL);
+  larkx_runtime_close(failed_recovered);
+  std::remove(failed_path.c_str());
+  std::remove(path.c_str());
+  std::remove(model_path.c_str());
+  std::remove(tool_path.c_str());
+  std::remove(blocked_path.c_str());
+  std::remove(cancel_path.c_str());
+}
+
 }  // namespace
 
 int main() {
@@ -1400,6 +1593,7 @@ int main() {
   test_a2a_auth_required_is_not_remote_input();
   test_run_list_returns_persisted_runs();
   test_local_agent_delegation_is_durable();
+  test_local_agent_recovery_boundaries();
   if (g_failed != 0) {
     std::fprintf(stderr, "%d checks failed\n", g_failed);
     return 1;

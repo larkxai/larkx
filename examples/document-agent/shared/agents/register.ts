@@ -16,7 +16,8 @@ import {
   type ToolCallContext,
   type ToolDefinition,
 } from "../tools/definitions.js";
-import type { DocumentLibrary, ResultLibrary } from "../tools/library.js";
+import type { ResultLibrary } from "../tools/library.js";
+import type { DocumentSnapshotStore } from "../tools/snapshots.js";
 import {
   ACTION_AGENT,
   DEADLINE_AGENT,
@@ -44,7 +45,7 @@ export interface BoundAgent<TAgent> {
 }
 
 export function documentAgentPlans(
-  documents: DocumentLibrary,
+  snapshots: DocumentSnapshotStore,
   results: ResultLibrary,
 ): readonly AgentPlan[] {
   const delegate = (name: keyof typeof AGENT_DESCRIPTIONS) => ({
@@ -58,7 +59,7 @@ export function documentAgentPlans(
       name: DOCUMENT_AGENT,
       version: 1,
       instructions: DOCUMENT_INSTRUCTIONS,
-      tools: documentToolDefinitions(documents),
+      tools: documentToolDefinitions(snapshots),
       delegates: [],
     },
     {
@@ -134,11 +135,11 @@ export interface RuntimeBinders<TTool, TLocal, TAgent> {
 }
 
 export function bindDocumentAgents<TTool, TLocal, TAgent>(
-  documents: DocumentLibrary,
+  snapshots: DocumentSnapshotStore,
   results: ResultLibrary,
   binders: RuntimeBinders<TTool, TLocal, TAgent>,
 ): { readonly orchestrator: TAgent; readonly agents: readonly BoundAgent<TAgent>[] } {
-  const agents = documentAgentPlans(documents, results).map((plan) => ({
+  const agents = documentAgentPlans(snapshots, results).map((plan) => ({
     name: plan.name,
     agent: binders.createAgent({
       name: plan.name,
