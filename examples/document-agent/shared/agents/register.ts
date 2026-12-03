@@ -31,6 +31,9 @@ export interface AgentPlan {
   readonly version: 1;
   readonly instructions: string;
   readonly tools: readonly ToolDefinition[];
+  readonly maxIterations: number;
+  readonly maxToolCalls: number;
+  readonly maxContextChars: number;
   readonly delegates: readonly {
     readonly name: string;
     readonly version: 1;
@@ -60,27 +63,39 @@ export function documentAgentPlans(
       version: 1,
       instructions: DOCUMENT_INSTRUCTIONS,
       tools: documentToolDefinitions(snapshots),
+      maxIterations: 8,
+      maxToolCalls: 12,
+      maxContextChars: 12_000,
       delegates: [],
     },
     {
       name: FINANCIAL_AGENT,
       version: 1,
       instructions: FINANCIAL_INSTRUCTIONS,
-      tools: financialToolDefinitions(),
+      tools: financialToolDefinitions(snapshots),
+      maxIterations: 8,
+      maxToolCalls: 12,
+      maxContextChars: 16_000,
       delegates: [],
     },
     {
       name: DEADLINE_AGENT,
       version: 1,
       instructions: DEADLINE_INSTRUCTIONS,
-      tools: deadlineToolDefinitions(),
+      tools: deadlineToolDefinitions(snapshots),
+      maxIterations: 10,
+      maxToolCalls: 16,
+      maxContextChars: 16_000,
       delegates: [],
     },
     {
       name: ACTION_AGENT,
       version: 1,
       instructions: ACTION_INSTRUCTIONS,
-      tools: actionToolDefinitions(results),
+      tools: actionToolDefinitions(results, snapshots),
+      maxIterations: 8,
+      maxToolCalls: 12,
+      maxContextChars: 20_000,
       delegates: [],
     },
     {
@@ -88,6 +103,9 @@ export function documentAgentPlans(
       version: 1,
       instructions: ORCHESTRATOR_INSTRUCTIONS,
       tools: [],
+      maxIterations: 10,
+      maxToolCalls: 8,
+      maxContextChars: 20_000,
       delegates: [
         delegate(DOCUMENT_AGENT),
         delegate(FINANCIAL_AGENT),
@@ -153,9 +171,9 @@ export function bindDocumentAgents<TTool, TLocal, TAgent>(
         }),
       ),
       agents: plan.delegates.map((delegate) => binders.localAgent(delegate, delegate)),
-      maxIterations: 24,
-      maxToolCalls: 32,
-      maxContextChars: 32000,
+      maxIterations: plan.maxIterations,
+      maxToolCalls: plan.maxToolCalls,
+      maxContextChars: plan.maxContextChars,
     }),
   }));
   const orchestrator = agents.find((agent) => agent.name === ORCHESTRATOR);

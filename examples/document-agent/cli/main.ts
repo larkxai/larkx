@@ -27,6 +27,7 @@ import type { Json } from "../shared/json.js";
 import type { StoredDocument } from "../shared/tools/library.js";
 import { childRunIds } from "../shared/tools/snapshots.js";
 import { extractPdfText } from "../shared/tools/pdf.js";
+import { DESKTOP_MODELS, MOBILE_MODELS } from "../shared/models.js";
 import { createGgufModel } from "./gguf.js";
 import { createFileResults, createRunSnapshots, rememberDocuments } from "./storage.js";
 
@@ -43,24 +44,21 @@ interface CliOptions {
   readonly examples: boolean;
 }
 
-const DEFAULT_MODEL = join(
-  homedir(),
-  ".larkx",
-  "document-agent",
-  "models",
-  "qwen2.5-1.5b-instruct-q4_k_m.gguf",
-);
+const MODEL_DIR = join(homedir(), ".larkx", "document-agent", "models");
+const DEFAULT_MODEL = join(MODEL_DIR, "qwen3-8b-q4_k_m.gguf");
 
 async function main(): Promise<void> {
   const options = parseArgs(process.argv.slice(2));
   if (options.prepareModel) {
+    stdout.write("Install the desktop inference package, then download a local GGUF.\n");
+    stdout.write("pnpm --filter @larkxai/example-document-agent add node-llama-cpp@3.22.4\n\n");
+    for (const model of DESKTOP_MODELS) {
+      stdout.write(
+        `${model.id}\n  ${join(MODEL_DIR, model.file)}\n  curl -L --fail -o ${join(MODEL_DIR, model.file)} ${model.url}\n\n`,
+      );
+    }
     stdout.write(
-      `Prepare a local GGUF before offline execution.\nExpected file: ${options.model === "scripted" || options.model === "local" ? DEFAULT_MODEL : options.model}\n`,
-    );
-    stdout.write("Install node-llama-cpp in examples/document-agent, then pass --model <path>.\n");
-    stdout.write("A Qwen2.5 1.5B Instruct Q4_K_M GGUF is a suitable desktop model.\n");
-    stdout.write(
-      "The phone example uses Cactus qwen3-0.6b instead. Neither path calls a cloud model.\n",
+      `The default --model local file is ${DEFAULT_MODEL}.\nPhone models, selected in the app, are ${MOBILE_MODELS.join(", ")}.\nNeither path calls a cloud model.\n`,
     );
     return;
   }
@@ -248,6 +246,14 @@ async function drive(
   }
 }
 
+function resolveModelPath(token: string): string {
+  if (token === "local") {
+    return DEFAULT_MODEL;
+  }
+  const known = DESKTOP_MODELS.find((model) => model.id === token);
+  return known === undefined ? token : join(MODEL_DIR, known.file);
+}
+
 function createModel(
   options: CliOptions,
 ): Model & { prepare(): Promise<void>; dispose(): Promise<void> } {
@@ -262,7 +268,7 @@ function createModel(
       dispose: async () => undefined,
     };
   }
-  return createGgufModel(options.model === "local" ? DEFAULT_MODEL : options.model);
+  return createGgufModel(resolveModelPath(options.model));
 }
 
 async function restoreSnapshots(

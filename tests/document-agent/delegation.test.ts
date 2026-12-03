@@ -85,8 +85,7 @@ describe("local document agents", () => {
     expect(documentTools.length).toBeGreaterThan(0);
     expect(
       documentTools.every(
-        (item) =>
-          [...item.toolNames].sort().join() === "list_documents,read_document,search_document",
+        (item) => [...item.toolNames].sort().join() === "list_documents,read_document,submit_facts",
       ),
     ).toBe(true);
     const financialTools = scripted.observations.filter(
@@ -239,15 +238,21 @@ describe("local document agents", () => {
       createMemoryResults(),
       scriptedModel(createScriptedDocumentModel()),
     );
+    let childStatus = "";
     runtime.holdExecution(async (event) => {
       if (event.type === "agent-requested" && event.toolName === "document-agent") {
         const parent = await runtime.resume(event.runId, { defer: true });
         await parent.cancel();
+        if (event.childRunId !== undefined) {
+          const child = await runtime.resume(event.childRunId, { defer: true });
+          childStatus = (await child.getStatus()).status;
+        }
       }
     });
     await expect((await orchestrator.start({ message: FLAGSHIP_PROMPT })).result()).rejects.toThrow(
       /cancel/i,
     );
+    expect(childStatus).toBe("CANCELLED");
   });
 
   it("joins a second resume to the run that is already driving", async () => {

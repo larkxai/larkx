@@ -94,25 +94,36 @@ function documentTurn(user: string, tools: readonly ToolTrace[]): ModelReply {
   if (pending !== undefined) {
     return call("read_document", { name: pending });
   }
-  if (
-    /search|deadline|date/i.test(user) &&
-    !tools.some((tool) => tool.name === "search_document") &&
-    names[0] !== undefined
-  ) {
-    return call("search_document", { name: names[0], query: "deadline" });
+  if (!tools.some((tool) => tool.name === "submit_facts")) {
+    return call("submit_facts", {
+      documents: names.map((name) => ({
+        name,
+        facts: [...quoteFor(name, tools)],
+      })),
+    });
   }
-  const documents = names.map((name) => {
-    const result = tools.find(
-      (tool) => tool.name === "read_document" && readName(tool.body) === name,
-    );
-    const body = record(result?.body);
-    if (body.ok === false) {
-      return { name, facts: [], error: String(body.error ?? "unreadable") };
-    }
-    const text = typeof body.text === "string" ? body.text : "";
-    return { name, facts: factsFromTask(text).map((fact) => ({ ...fact, source: name })) };
-  });
-  return stop(JSON.stringify({ documents }));
+  const submitted = tools.find((tool) => tool.name === "submit_facts");
+  return stop(JSON.stringify(submitted?.body ?? { documents: [] }));
+}
+
+function quoteFor(name: string, tools: readonly ToolTrace[]): readonly Json[] {
+  const result = tools.find(
+    (tool) => tool.name === "read_document" && readName(tool.body) === name,
+  );
+  const body = record(result?.body);
+  const facts = Array.isArray(body.facts) ? body.facts : [];
+  const quote = facts
+    .map((item) => {
+      const fact = record(item);
+      if (typeof fact.quote === "string" && fact.quote.length > 0) {
+        return fact.quote;
+      }
+      return typeof fact.raw === "string" ? fact.raw : "";
+    })
+    .find((item) => item.length > 0);
+  const excerpt = typeof body.excerpt === "string" ? body.excerpt : "";
+  const line = quote ?? excerpt;
+  return line.length === 0 ? [] : [{ label: "line", quote: line, source: name }];
 }
 
 function financialTurn(user: string, tools: readonly ToolTrace[]): ModelReply {

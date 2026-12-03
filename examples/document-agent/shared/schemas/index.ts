@@ -28,6 +28,36 @@ export const readDocumentSchema: ObjectSchema = {
   required: ["name"],
 };
 
+const submittedFact: Json = {
+  type: "object",
+  additionalProperties: false,
+  properties: {
+    label: { type: "string" },
+    quote: { type: "string" },
+    source: { type: "string" },
+  },
+  required: ["label", "quote", "source"],
+};
+
+const submittedDocument: Json = {
+  type: "object",
+  additionalProperties: false,
+  properties: {
+    name: { type: "string" },
+    facts: { type: "array", items: submittedFact },
+  },
+  required: ["name", "facts"],
+};
+
+export const submitFactsSchema: ObjectSchema = {
+  type: "object",
+  additionalProperties: false,
+  properties: {
+    documents: { type: "array", items: submittedDocument },
+  },
+  required: ["documents"],
+};
+
 export const searchDocumentSchema: ObjectSchema = {
   type: "object",
   additionalProperties: false,

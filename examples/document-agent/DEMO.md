@@ -14,25 +14,23 @@ pnpm --filter @larkxai/node exec sh scripts/build-native.sh
 pnpm --filter @larkxai/protocol --filter @larkxai/host --filter @larkxai/node build
 pnpm --filter @larkxai/example-document-agent build
 pnpm --filter @larkxai/example-document-agent add node-llama-cpp@3.22.4
-mkdir -p ~/.larkx/document-agent/models
-curl -L --fail -o ~/.larkx/document-agent/models/qwen2.5-1.5b-instruct-q4_k_m.gguf \
-  https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct-GGUF/resolve/main/qwen2.5-1.5b-instruct-q4_k_m.gguf
+pnpm demo:documents -- --prepare-model
 ```
 
-`node-llama-cpp` is installed for the desktop demo only. It is not a workspace dependency, because installing it builds llama.cpp. The command above pins 3.22.4.
-
-Download Qwen2.5-1.5B-Instruct Q4_K_M to:
+`node-llama-cpp` is installed for the desktop demo only. It is not a workspace dependency, because installing it builds llama.cpp. The command above pins 3.22.4. `--prepare-model` prints the curl line for each desktop GGUF. The default `--model local` file is Qwen3-8B Q4_K_M:
 
 ```text
-~/.larkx/document-agent/models/qwen2.5-1.5b-instruct-q4_k_m.gguf
+~/.larkx/document-agent/models/qwen3-8b-q4_k_m.gguf
 ```
 
-`pnpm demo:documents -- --prepare-model` prints that path. The CLI loads that file once, before the first agent runs, and reuses it for every agent. It disposes the model when the process exits. A completion does not load the file again and does not download anything. Turn on airplane mode after the file is on disk.
+`--model` also accepts `qwen3-8b`, `qwen3-4b`, `qwen3-1.7b`, `qwen2.5-1.5b`, `scripted`, or a path to a local GGUF. The phone app selects `qwen3-0.6b` or `qwen3-1.7b`. Neither path calls a cloud model.
+
+The CLI loads the selected file once, before the first agent runs, and reuses it for every agent. It disposes the model when the process exits. A completion does not load the file again and does not download anything. Turn on airplane mode after the file is on disk.
 
 Each root run stores an immutable copy of its attachments beside the database, in `<database>.snapshots`. Resume reads that copy. Changing or deleting the original files does not change a run that already started.
 
 ```bash
-pnpm demo:documents -- \
+pnpm demo:documents -- --model qwen3-8b \
   --file examples/document-agent/shared/fixtures/rental-agreement.md \
   --file examples/document-agent/shared/fixtures/employment-contract.md \
   --prompt "Analyze these documents. Identify my financial obligations, important deadlines and potential conflicts. Create and save a prioritized action plan."
@@ -58,7 +56,7 @@ pnpm exec expo run:ios --device
 
 This is a development build. Expo Go cannot load the native runtime or Cactus. The app downloads `qwen3-0.6b` when the device is online, then initializes one model and keeps it for later messages. Send stays disabled until the header says the local model is ready. A later send does not download the model, including when the device is offline. The model is released when the app unloads.
 
-Qwen3-0.6B can be too small for reliable multi-agent tool calling. The app does not substitute a scripted sequence. A larger Cactus-supported model can be selected in `cactusModel({ model })` after checking the Cactus model list. The desktop recording uses the GGUF file above.
+The phone shows `qwen3-0.6b` and `qwen3-1.7b`. Qwen3-0.6B can be too small for reliable multi-agent tool calling. The app does not substitute a scripted sequence. Cactus publishes those two Qwen3 sizes; the desktop Qwen3-8B file is not a phone model.
 
 ## Android
 
@@ -109,9 +107,13 @@ The CLI prints the machine's actual route status. It also prints that the run do
 
 ## Known limitations
 
-- A Linux run with Qwen2.5-1.5B-Instruct Q4_K_M loaded the GGUF once and delegated to the document, financial, deadline, and action-plan agents. The document agent listed both files, read the rental agreement, and reported €1,200 rent, €2,400 deposit, December 10, 2026, and December 15, 2026. It did not read the employment contract. After `SIGKILL`, resume marked that child recovered and did not start it again. The financial agent then called `calculate` with invented amounts, the deadline agent used 2023 dates, and `save_checklist` was rejected for a missing title. `save_report` wrote a short rental note. The orchestrator then stopped at the invalid-tool limit. The flagship answer is not hardcoded, and this model is not reliable enough for the recording by itself.
-- This environment did not launch an iOS simulator, an Android emulator, or Cactus on a device. The phone UI is implemented against the shared runtime and Cactus adapter. A device run is still required before the recording. Qwen3-0.6B is smaller than the desktop model that already missed the employment contract, so it is not a substitute for that recording.
-- Desktop inference is a GGUF through `node-llama-cpp` 3.22.4. The phone model is Cactus `qwen3-0.6b`. They share prompts and tools. They are not the same weights.
+- On this Linux machine, Qwen3-8B Q4_K_M completed the flagship twice without interruption. Both runs read both documents, selected all four specialists, and finished with rent €1,200, deposit €2,400, salary €3,500, monthly remainder €2,300, and the December 10, 2026 deposit 26 days before the January 5, 2027 salary. The first `calculate_budget` arguments were rejected (invented 3000 and 5000). The tool returned the totals computed from the files, and the agent stopped with that result. The first report was rejected for an invented $1,500 and was replaced by the document plan; the following checklist cited the document dates and amounts. Durations were 18m54s and 18m14s. Recorded peak memory was 6.2 GB and 10.1 GB VmHWM.
+- A third Qwen3-8B run was `SIGKILL`ed after the document agent committed (`--interrupt-after document-agent`, exit 137). Resume on the same database printed Document Agent Recovered, left that child at its original step count, did not start it again, saved one checklist, and completed the same flagship answer. Resume took 13m46s and peaked at 9.6 GB VmHWM.
+- One Qwen3-4B Q4_K_M run on the same prompt completed the orchestrator in 17m09s and peaked at 3.9 GB VmHWM. It read both documents. The financial and deadline tools returned the same totals and the deposit-before-salary conflict. The first action-plan agent failed to return JSON. A later action-plan agent saved correct checklist items and no report. The final message is the tool JSON, including `daysBeforeIncome`, rather than the prose plan the 8B runs produced.
+- One Qwen3-1.7B Q4_K_M run on the same prompt failed in 2m52s and peaked at 3.2 GB VmHWM. It read both documents, and the financial and deadline tools returned the document totals and the deposit conflict. It did not call `submit_facts`. The action-plan agent did not return JSON, the orchestrator stopped at the invalid-tool limit, and nothing was saved.
+- Qwen2.5-1.5B attempts before these tool checks did not finish the analysis: the document agent skipped the employment contract, later tools used invented amounts and 2023 dates, and the orchestrator stopped at the invalid-tool limit. That file is still selectable. It is not the measured baseline.
+- This environment did not launch an iOS simulator, an Android emulator, or Cactus on a device. The phone UI is implemented against the shared runtime and Cactus adapter. A device run is still required before the recording. Qwen3-0.6B is smaller than the desktop model that completed the flagship, so it is not a substitute for that recording.
+- Desktop inference is a GGUF through `node-llama-cpp` 3.22.4. The phone models are Cactus `qwen3-0.6b` and `qwen3-1.7b`. They share prompts and tools. They are not the same weights.
 - `--model scripted` is for automated tests. Do not use it in the recording.
 - Compressed PDF text is not inflated on device. Attach text or Markdown, or a PDF whose text operators are stored uncompressed.
 - Telemetry is off unless the app passes `telemetry`. This example does not.

@@ -34,6 +34,7 @@ import { agentLabel } from "../shared/agents/names.js";
 import { bindDocumentAgents } from "../shared/agents/register.js";
 import { phaseLabel, timelineFromHistory, type TimelineRow } from "../shared/agents/timeline.js";
 import { FIXTURES, FLAGSHIP_PROMPT } from "../shared/fixtures/index.js";
+import { MOBILE_MODELS, type MobileModelId } from "../shared/models.js";
 import type { Json } from "../shared/json.js";
 import {
   createJsonResults,
@@ -57,6 +58,7 @@ export function App() {
   const [documents, setDocuments] = useState<readonly StoredDocument[]>([]);
   const [messages, setMessages] = useState<readonly ChatMessage[]>([]);
   const [draft, setDraft] = useState(FLAGSHIP_PROMPT);
+  const [modelId, setModelId] = useState<MobileModelId>("qwen3-0.6b");
   const [modelStatus, setModelStatus] = useState("Preparing local model");
   const [modelReady, setModelReady] = useState(false);
   const [online, setOnline] = useState<boolean | null>(null);
@@ -74,7 +76,7 @@ export function App() {
     () =>
       createCallbackSnapshotStore(
         (runId) => readLocalFile(`snapshot-${runId}.json`),
-        (runId, text) => writeLocalFile(`snapshot-${runId}.json`, text),
+        (runId, text) => writeSnapshotFile(`snapshot-${runId}.json`, text),
       ),
     [],
   );
@@ -121,7 +123,9 @@ export function App() {
 
   useEffect(() => {
     let cancelled = false;
-    const model = cactusModel({ model: "qwen3-0.6b" });
+    setModelReady(false);
+    setModelStatus("Preparing local model");
+    const model = cactusModel({ model: modelId });
     modelRef.current = model;
     void (async () => {
       try {
@@ -158,7 +162,7 @@ export function App() {
       void model.destroy();
       modelRef.current = null;
     };
-  }, []);
+  }, [modelId]);
 
   useEffect(() => {
     let runtime: Runtime | undefined;
@@ -320,6 +324,11 @@ export function App() {
           <Text style={styles.title}>Document Assistant</Text>
           <Text style={styles.subtitle}>Running on-device</Text>
           <View style={styles.chips}>
+            {MOBILE_MODELS.map((id) => (
+              <Pressable key={id} disabled={busy} onPress={() => setModelId(id)}>
+                <Text style={styles.chip}>{id === modelId ? `${id} selected` : id}</Text>
+              </Pressable>
+            ))}
             <Text style={styles.chip}>{modelStatus}</Text>
             <Text style={styles.chip}>
               {online === null ? "Checking network" : online ? "Online" : "Offline"}
@@ -613,6 +622,25 @@ function readLocalFile(name: string): string | null {
   return file.exists ? file.textSync() : null;
 }
 
+function writeSnapshotFile(name: string, text: string): void {
+  if (readLocalFile(name) !== null) {
+    return;
+  }
+  const partial = new File(Paths.document, `${name}.partial`);
+  if (!partial.exists) {
+    partial.create();
+  }
+  partial.writeSync(text);
+  if (partial.textSync() !== text) {
+    throw new Error(`Document snapshot ${name} was incomplete.`);
+  }
+  const file = new File(Paths.document, name);
+  if (!file.exists) {
+    file.create();
+  }
+  file.writeSync(partial.textSync());
+}
+
 function writeLocalFile(name: string, text: string): void {
   const file = new File(Paths.document, name);
   if (!file.exists) {
@@ -633,7 +661,7 @@ function createStyles(palette: typeof light) {
     header: { paddingTop: 12, paddingHorizontal: 20, paddingBottom: 12 },
     title: { color: palette.ink, fontSize: 28, fontWeight: "700" },
     subtitle: { color: palette.accent, marginTop: 2, fontSize: 14 },
-    chips: { flexDirection: "row", gap: 8, marginTop: 10 },
+    chips: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginTop: 10 },
     chip: {
       color: palette.ink,
       backgroundColor: palette.card,
