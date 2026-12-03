@@ -1166,7 +1166,8 @@ export class Run {
     this.inputWait?.reject(cancelled("Execution cancelled."));
     this.inputWait = null;
     if (child !== null) {
-      await child.cancel().catch(() => undefined);
+      await child.cancel();
+      await finishDelegatedCancel(child);
     }
     await this.runtime.call("cancel", { runId: this.runId, nowMs: this.runtime.now() });
   }
@@ -1938,6 +1939,30 @@ function invalid(message: string): LarkxError {
 
 function permanent(message: string): LarkxError {
   return new LarkxError({ code: "permanent_execution_failure", message, retryable: false });
+}
+
+/**
+ * A parent cancel must drive the child to a terminal status. A blocked child
+ * stays blocked so its tool can still be reconciled. COMPLETED and FAILED
+ * children are already finished and are not restarted.
+ */
+async function finishDelegatedCancel(child: Run): Promise<void> {
+  const current = await child.getStatus();
+  if (isSettledDelegation(current.status)) {
+    return;
+  }
+  child.schedule();
+  await child.result().catch(() => undefined);
+  const after = await child.getStatus();
+  if (!isSettledDelegation(after.status)) {
+    throw permanent(`Delegated run ${child.runId} remained ${after.status} after cancellation.`);
+  }
+}
+
+function isSettledDelegation(status: string): boolean {
+  return (
+    status === "COMPLETED" || status === "FAILED" || status === "CANCELLED" || status === "BLOCKED"
+  );
 }
 
 function cancelled(message: string): LarkxError {

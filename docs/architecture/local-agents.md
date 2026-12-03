@@ -58,6 +58,8 @@ Cloud telemetry still accepts only `local`, `cloud`, and `hybrid`, and event `ki
 
 ## Document snapshots
 
-The runtime does not store document bytes. The document assistant writes one immutable snapshot per root run and aliases each child run id to it before that child starts. Recovery reads that snapshot. Replacing or removing the live attachments does not change a run that already started.
+The runtime does not store document bytes. The document assistant writes one immutable snapshot per root run and aliases each child run id to it before that child starts. The file is linked into place only after it has been fully written, and a second write does not replace it. A missing or unreadable snapshot fails the tool call. Recovery reads that snapshot. Replacing or removing the live attachments does not change a run that already started.
+
+Parent cancellation loads the persisted child run id, cancels that child, and drives it until the child is terminal. A child whose tool is `BLOCKED` for reconciliation is left blocked. Child tool effect classes are unchanged.
 
 `runtime.holdExecution` can pause the driver at an event boundary for a recording. The run does not advance while that hold is waiting, and a terminated process does not execute.

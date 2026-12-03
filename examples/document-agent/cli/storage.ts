@@ -1,10 +1,16 @@
 import {
-  mkdirSync,
-  readFileSync,
-  renameSync,
-  writeFileSync,
+  closeSync,
   existsSync,
+  fsyncSync,
+  linkSync,
+  mkdirSync,
+  openSync,
+  readFileSync,
   readdirSync,
+  renameSync,
+  unlinkSync,
+  writeFileSync,
+  writeSync,
 } from "node:fs";
 import { join } from "node:path";
 
@@ -55,10 +61,7 @@ export function createRunSnapshots(directory: string): DocumentSnapshotStore {
       return existsSync(path) ? readFileSync(path, "utf8") : null;
     },
     (runId, text) => {
-      const path = join(directory, `${safeId(runId)}.json`);
-      if (!existsSync(path)) {
-        writeFileSync(path, text);
-      }
+      writeImmutableFile(join(directory, `${safeId(runId)}.json`), text);
     },
   );
 }
@@ -94,6 +97,31 @@ function readRecord(path: string): SavedRecord {
     body: unknown;
   };
   return parsed;
+}
+
+export function writeImmutableFile(path: string, text: string): void {
+  if (existsSync(path)) {
+    return;
+  }
+  const temporary = `${path}.${process.pid}.partial`;
+  const file = openSync(temporary, "w");
+  try {
+    writeSync(file, text);
+    fsyncSync(file);
+  } finally {
+    closeSync(file);
+  }
+  try {
+    linkSync(temporary, path);
+  } catch (error) {
+    if (!existsSync(path)) {
+      throw error;
+    }
+  } finally {
+    if (existsSync(temporary)) {
+      unlinkSync(temporary);
+    }
+  }
 }
 
 function safeId(value: string): string {

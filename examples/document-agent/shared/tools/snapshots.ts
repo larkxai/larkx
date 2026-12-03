@@ -1,5 +1,12 @@
 import { createMemoryDocuments, type DocumentLibrary, type StoredDocument } from "./library.js";
 
+export class SnapshotError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = "SnapshotError";
+  }
+}
+
 export interface DocumentSnapshotStore {
   capture(runId: string, documents: readonly StoredDocument[]): void;
   alias(runId: string, sourceRunId: string): void;
@@ -24,15 +31,20 @@ export function createMemorySnapshotStore(): DocumentSnapshotStore {
         return;
       }
       const source = snapshots.get(sourceRunId);
-      if (source !== undefined) {
-        snapshots.set(
-          runId,
-          source.map((document) => ({ name: document.name, text: document.text })),
-        );
+      if (source === undefined) {
+        throw new SnapshotError(`Document snapshot for ${sourceRunId} is missing.`);
       }
+      snapshots.set(
+        runId,
+        source.map((document) => ({ name: document.name, text: document.text })),
+      );
     },
     libraryFor(runId) {
-      return createMemoryDocuments(snapshots.get(runId) ?? []);
+      const documents = snapshots.get(runId);
+      if (documents === undefined) {
+        throw new SnapshotError(`Document snapshot for ${runId} is missing.`);
+      }
+      return createMemoryDocuments(documents);
     },
     has(runId) {
       return snapshots.has(runId);
@@ -56,12 +68,18 @@ export function createCallbackSnapshotStore(
         return;
       }
       const source = readText(sourceRunId);
-      if (source !== null) {
-        writeText(runId, source);
+      if (source === null) {
+        throw new SnapshotError(`Document snapshot for ${sourceRunId} is missing.`);
       }
+      decodeSnapshot(sourceRunId, source);
+      writeText(runId, source);
     },
     libraryFor(runId) {
-      return createMemoryDocuments(decodeSnapshot(readText(runId)));
+      const text = readText(runId);
+      if (text === null) {
+        throw new SnapshotError(`Document snapshot for ${runId} is missing.`);
+      }
+      return createMemoryDocuments(decodeSnapshot(runId, text));
     },
     has(runId) {
       return readText(runId) !== null;
@@ -90,27 +108,29 @@ export function childRunIds(
   return ids;
 }
 
-function decodeSnapshot(text: string | null): StoredDocument[] {
-  if (text === null || text.trim().length === 0) {
-    return [];
-  }
+function decodeSnapshot(runId: string, text: string): StoredDocument[] {
+  let parsed: unknown;
   try {
-    const parsed: unknown = JSON.parse(text);
-    if (!Array.isArray(parsed)) {
-      return [];
-    }
-    return parsed.flatMap((item) => {
-      if (typeof item !== "object" || item === null) {
-        return [];
-      }
-      const record = item as { name?: unknown; text?: unknown };
-      return typeof record.name === "string" &&
-        typeof record.text === "string" &&
-        !record.text.includes("\u0000")
-        ? [{ name: record.name, text: record.text }]
-        : [];
-    });
+    parsed = JSON.parse(text) as unknown;
   } catch {
-    return [];
+    throw new SnapshotError(`Document snapshot for ${runId} is corrupted.`);
   }
+  if (!Array.isArray(parsed)) {
+    throw new SnapshotError(`Document snapshot for ${runId} is corrupted.`);
+  }
+  return parsed.map((item) => {
+    if (typeof item !== "object" || item === null) {
+      throw new SnapshotError(`Document snapshot for ${runId} is corrupted.`);
+    }
+    const record = item as { name?: unknown; text?: unknown };
+    if (
+      typeof record.name !== "string" ||
+      record.name.trim().length === 0 ||
+      typeof record.text !== "string" ||
+      record.text.includes("\u0000")
+    ) {
+      throw new SnapshotError(`Document snapshot for ${runId} is corrupted.`);
+    }
+    return { name: record.name, text: record.text };
+  });
 }
