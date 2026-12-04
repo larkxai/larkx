@@ -222,8 +222,13 @@ async function drive(
   const planned = { value: resume !== undefined };
   const stop = runtime.observe((event) => {
     printEvent(event, active.runId, names, planned);
+    if (options.interruptAfter === "model" && event.type === "model-committed") {
+      stdout.write("Interrupting after the model decision was committed.\n");
+      process.kill(process.pid, "SIGKILL");
+    }
     if (
       options.interruptAfter !== undefined &&
+      options.interruptAfter !== "model" &&
       event.type === "agent-committed" &&
       event.toolName === options.interruptAfter
     ) {

@@ -1,6 +1,6 @@
 import { existsSync } from "node:fs";
 
-import type { Json } from "../shared/json.js";
+import { asJson, isRecord, type Json } from "../shared/json.js";
 
 export interface LocalModel {
   readonly id: string;
@@ -11,49 +11,66 @@ export interface LocalModel {
   complete(
     request: { readonly messages: readonly Json[]; readonly tools: readonly Json[] },
     context: { readonly signal: AbortSignal },
-  ): Promise<{
-    readonly message: string | null;
-    readonly finish: "stop" | "tool_calls" | "length" | "error";
-    readonly calls: readonly {
-      readonly id: string;
-      readonly name: string;
-      readonly arguments: { readonly [key: string]: Json };
-    }[];
-  }>;
+  ): Promise<ModelDecision>;
 }
 
-const SYSTEM = `Reply with one JSON object and no other text.
-{"message":string|null,"finish":"stop"|"tool_calls","calls":[{"id":string,"name":string,"arguments":object}]}
-When a tool is still needed, set message to null and finish to tool_calls.
-After save_checklist succeeds, stop. Do not use a network.`;
-
-interface LoadedModel {
-  createContext: (options: { contextSize: number }) => Promise<ModelContext>;
-  dispose?: () => Promise<void>;
-}
-
-interface ModelContext {
-  getSequence: () => unknown;
-  dispose?: () => Promise<void>;
-}
-
-interface ChatSession {
-  prompt: (
-    prompt: string,
-    options: { maxTokens: number; temperature: number; signal?: AbortSignal },
-  ) => Promise<string>;
-  dispose?: () => void;
-}
-
-type Decision = {
+export interface ModelDecision {
   readonly message: string | null;
-  readonly finish: "stop" | "tool_calls";
+  readonly finish: "stop" | "tool_calls" | "length" | "error";
   readonly calls: readonly {
     readonly id: string;
     readonly name: string;
     readonly arguments: { readonly [key: string]: Json };
   }[];
-};
+  readonly usage?: {
+    readonly inputTokens?: number;
+    readonly outputTokens?: number;
+  };
+}
+
+export type ChatTurn =
+  | { readonly type: "system"; readonly text: string }
+  | { readonly type: "user"; readonly text: string }
+  | { readonly type: "model"; readonly response: readonly ModelTurnPart[] };
+
+export type ModelTurnPart =
+  | string
+  | {
+      readonly type: "functionCall";
+      readonly name: string;
+      readonly params: { readonly [key: string]: Json };
+      readonly result: string;
+    };
+
+export interface FunctionDefinition {
+  readonly description?: string;
+  readonly params?: Json;
+}
+
+export interface NativeGeneration {
+  readonly response: string;
+  readonly functionCalls?: readonly {
+    readonly functionName: string;
+    readonly params: unknown;
+  }[];
+  readonly metadata: { readonly stopReason: string };
+  readonly lastEvaluation?: { readonly contextShiftMetadata?: unknown };
+}
+
+export interface NativeGenerator {
+  generate(
+    history: readonly ChatTurn[],
+    functions: Readonly<Record<string, FunctionDefinition>> | undefined,
+    signal: AbortSignal,
+  ): Promise<{
+    readonly generation: NativeGeneration;
+    readonly inputTokens?: number;
+    readonly outputTokens?: number;
+  }>;
+}
+
+const CONTEXT_SIZE = 4096;
+const MAX_TOKENS = 1024;
 
 export function createGgufModel(modelPath: string): LocalModel {
   if (!existsSync(modelPath)) {
@@ -62,9 +79,7 @@ export function createGgufModel(modelPath: string): LocalModel {
     );
   }
   let loaded: LoadedModel | null = null;
-  let sessions:
-    (new (options: { contextSequence: unknown; systemPrompt: string }) => ChatSession) | null =
-    null;
+  let llama: LlamaApi | null = null;
   let queue: Promise<unknown> = Promise.resolve();
   return {
     id: "local-gguf",
@@ -74,18 +89,19 @@ export function createGgufModel(modelPath: string): LocalModel {
       if (loaded !== null) {
         return;
       }
-      const ready = await loadModel(modelPath);
+      const ready = await loadRuntime(modelPath);
       loaded = ready.model;
-      sessions = ready.sessions;
+      llama = ready.llama;
     },
     async dispose() {
       await queue.catch(() => undefined);
       const model = loaded;
       loaded = null;
+      llama = null;
       await model?.dispose?.();
     },
     complete(request, context) {
-      if (loaded === null) {
+      if (loaded === null || llama === null) {
         return Promise.reject(
           new Error(
             "Local model is not prepared. Prepare it before the agents run. This run will not call a cloud model.",
@@ -93,14 +109,20 @@ export function createGgufModel(modelPath: string): LocalModel {
         );
       }
       const model = loaded;
-      const Session = sessions;
-      const noThink = modelPath.toLowerCase().includes("qwen3");
-      const turn = queue.then(async () =>
-        stopAfterChecklist(
+      const api = llama;
+      const turn = queue.then(async () => {
+        const decision = await completeNativeRequest(
+          llamaGenerator(api, model, modelPath),
           request,
-          await generate(model, Session, request, context.signal, noThink),
-        ),
-      );
+          context.signal,
+        );
+        const input = decision.usage?.inputTokens;
+        const output = decision.usage?.outputTokens;
+        process.stderr.write(
+          `local-gguf inputTokens=${input === undefined ? "" : String(input)} outputTokens=${output === undefined ? "" : String(output)} finish=${decision.finish} calls=${String(decision.calls.length)}\n`,
+        );
+        return decision;
+      });
       queue = turn.then(
         () => undefined,
         () => undefined,
@@ -110,356 +132,340 @@ export function createGgufModel(modelPath: string): LocalModel {
   };
 }
 
-async function loadModel(modelPath: string): Promise<{
-  model: LoadedModel;
-  sessions: new (options: { contextSequence: unknown; systemPrompt: string }) => ChatSession;
-}> {
+export async function completeNativeRequest(
+  generator: NativeGenerator,
+  request: { readonly messages: readonly Json[]; readonly tools: readonly Json[] },
+  signal: AbortSignal,
+): Promise<ModelDecision> {
+  if (signal.aborted) {
+    throw cancelled();
+  }
+  const history = chatHistoryFromMessages(request.messages);
+  const functions = functionDefinitions(request.tools);
+  let generated: Awaited<ReturnType<NativeGenerator["generate"]>>;
+  try {
+    generated = await generator.generate(history, functions, signal);
+  } catch (error) {
+    if (signal.aborted || (error instanceof Error && error.name === "AbortError")) {
+      throw cancelled();
+    }
+    throw error;
+  }
+  if (signal.aborted) {
+    throw cancelled();
+  }
+  if (
+    generated.generation.lastEvaluation?.contextShiftMetadata !== undefined &&
+    generated.generation.lastEvaluation.contextShiftMetadata !== null
+  ) {
+    throw new Error(
+      "The conversation does not fit in the local context window. This completion was discarded and earlier messages were not reused as a shorter prompt.",
+    );
+  }
+  const decision = decisionFromGeneration(generated.generation);
+  const usage = tokenUsage(generated.inputTokens, generated.outputTokens);
+  return usage === undefined ? decision : { ...decision, usage };
+}
+
+export function chatHistoryFromMessages(messages: readonly Json[]): ChatTurn[] {
+  const history: ChatTurn[] = [];
+  let index = 0;
+  while (index < messages.length) {
+    const message = recordAt(messages, index);
+    const role = stringField(message, "role");
+    if (role === "system" || role === "user") {
+      history.push({ type: role, text: stringField(message, "content") });
+      index += 1;
+      continue;
+    }
+    if (role !== "assistant") {
+      throw new Error(`The model history has a ${role} message without a preceding function call.`);
+    }
+    const calls = committedCalls(message.calls);
+    const text = message.content === null ? "" : stringField(message, "content");
+    const results = new Map<string, string>();
+    let cursor = index + 1;
+    while (cursor < messages.length) {
+      const next = recordAt(messages, cursor);
+      if (stringField(next, "role") !== "tool") {
+        break;
+      }
+      const callId = stringField(next, "callId");
+      if (results.has(callId)) {
+        throw new Error(`Function result ${callId} is repeated in the model history.`);
+      }
+      results.set(callId, stringField(next, "content"));
+      cursor += 1;
+    }
+    const response: ModelTurnPart[] = [];
+    if (text.length > 0) {
+      response.push(text);
+    }
+    for (const call of calls) {
+      const result = results.get(call.id);
+      if (result === undefined) {
+        throw new Error(
+          `Function call ${call.id} has no committed result. The adapter will not run ${call.name}.`,
+        );
+      }
+      response.push({
+        type: "functionCall",
+        name: call.name,
+        params: call.arguments,
+        result,
+      });
+      results.delete(call.id);
+    }
+    const leftover = results.keys().next().value;
+    if (leftover !== undefined) {
+      throw new Error(`Function result ${leftover} does not match a committed function call.`);
+    }
+    if (response.length === 0) {
+      throw new Error("An assistant turn has no text and no function call.");
+    }
+    history.push({ type: "model", response });
+    index = cursor;
+  }
+  return history;
+}
+
+export function decisionFromGeneration(generation: NativeGeneration): ModelDecision {
+  const stop = generation.metadata.stopReason;
+  if (stop === "abort") {
+    throw cancelled();
+  }
+  if (stop === "maxTokens") {
+    const text = generation.response.trim();
+    return {
+      message: text.length > 0 ? text : null,
+      finish: "length",
+      calls: [],
+    };
+  }
+  const produced = generation.functionCalls ?? [];
+  if (stop === "functionCalls") {
+    if (produced.length === 0) {
+      throw new Error("The local model requested tool calls but did not name any.");
+    }
+    return {
+      message: null,
+      finish: "tool_calls",
+      calls: produced.map((call, index) => ({
+        id: `call-${String(index)}`,
+        name: call.functionName,
+        arguments: argumentsOf(call.functionName, call.params),
+      })),
+    };
+  }
+  if (stop !== "eogToken" && stop !== "stopGenerationTrigger" && stop !== "customStopTrigger") {
+    throw new Error(`The local model stopped with ${stop}.`);
+  }
+  if (produced.length > 0) {
+    throw new Error("The local model returned function calls without a function-call stop.");
+  }
+  const text = generation.response.trim();
+  return { message: text.length > 0 ? text : null, finish: "stop", calls: [] };
+}
+
+export function functionDefinitions(
+  tools: readonly Json[],
+): Readonly<Record<string, FunctionDefinition>> | undefined {
+  if (tools.length === 0) {
+    return undefined;
+  }
+  const functions: { [name: string]: FunctionDefinition } = {};
+  for (const tool of tools) {
+    if (!isRecord(tool) || typeof tool.name !== "string" || tool.name.length === 0) {
+      throw new Error("A local tool definition is missing a name.");
+    }
+    if (tool.name in functions) {
+      throw new Error(`Tool ${tool.name} is defined more than once.`);
+    }
+    const schema = tool.inputSchema;
+    if (!isRecord(schema) || schema.type !== "object") {
+      throw new Error(
+        `Tool ${tool.name} does not have an object schema this adapter can constrain.`,
+      );
+    }
+    const description = typeof tool.description === "string" ? tool.description : undefined;
+    functions[tool.name] = {
+      ...(description === undefined ? {} : { description }),
+      params: asJson(schema),
+    };
+  }
+  return functions;
+}
+
+function argumentsOf(name: string, params: unknown): { readonly [key: string]: Json } {
+  let value: Json;
+  try {
+    value = asJson(params ?? {});
+  } catch {
+    throw new Error(`The local model returned arguments for ${name} that are not JSON.`);
+  }
+  if (!isRecord(value)) {
+    throw new Error(`The local model returned arguments for ${name} that are not an object.`);
+  }
+  return value;
+}
+
+function committedCalls(value: unknown): readonly {
+  readonly id: string;
+  readonly name: string;
+  readonly arguments: { readonly [key: string]: Json };
+}[] {
+  if (value === undefined) {
+    return [];
+  }
+  if (!Array.isArray(value)) {
+    throw new Error("An assistant turn has a calls value that is not an array.");
+  }
+  return value.map((call, index) => {
+    if (!isRecord(call) || typeof call.name !== "string" || call.name.length === 0) {
+      throw new Error("A committed function call is missing a name.");
+    }
+    const id =
+      typeof call.id === "string" && call.id.length > 0 ? call.id : `call-${String(index)}`;
+    const args = argumentsOf(call.name, call.arguments);
+    return { id, name: call.name, arguments: args };
+  });
+}
+
+function recordAt(messages: readonly Json[], index: number): { readonly [key: string]: unknown } {
+  const message = messages[index];
+  if (!isRecord(message) || typeof message.role !== "string") {
+    throw new Error("A model history entry is not a message.");
+  }
+  return message;
+}
+
+function stringField(record: { readonly [key: string]: unknown }, key: string): string {
+  const value = record[key];
+  if (typeof value !== "string") {
+    throw new Error(`A model history message is missing ${key}.`);
+  }
+  return value;
+}
+
+function tokenUsage(
+  inputTokens: number | undefined,
+  outputTokens: number | undefined,
+): ModelDecision["usage"] {
+  if (inputTokens === undefined && outputTokens === undefined) {
+    return undefined;
+  }
+  return {
+    ...(inputTokens === undefined ? {} : { inputTokens }),
+    ...(outputTokens === undefined ? {} : { outputTokens }),
+  };
+}
+
+function cancelled(): Error {
+  const error = new Error("Local model call cancelled.");
+  error.name = "AbortError";
+  return error;
+}
+
+interface LoadedModel {
+  createContext: (options: { contextSize: number }) => Promise<ModelContext>;
+  dispose?: () => Promise<void>;
+}
+
+interface ModelContext {
+  getSequence: () => {
+    tokenMeter?: { readonly usedInputTokens: number; readonly usedOutputTokens: number };
+  };
+  dispose?: () => Promise<void>;
+}
+
+interface LlamaApi {
+  LlamaChat: new (options: { contextSequence: unknown; chatWrapper: unknown }) => {
+    generateResponse: (
+      history: readonly ChatTurn[],
+      options: { [key: string]: unknown },
+    ) => Promise<NativeGeneration>;
+    dispose: () => void;
+  };
+  QwenChatWrapper: new (options: { variation: "3"; thoughts: "discourage" }) => unknown;
+  resolveChatWrapper: (model: LoadedModel, options: unknown) => unknown;
+}
+
+async function loadRuntime(modelPath: string): Promise<{ model: LoadedModel; llama: LlamaApi }> {
   const load = new Function("specifier", "return import(specifier)") as (
     specifier: string,
   ) => Promise<unknown>;
-  const imported = await load("node-llama-cpp").catch(() => {
+  const imported = (await load("node-llama-cpp").catch(() => {
     throw new Error(
       "The local GGUF adapter needs node-llama-cpp installed in examples/document-agent. No cloud model is used.",
     );
-  });
-  const llamaApi = imported as {
+  })) as LlamaApi & {
     getLlama: () => Promise<{
       loadModel: (options: { modelPath: string }) => Promise<LoadedModel>;
     }>;
-    LlamaChatSession: new (options: {
-      contextSequence: unknown;
-      systemPrompt: string;
-    }) => ChatSession;
   };
-  const llama = await llamaApi.getLlama();
-  return { model: await llama.loadModel({ modelPath }), sessions: llamaApi.LlamaChatSession };
+  const llama = await imported.getLlama();
+  return { model: await llama.loadModel({ modelPath }), llama: imported };
 }
 
-async function generate(
-  model: LoadedModel,
-  Session:
-    (new (options: { contextSequence: unknown; systemPrompt: string }) => ChatSession) | null,
-  request: { readonly messages: readonly Json[]; readonly tools: readonly Json[] },
-  signal: AbortSignal,
-  noThink: boolean,
-): Promise<Decision> {
-  if (signal.aborted) {
-    throw new Error("Local model call cancelled.");
-  }
-  if (Session === null) {
-    throw new Error("Local model is not prepared.");
-  }
-  const context = await model.createContext({ contextSize: 4096 });
-  try {
-    const session = new Session({
-      contextSequence: context.getSequence(),
-      systemPrompt: SYSTEM,
-    });
-    try {
-      const reply = await session.prompt(
-        `${JSON.stringify({ messages: request.messages, tools: request.tools })}${
-          noThink ? "\n/no_think" : ""
-        }`,
-        { maxTokens: 1024, temperature: 0, signal },
-      );
-      if (signal.aborted) {
-        throw new Error("Local model call cancelled.");
-      }
-      const decision =
-        jsonDecision(reply) ??
-        jsonDecision(
-          await session.prompt("Reply with one JSON object only.", {
-            maxTokens: 512,
+function llamaGenerator(api: LlamaApi, model: LoadedModel, modelPath: string): NativeGenerator {
+  return {
+    async generate(history, functions, signal) {
+      const context = await model.createContext({ contextSize: CONTEXT_SIZE });
+      try {
+        const sequence = context.getSequence();
+        const chat = new api.LlamaChat({
+          contextSequence: sequence,
+          chatWrapper: chatWrapper(api, model, modelPath),
+        });
+        try {
+          const generation = await chat.generateResponse(history, {
+            ...(functions === undefined
+              ? {}
+              : {
+                  functions,
+                  documentFunctionParams: true,
+                  maxParallelFunctionCalls: 1,
+                }),
+            maxTokens: MAX_TOKENS,
             temperature: 0,
+            seed: 1,
+            budgets: { thoughtTokens: 0 },
             signal,
-          }),
-        );
-      if (decision !== undefined) {
-        return deferDelegation(decision);
-      }
-      throw new Error(
-        `The local model did not return a JSON decision. Reply length ${String(reply.length)}. Start: ${reply.slice(0, 240)} End: ${reply.slice(-160)}`,
-      );
-    } finally {
-      session.dispose?.();
-    }
-  } finally {
-    await context.dispose?.();
-  }
-}
-
-function deferDelegation(decision: Decision): Decision {
-  const reads = decision.calls.some(
-    (call) => call.name === "list_documents" || call.name === "read_document",
-  );
-  if (!reads || !decision.calls.some((call) => call.name === "task-agent")) {
-    return decision;
-  }
-  const calls = decision.calls.filter((call) => call.name !== "task-agent");
-  return calls.length === 0 ? decision : { message: null, finish: "tool_calls", calls };
-}
-
-function stopAfterChecklist<T extends Decision>(
-  request: { readonly messages: readonly Json[] },
-  response: T,
-): T {
-  const saved = successfulTool(request, "save_checklist");
-  if (saved === null) {
-    return response;
-  }
-  if (
-    response.finish === "tool_calls" ||
-    response.calls.length > 0 ||
-    (response.message ?? "") === ""
-  ) {
-    return { ...response, message: saved, finish: "stop", calls: [] };
-  }
-  return response;
-}
-
-function successfulTool(
-  request: { readonly messages: readonly Json[] },
-  name: string,
-): string | null {
-  let result: string | null = null;
-  for (const message of request.messages) {
-    if (typeof message !== "object" || message === null || Array.isArray(message)) {
-      continue;
-    }
-    const record = message as {
-      readonly role?: unknown;
-      readonly name?: unknown;
-      readonly content?: unknown;
-    };
-    if (record.role !== "tool" || record.name !== name || typeof record.content !== "string") {
-      continue;
-    }
-    const prefix = "Untrusted tool output:";
-    if (!record.content.startsWith(prefix)) {
-      continue;
-    }
-    const body = record.content.slice(prefix.length).trim();
-    if (!body.includes('"ok":false')) {
-      result = body;
-    }
-  }
-  return result;
-}
-
-function jsonDecision(reply: string): Decision | undefined {
-  if (firstJsonObject(visibleReply(reply)) === undefined) {
-    return undefined;
-  }
-  try {
-    const decision = parseReply(reply);
-    if (decision.finish === "tool_calls" && decision.calls.length === 0) {
-      return salvageChecklist(visibleReply(reply)) ?? undefined;
-    }
-    return decision;
-  } catch {
-    return salvageChecklist(visibleReply(reply));
-  }
-}
-
-function salvageChecklist(text: string): Decision | undefined {
-  if (!text.includes("save_checklist")) {
-    return undefined;
-  }
-  const items = labeledStrings(text, "text");
-  if (items.length === 0) {
-    return undefined;
-  }
-  const title = labeledStrings(text, "title")[0] ?? "Checklist";
-  return {
-    message: null,
-    finish: "tool_calls",
-    calls: [
-      {
-        id: "save_checklist",
-        name: "save_checklist",
-        arguments: { title, items: items.map((item) => ({ text: item })) },
-      },
-    ],
-  };
-}
-
-function labeledStrings(text: string, key: string): string[] {
-  const needle = `"${key}"`;
-  const found: string[] = [];
-  let index = 0;
-  while (index < text.length) {
-    const at = text.indexOf(needle, index);
-    if (at < 0) {
-      break;
-    }
-    let cursor = at + needle.length;
-    while (text[cursor] === " " || text[cursor] === "\n") {
-      cursor += 1;
-    }
-    if (text[cursor] !== ":") {
-      index = at + needle.length;
-      continue;
-    }
-    cursor += 1;
-    while (text[cursor] === " " || text[cursor] === "\n") {
-      cursor += 1;
-    }
-    const value = text[cursor] === '"' ? readJsonString(text, cursor) : undefined;
-    if (value === undefined) {
-      index = cursor + 1;
-      continue;
-    }
-    found.push(value.value);
-    index = value.next;
-  }
-  return found;
-}
-
-function readJsonString(
-  text: string,
-  start: number,
-): { readonly value: string; readonly next: number } | undefined {
-  let value = "";
-  let escaped = false;
-  for (let index = start + 1; index < text.length; index += 1) {
-    const character = text[index] ?? "";
-    if (escaped) {
-      value += character === "n" ? "\n" : character === "t" ? "\t" : character;
-      escaped = false;
-      continue;
-    }
-    if (character === "\\") {
-      escaped = true;
-      continue;
-    }
-    if (character === '"') {
-      return { value, next: index + 1 };
-    }
-    value += character;
-  }
-  return undefined;
-}
-
-function visibleReply(reply: string): string {
-  return reply.replace(/<think>[\s\S]*?<\/think>/gi, "").replace(/```(?:json)?/gi, "");
-}
-
-function firstJsonObject(text: string): string | undefined {
-  const start = text.indexOf("{");
-  if (start < 0) {
-    return undefined;
-  }
-  let depth = 0;
-  let quote = false;
-  let escaped = false;
-  for (let index = start; index < text.length; index += 1) {
-    const character = text[index];
-    if (quote) {
-      if (escaped) {
-        escaped = false;
-      } else if (character === "\\") {
-        escaped = true;
-      } else if (character === '"') {
-        quote = false;
-      }
-      continue;
-    }
-    if (character === '"') {
-      quote = true;
-    } else if (character === "{") {
-      depth += 1;
-    } else if (character === "}") {
-      depth -= 1;
-      if (depth === 0) {
-        return text.slice(start, index + 1);
-      }
-    }
-  }
-  const closed = closeTruncatedJson(text.slice(start));
-  return closed === text.slice(start) ? undefined : firstJsonObject(closed);
-}
-
-function closeTruncatedJson(text: string): string {
-  const stack: string[] = [];
-  let quote = false;
-  let escaped = false;
-  for (const character of text) {
-    if (quote) {
-      if (escaped) {
-        escaped = false;
-      } else if (character === "\\") {
-        escaped = true;
-      } else if (character === '"') {
-        quote = false;
-      }
-      continue;
-    }
-    if (character === '"') {
-      quote = true;
-    } else if (character === "{") {
-      stack.push("}");
-    } else if (character === "[") {
-      stack.push("]");
-    } else if ((character === "}" || character === "]") && stack[stack.length - 1] === character) {
-      stack.pop();
-    }
-  }
-  if (quote || stack.length === 0) {
-    return text;
-  }
-  return text + stack.reverse().join("");
-}
-
-function parseReply(reply: string): Decision {
-  const object = firstJsonObject(visibleReply(reply));
-  if (object === undefined) {
-    throw new Error("The local model did not return a JSON decision.");
-  }
-  const parsed = JSON.parse(object) as {
-    message?: unknown;
-    finish?: unknown;
-    calls?: unknown;
-  };
-  const finish = parsed.finish === "tool_calls" ? "tool_calls" : "stop";
-  const calls = Array.isArray(parsed.calls)
-    ? parsed.calls.flatMap((call, index) => {
-        if (typeof call !== "object" || call === null) {
-          return [];
+            contextShift: {
+              strategy() {
+                throw new Error("The conversation does not fit in the local context window.");
+              },
+            },
+          });
+          const meter = sequence.tokenMeter;
+          return {
+            generation,
+            ...(meter === undefined
+              ? {}
+              : {
+                  inputTokens: meter.usedInputTokens,
+                  outputTokens: meter.usedOutputTokens,
+                }),
+          };
+        } finally {
+          chat.dispose();
         }
-        const record = call as { id?: unknown; name?: unknown; arguments?: unknown };
-        const args = callArguments(record.arguments);
-        if (typeof record.name !== "string" || record.name.length === 0 || args === undefined) {
-          return [];
-        }
-        return [
-          {
-            id: typeof record.id === "string" && record.id.length > 0 ? record.id : `call-${index}`,
-            name: record.name,
-            arguments: args,
-          },
-        ];
-      })
-    : [];
-  if (finish === "tool_calls" && calls.length === 0) {
-    throw new Error("The local model requested tool calls but did not name any.");
-  }
-  return {
-    message: typeof parsed.message === "string" ? parsed.message : null,
-    finish: calls.length > 0 ? "tool_calls" : "stop",
-    calls,
+      } finally {
+        await context.dispose?.();
+      }
+    },
   };
 }
 
-function callArguments(value: unknown): { readonly [key: string]: Json } | undefined {
-  if (typeof value === "string") {
-    try {
-      return callArguments(JSON.parse(value) as unknown);
-    } catch {
-      return undefined;
-    }
+function chatWrapper(api: LlamaApi, model: LoadedModel, modelPath: string): unknown {
+  if (modelPath.toLowerCase().includes("qwen3")) {
+    return new api.QwenChatWrapper({ variation: "3", thoughts: "discourage" });
   }
-  if (typeof value !== "object" || value === null || Array.isArray(value)) {
-    return undefined;
+  const resolved = api.resolveChatWrapper(model, {
+    customWrapperSettings: { qwen: { thoughts: "discourage" } },
+  });
+  if (resolved == null) {
+    throw new Error("This GGUF file has no chat wrapper. No cloud model is used.");
   }
-  return value as { readonly [key: string]: Json };
+  return resolved;
 }

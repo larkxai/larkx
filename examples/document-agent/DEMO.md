@@ -44,7 +44,7 @@ pnpm demo:documents -- --interactive
 pnpm demo:documents -- --resume <runId>
 ```
 
-`--interrupt-after task-agent` stops the process with `SIGKILL` after the Task Agent result is committed and before the Document Agent finishes. Start the same command with `--resume` and the same `--database`. The Task Agent is shown as recovered and is not driven again. The saved checklist is not written a second time.
+`--interrupt-after task-agent` stops the process with `SIGKILL` after the Task Agent result is committed and before the Document Agent finishes. `--interrupt-after model` stops after a model decision is committed and before the requested tool runs. Start the same command with `--resume` and the same `--database`. A committed Task Agent is shown as recovered and is not driven again. A committed model decision is not generated again. The saved checklist is not written a second time.
 
 ## iOS
 
@@ -115,7 +115,7 @@ Physical iOS and Android runs are still required before calling the demo recordi
 
 These runs use `meeting-notes.md` on this Linux machine through `node-llama-cpp` 3.22.4, CPU only. They are not Cactus runs and they are not phone runs. Peak memory is process `VmHWM`.
 
-Qwen3-4B and Qwen3-8B completed the checklist prompt. The saved items were the five action lines from the file. The GGUF adapter closes a truncated JSON object and, if the object is still invalid, uses the `text` strings the model already wrote. It does not insert a prepared checklist. A second identical save in the same output directory is not written again.
+The rows below are the previous custom JSON envelope. Qwen3-4B and Qwen3-8B completed the checklist prompt on that adapter. The saved items were the five action lines from the file. That adapter closed a truncated JSON object and, if the object was still invalid, used the `text` strings the model had already written. It did not insert a prepared checklist. The desktop path no longer does that. It asks the model for a native function call and returns that call to LarkX.
 
 The tested local models also delegated on "Summarize this document." The application does not force that call. The scripted test model does not.
 
@@ -131,7 +131,36 @@ The tested local models also delegated on "Summarize this document." The applica
 
 Qwen3-0.6B Q4_K_M is the bartowski conversion. The official Qwen GGUF repo for that size publishes Q8_0 only. Qwen3-1.7B Q4_K_M is also the bartowski conversion. Neither desktop file says anything about Cactus on a phone.
 
-The smallest model that completed this scenario here is Qwen3-4B. Qwen3-8B produced the fuller final message. Neither followed the summary-only instruction. Qwen3-0.6B and Qwen3-1.7B did not complete it.
+The smallest model that completed the checklist on the JSON envelope was Qwen3-4B. Qwen3-8B produced the fuller final message. Neither followed the summary-only instruction. Qwen3-0.6B and Qwen3-1.7B did not complete it.
+
+## Native function calling
+
+These runs use the same meeting notes, plus `shared/fixtures/extra/desk-note.md` and `kitchen-note.md`, through `LlamaChat.generateResponse` on node-llama-cpp 3.22.4. The chat wrapper is Qwen variation 3 with thinking discouraged, temperature 0, and seed 1. The adapter returns the function call. It does not run `read_document`, `save_checklist`, or the Task Agent, and it does not fill in a missing call. Peak memory is process `VmHWM`. This is not a Cactus or phone result.
+
+Repeated checklist and "who" prompts are the same text. The answers were not identical. Five Qwen3-1.7B checklist attempts all listed and read the file, wrote a checklist in the final message, and did not delegate. Two of those five named Alex and Sarah. None saved a file. Five Qwen3-0.6B checklist attempts listed the file and then stopped with an invented checklist.
+
+| Model         | Prompt                               | Attempts | Result                                                                                                                                        | Duration  | Peak   | Inference calls |
+| ------------- | ------------------------------------ | -------: | --------------------------------------------------------------------------------------------------------------------------------------------- | --------- | ------ | --------------- |
+| Qwen3-0.6B Q4 | Checklist                            |        5 | Listed the file, then stopped. The checklist was not in the document. No Task Agent.                                                          | about 7s  | 1.4 GB | 2               |
+| Qwen3-0.6B Q4 | Summary                              |        1 | No tool call. The summary describes generic meeting notes.                                                                                    | 4s        | 1.4 GB | 1               |
+| Qwen3-0.6B Q4 | Who should update the landing page?  |        1 | No tool call. The answer says the team.                                                                                                       | 4s        | 1.4 GB | 1               |
+| Qwen3-0.6B Q4 | When is the demonstration video due? |        1 | No tool call. The message is a JSON tool fragment.                                                                                            | 4s        | 1.3 GB | 1               |
+| Qwen3-0.6B Q4 | Desk-note checklist                  |        1 | Invented two tasks. The note's bulb line was not saved.                                                                                       | about 7s  | 1.4 GB | 2               |
+| Qwen3-1.7B Q4 | Checklist                            |        5 | Listed and read. The message has the five December dates. No Task Agent and no saved file.                                                    | about 20s | 2.8 GB | 3               |
+| Qwen3-1.7B Q4 | Summary                              |        1 | Listed and did not read. The summary is generic.                                                                                              | 11s       | 2.8 GB | 2               |
+| Qwen3-1.7B Q4 | Checklist only                       |        1 | Listed and read. Five paraphrased dates, no names, nothing saved.                                                                             | 15s       | 2.8 GB | 3               |
+| Qwen3-1.7B Q4 | Who should update the landing page?  |        5 | Listed and read. All five say Alex, December 7.                                                                                               | about 15s | 2.8 GB | 3               |
+| Qwen3-1.7B Q4 | When is the demonstration video due? |        1 | Listed and did not read. The answer says Friday, April 15.                                                                                    | 9s        | 2.8 GB | 2               |
+| Qwen3-1.7B Q4 | Desk note                            |        1 | Read the note and quoted Jordan's bulb line. Nothing saved.                                                                                   | about 15s | 2.8 GB | 3               |
+| Qwen3-1.7B Q4 | Where is the spare key?              |        1 | Read the note. The answer says the blue drawer and mentions the coffee pot.                                                                   | about 12s | 2.8 GB | 3               |
+| Qwen3-4B Q4   | Checklist                            |        1 | Listed, read, and delegated. The task text was not the document. The Task Agent saved one suggested line, then repeated until the tool limit. | 76s       | 5.6 GB | 8               |
+| Qwen3-4B Q4   | Summary                              |        1 | Listed and read. Did not delegate. The summary has the meeting date and the five deadlines.                                                   | 36s       | 5.6 GB | 3               |
+
+A Qwen3-4B checklist run was `SIGKILL`ed after the Task Agent committed (`--interrupt-after task-agent`, exit 137, run `run-mx964rdk-2e8c1a2o`). The child `child-run-mx964rdk-2e8c1a2o-agent-2-0` was `FAILED` with 7 steps and `updated_at` 1796399988756. Resume kept that id, step count, and `updated_at`, printed Task Agent Recovered, and did not write a checklist. The parent then stopped with the same limit message.
+
+A Qwen3-0.6B run was `SIGKILL`ed after the first model decision (`--interrupt-after model`, exit 137, run `run-mx969n52-xmt16y0x`). The committed decision was `list_documents` and no tool step existed yet. Resume kept that step's `updated_at`, executed `list_documents` once, and only then called the model again.
+
+Native function calls remove the empty `tool_calls` JSON failure. They do not make Qwen3-0.6B or Qwen3-1.7B follow the two-agent checklist. Those models can select a tool, and 1.7B can answer "who" from the file. They still skip the Task Agent. This set is too small to call the application reliable.
 
 ## Advanced financial reference
 
