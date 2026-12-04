@@ -34,4 +34,4 @@ const result = await run.result();
 | `iterations` | Model turns recorded for the run.               |
 | `toolCalls`  | Tool calls recorded for the run.                |
 
-`run.cancel()` requests cancellation. A step that already committed stays committed. Cancelling a remote call does not prove the remote agent stopped.
+`run.cancel()` requests cancellation. A step that already committed stays committed. Cancelling a remote call does not prove the remote agent stopped. Cancelling a parent also drives an active local child run to a terminal status. A child blocked for reconciliation stays blocked so its tool result can still be reconciled.

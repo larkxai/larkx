@@ -1,4 +1,11 @@
-export { bindNativeAppState, createRuntime, defineTool, scriptedModel, sqlite } from "./runtime.js";
+export {
+  bindNativeAppState,
+  createRuntime,
+  defineTool,
+  localAgent,
+  scriptedModel,
+  sqlite,
+} from "./runtime.js";
 export {
   larkxCloud,
   type HostObservation,
@@ -39,6 +46,7 @@ export {
   type Agent,
   type AgentOptions,
   type AgentResult,
+  type LocalAgent,
   type AppStateSource,
   type CreateRuntimeOptions,
   type HistoryEvent,

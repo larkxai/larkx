@@ -2,7 +2,7 @@ export const EFFECT_TYPES = ["pure", "idempotent", "non-idempotent"] as const;
 
 export type EffectType = (typeof EFFECT_TYPES)[number];
 
-export const EXECUTION_TARGETS = ["local", "cloud", "hybrid"] as const;
+export const EXECUTION_TARGETS = ["local", "cloud", "hybrid", "agent"] as const;
 
 export type ExecutionTarget = (typeof EXECUTION_TARGETS)[number];
 

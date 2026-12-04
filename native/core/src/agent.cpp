@@ -47,6 +47,13 @@ struct RemoteDef {
   int64_t poll_interval_ms = 1000;
 };
 
+struct LocalDef {
+  std::string name;
+  int32_t version = 1;
+  std::string description;
+  Json schema;
+};
+
 struct AgentRecord {
   std::string name;
   int32_t version = 1;
@@ -57,8 +64,12 @@ struct AgentRecord {
   bool allow_remote = false;
   std::vector<ToolDef> tools;
   std::vector<RemoteDef> remotes;
+  std::vector<LocalDef> locals;
   Limits limits;
 };
+
+constexpr int32_t kMaxDelegationDepth = 4;
+constexpr int32_t kMaxLocalDelegations = 32;
 
 struct Call {
   std::string id;
@@ -361,6 +372,51 @@ const RemoteDef* find_remote(const AgentRecord& agent, const std::string& name) 
   return nullptr;
 }
 
+const LocalDef* find_local(const AgentRecord& agent, const std::string& name) {
+  for (const auto& local : agent.locals) {
+    if (local.name == name) {
+      return &local;
+    }
+  }
+  return nullptr;
+}
+
+bool parse_i32(const Json* value, int32_t& out) {
+  if (value == nullptr || value->kind != Json::Kind::Number || value->text.empty() || value->text.size() > 9) {
+    return false;
+  }
+  int32_t parsed = 0;
+  for (char character : value->text) {
+    if (character < '0' || character > '9') {
+      return false;
+    }
+    parsed = parsed * 10 + (character - '0');
+  }
+  out = parsed;
+  return true;
+}
+
+std::string delegation_message(const Json& arguments) {
+  const Json* task = field(arguments, "task");
+  if (task != nullptr && task->kind == Json::Kind::String && !trim_copy(task->text).empty()) {
+    std::vector<std::pair<std::string, Json>> extra;
+    for (const auto& entry : arguments.object) {
+      if (entry.first != "task") {
+        extra.push_back(entry);
+      }
+    }
+    if (extra.empty()) {
+      return trim_copy(task->text);
+    }
+    Json rest;
+    rest.kind = Json::Kind::Object;
+    rest.object = std::move(extra);
+    return trim_copy(task->text) + "\n\nContext:\n" + canonical_json(rest);
+  }
+  const std::string encoded = canonical_json(arguments);
+  return encoded == "{}" ? "" : encoded;
+}
+
 const Delegation* find_delegation(const State& state, const std::string& step_key) {
   for (const auto& row : state.delegations) {
     if (row.step_key == step_key) {
@@ -640,8 +696,11 @@ Status append_transcript(const State& state, Json& messages, int& tool_calls, in
       if (auto status = read_tool_result(output, result); !status.ok()) {
         return status;
       }
-      const std::string content = result.ok ? "Untrusted tool output: " + canonical_json(result.output)
-                                           : "Tool error: " + (result.error.empty() ? "The tool rejected the call." : result.error);
+      const bool delegated = step.execution_target == ExecutionTarget::LocalAgent;
+      const std::string content =
+          result.ok ? std::string(delegated ? "Delegated agent result: " : "Untrusted tool output: ") + canonical_json(result.output)
+                    : std::string(delegated ? "Delegated agent error: " : "Tool error: ") +
+                          (result.error.empty() ? "The call was rejected." : result.error);
       Json tool;
       tool.kind = Json::Kind::Object;
       tool.object = {{"callId", jstr(result.call_id)}, {"content", jstr(content)}, {"name", jstr(result.name)}, {"role", jstr("tool")}};
@@ -921,6 +980,15 @@ struct Runtime::Impl {
       item.object = {{"description", jstr(remote.description)}, {"inputSchema", remote.schema}, {"name", jstr(remote.name)}};
       tools.array.push_back(std::move(item));
     }
+    for (const auto& local : agent.locals) {
+      Json item;
+      item.kind = Json::Kind::Object;
+      item.object = {{"delegation", jbool(true)},
+                     {"description", jstr(local.description)},
+                     {"inputSchema", local.schema},
+                     {"name", jstr(local.name)}};
+      tools.array.push_back(std::move(item));
+    }
     Json request;
     request.kind = Json::Kind::Object;
     request.object = {{"messages", std::move(messages)}, {"tools", std::move(tools)}};
@@ -944,7 +1012,7 @@ struct Runtime::Impl {
     int invalid_streak = 0;
     std::string detail;
     auto ready = fill_model_detail(agent, state, user, detail, tool_calls, invalid_streak);
-    if (!agent.tool_calling && !agent.tools.empty()) {
+    if (!agent.tool_calling && (!agent.tools.empty() || !agent.locals.empty())) {
       ready = state_error("Model \"" + agent.model_name + "\" does not support tool calls.");
     }
     if (!ready.ok()) {
@@ -1683,6 +1751,354 @@ struct Runtime::Impl {
   }
 
 
+  struct AgentLink {
+    std::string agent;
+    int32_t version = 0;
+    std::string invocation_id;
+    std::string child_run_id;
+    int32_t depth = 0;
+  };
+
+  int32_t delegation_depth(const Run& run) const {
+    Json input;
+    if (auto status = parse_any(run.input_json, input); !status.ok()) {
+      return 0;
+    }
+    int32_t depth = 0;
+    if (!parse_i32(field(input, "delegationDepth"), depth)) {
+      return 0;
+    }
+    return depth;
+  }
+
+  Status read_link(const std::string& descriptor, AgentLink& link) const {
+    Json value;
+    if (auto status = parse_any(descriptor, value); !status.ok()) {
+      return status;
+    }
+    const Json* agent = field(value, "delegatedAgent");
+    const Json* version = field(value, "delegatedVersion");
+    const Json* invocation = field(value, "invocationId");
+    const Json* child = field(value, "childRunId");
+    const Json* depth = field(value, "depth");
+    int32_t parsed_version = 0;
+    int32_t parsed_depth = 0;
+    if (agent == nullptr || invocation == nullptr || child == nullptr || agent->kind != Json::Kind::String ||
+        invocation->kind != Json::Kind::String || child->kind != Json::Kind::String || !parse_i32(version, parsed_version) ||
+        !parse_i32(depth, parsed_depth) || agent->text.empty() || invocation->text.empty() || child->text.empty()) {
+      return state_error("Local agent delegation is missing its child run.");
+    }
+    link.agent = agent->text;
+    link.version = parsed_version;
+    link.invocation_id = invocation->text;
+    link.child_run_id = child->text;
+    link.depth = parsed_depth;
+    return Status::success();
+  }
+
+  Status child_input_json(const std::string& parent_run, const std::string& step_key, const AgentLink& link,
+                          const std::string& arguments_json, std::string& out) const {
+    Json arguments;
+    if (auto status = parse_any(arguments_json, arguments); !status.ok()) {
+      return status;
+    }
+    const std::string message = delegation_message(arguments);
+    if (message.empty()) {
+      return state_error("Delegated agent task is empty.");
+    }
+    Json input;
+    input.kind = Json::Kind::Object;
+    input.object = {{"delegationDepth", jnum(link.depth)},
+                    {"invocationId", jstr(link.invocation_id)},
+                    {"message", jstr(message)},
+                    {"parentRunId", jstr(parent_run)},
+                    {"parentStepKey", jstr(step_key)}};
+    out = canonical_json(input);
+    if (out.size() > 32768) {
+      return state_error("Delegated agent request is larger than 32768 bytes.");
+    }
+    return Status::success();
+  }
+
+  const AgentRecord* registered_agent(const std::string& name, int32_t version) const {
+    const auto found = agents.find(name + "\n" + std::to_string(version));
+    return found == agents.end() ? nullptr : &found->second;
+  }
+
+  Status agent_in_ancestors(const std::string& run_id, const std::string& agent_name, int guard, bool& found) {
+    if (guard > kMaxDelegationDepth + 1) {
+      found = true;
+      return Status::success();
+    }
+    State state;
+    if (auto status = load(run_id, state); !status.ok()) {
+      return status;
+    }
+    if (state.run.workflow_name == agent_name) {
+      found = true;
+      return Status::success();
+    }
+    Json input;
+    if (auto status = parse_any(state.run.input_json, input); !status.ok()) {
+      return status;
+    }
+    const Json* parent = field(input, "parentRunId");
+    if (parent == nullptr || parent->kind != Json::Kind::String || parent->text.empty()) {
+      found = false;
+      return Status::success();
+    }
+    return agent_in_ancestors(parent->text, agent_name, guard + 1, found);
+  }
+
+  Status ensure_child(const AgentLink& link, const AgentRecord& child, const Run& parent, const std::string& input_json,
+                      int64_t now_ms) {
+    CreateRunInput create;
+    create.run_id = link.child_run_id;
+    create.workflow_name = child.name;
+    create.workflow_version = child.version;
+    create.input_json = input_json;
+    create.data_policy =
+        child.allow_remote && parent.data_policy == DataPolicy::CloudAllowed ? "cloud-allowed" : "device-only";
+    create.event_id = scoped_id("ev-", link.child_run_id, "1");
+    create.now_ms = now_ms;
+    bool created = false;
+    if (auto status = store->create_run(create, created); !status.ok()) {
+      return status;
+    }
+    if (!created) {
+      return store->compatible(link.child_run_id, child.name, child.version, input_json);
+    }
+    return Status::success();
+  }
+
+  Status fill_child_result(const Run& child, const Call& call, const AgentLink& link, bool recovered, ToolResult& result) const {
+    result.name = link.agent;
+    result.call_id = call.id;
+    if (child.status == WorkflowStatus::Completed && child.output_json.has_value()) {
+      Json stored;
+      if (auto status = parse_any(*child.output_json, stored); !status.ok()) {
+        return status;
+      }
+      Json body;
+      body.kind = Json::Kind::Object;
+      body.object = {{"childRunId", jstr(link.child_run_id)},
+                     {"delegation", jbool(true)},
+                     {"invocationId", jstr(link.invocation_id)},
+                     {"recovered", jbool(recovered)},
+                     {"result", std::move(stored)},
+                     {"status", jstr(to_string(child.status))}};
+      result.ok = true;
+      result.output = std::move(body);
+      return Status::success();
+    }
+    if (child.status != WorkflowStatus::Failed && child.status != WorkflowStatus::Cancelled) {
+      return state_error("Delegated agent is not terminal.");
+    }
+    result.ok = false;
+    std::string message = "Delegated agent " + link.agent + " " + std::string(to_string(child.status)) + ".";
+    if (child.error_json.has_value()) {
+      Json error;
+      if (parse_any(*child.error_json, error).ok()) {
+        const Json* text = field(error, "message");
+        if (text != nullptr && text->kind == Json::Kind::String && !text->text.empty()) {
+          message = text->text.substr(0, 400);
+        }
+      }
+    }
+    result.error = std::move(message);
+    return Status::success();
+  }
+
+  Status commit_local(State state, const Fence& fence, int64_t now_ms, const Step& step, const Attempt& attempt, const Call& call,
+                      const AgentLink& link, const Run& child, bool recovered) {
+    ToolResult result;
+    if (auto status = fill_child_result(child, call, link, recovered, result); !status.ok()) {
+      return status;
+    }
+    const std::string step_key = step.step_key;
+    const std::string attempt_id = attempt.attempt_id;
+    const std::string output = canonical_json(tool_result_json(result));
+    if (auto status = store->apply(state.run.run_id, [&](State& next) {
+          CommitStepInput commit;
+          commit.fence = fence;
+          commit.now_ms = now_ms;
+          commit.step_key = step_key;
+          commit.attempt_id = attempt_id;
+          commit.output_json = output;
+          commit.event_id = event_id(next, 0);
+          return commit_step(next, commit);
+        });
+        !status.ok()) {
+      return status;
+    }
+    issued.erase(state.run.run_id);
+    return Status::success();
+  }
+
+  Status issue_local(const State& state, const Step& step, const Attempt& attempt, const AgentLink& link,
+                     const std::string& child_status, bool resumed, ExecRequest& out) {
+    out.kind = LARKX_REQUEST_LOCAL_AGENT;
+    out.request_id = attempt.attempt_id;
+    out.step_key = step.step_key;
+    out.operation_id = step.operation_id;
+    out.tool_name = link.agent;
+    out.attempt = attempt.attempt_number;
+    out.effect_type = "idempotent";
+    out.cancel_requested = state.run.cancel_requested;
+    out.has_wait_until = false;
+    out.detail_json = obj({{"agent", jstr(link.agent)},
+                           {"childRunId", jstr(link.child_run_id)},
+                           {"childStatus", jstr(child_status)},
+                           {"depth", jnum(link.depth)},
+                           {"invocationId", jstr(link.invocation_id)},
+                           {"parentRunId", jstr(state.run.run_id)},
+                           {"resumed", jbool(resumed)},
+                           {"version", jnum(link.version)}});
+    issued[state.run.run_id] = attempt.attempt_id;
+    return Status::success();
+  }
+
+  Status resume_local(State state, const Fence& fence, int64_t now_ms, const std::string& step_key, ExecRequest& out, bool& again) {
+    again = false;
+    const Step* recorded = find_key(state, step_key);
+    const Attempt* open = open_attempt(state, step_key);
+    if (recorded == nullptr || open == nullptr || !recorded->input_json.has_value()) {
+      return state_error("Local agent step has no open attempt.");
+    }
+    AgentLink link;
+    if (auto status = read_link(recorded->descriptor_json, link); !status.ok()) {
+      return status;
+    }
+    const AgentRecord* child_agent = registered_agent(link.agent, link.version);
+    if (child_agent == nullptr) {
+      return state_error("Register agent " + link.agent + "@" + std::to_string(link.version) + " before resuming this delegation.");
+    }
+    std::string input_json;
+    if (auto status = child_input_json(state.run.run_id, step_key, link, *recorded->input_json, input_json); !status.ok()) {
+      return status;
+    }
+    Call call;
+    if (auto status = model_call_for(state, step_key, call); !status.ok()) {
+      return status;
+    }
+    if (call.name != link.agent) {
+      return state_error("Local agent step does not match the model decision.");
+    }
+    std::optional<State> child;
+    if (auto status = store->load_state(link.child_run_id, child); !status.ok()) {
+      return status;
+    }
+    const auto issued_attempt = issued.find(state.run.run_id);
+    const bool issued_here = issued_attempt != issued.end() && issued_attempt->second == open->attempt_id;
+    if (child.has_value() && is_terminal(child->run.status) && !issued_here) {
+      const Step step_copy = *recorded;
+      const Attempt attempt_copy = *open;
+      const Run child_run = child->run;
+      again = true;
+      return commit_local(std::move(state), fence, now_ms, step_copy, attempt_copy, call, link, child_run, true);
+    }
+    const bool existed = child.has_value();
+    const std::string previous = existed ? std::string(to_string(child->run.status)) : "CREATED";
+    if (auto status = ensure_child(link, *child_agent, state.run, input_json, now_ms); !status.ok()) {
+      return status;
+    }
+    if (auto status = load(state.run.run_id, state); !status.ok()) {
+      return status;
+    }
+    const Step* step = find_key(state, step_key);
+    const Attempt* attempt = open_attempt(state, step_key);
+    if (step == nullptr || attempt == nullptr) {
+      return state_error("Local agent step was not recorded.");
+    }
+    const bool resumed = existed && previous != "CREATED";
+    return issue_local(state, *step, *attempt, link, previous, resumed, out);
+  }
+
+  Status start_local(State state, const Fence& fence, int64_t now_ms, const std::string& key, int32_t order, const Call& call,
+                     const LocalDef& local, ExecRequest& out, bool& again) {
+    again = false;
+    const std::string invalid = schema_error(local.schema, call.arguments, "$", 0);
+    if (!invalid.empty()) {
+      again = true;
+      return reject_tool(std::move(state), fence, now_ms, key, order, call,
+                        "Invalid arguments for \"" + local.name + "\": " + invalid.substr(0, 300), nullptr);
+    }
+    const int32_t depth = delegation_depth(state.run);
+    int32_t existing = 0;
+    for (const auto& step : state.steps) {
+      if (step.execution_target == ExecutionTarget::LocalAgent) {
+        existing += 1;
+      }
+    }
+    if (depth >= kMaxDelegationDepth || existing >= kMaxLocalDelegations) {
+      again = true;
+      return reject_tool(std::move(state), fence, now_ms, key, order, call, "Delegation depth limit reached.", nullptr);
+    }
+    bool cycle = false;
+    if (auto status = agent_in_ancestors(state.run.run_id, local.name, 0, cycle); !status.ok()) {
+      return status;
+    }
+    if (cycle) {
+      again = true;
+      return reject_tool(std::move(state), fence, now_ms, key, order, call,
+                        "Delegating to \"" + local.name + "\" would recurse through an ancestor.", nullptr);
+    }
+    const AgentRecord* child_agent = registered_agent(local.name, local.version);
+    if (child_agent == nullptr) {
+      again = true;
+      return reject_tool(std::move(state), fence, now_ms, key, order, call,
+                        "Agent " + local.name + "@" + std::to_string(local.version) + " is not registered.", nullptr);
+    }
+    const std::string arguments = canonical_json(call.arguments);
+    if (arguments.size() > 32768) {
+      again = true;
+      return reject_tool(std::move(state), fence, now_ms, key, order, call, "Delegated agent request is larger than 32768 bytes.",
+                        nullptr);
+    }
+    AgentLink link;
+    link.agent = local.name;
+    link.version = local.version;
+    link.invocation_id = scoped_id("inv-", state.run.run_id, key);
+    link.child_run_id = scoped_id("child-", state.run.run_id, key);
+    link.depth = depth + 1;
+    std::string input_json;
+    if (auto status = child_input_json(state.run.run_id, key, link, arguments, input_json); !status.ok()) {
+      again = true;
+      return reject_tool(std::move(state), fence, now_ms, key, order, call, status.message, nullptr);
+    }
+    const std::string operation = scoped_id("op-", state.run.run_id, key);
+    const std::string attempt_id = scoped_id("at-", state.run.run_id, key + "-1");
+    const std::string descriptor = obj({{"childRunId", jstr(link.child_run_id)},
+                                        {"delegatedAgent", jstr(link.agent)},
+                                        {"delegatedVersion", jnum(link.version)},
+                                        {"depth", jnum(link.depth)},
+                                        {"effects", jstr("idempotent")},
+                                        {"execution", jstr("agent")},
+                                        {"invocationId", jstr(link.invocation_id)}});
+    if (auto status = store->apply(state.run.run_id, [&](State& next) {
+          BeginStepInput step;
+          step.fence = fence;
+          step.now_ms = now_ms;
+          step.step_key = key;
+          step.step_order = order;
+          step.execution_target = ExecutionTarget::LocalAgent;
+          step.effect_type = EffectType::Idempotent;
+          step.operation_id = operation;
+          step.descriptor_json = descriptor;
+          step.input_json = arguments;
+          step.attempt_id = attempt_id;
+          step.event_id = event_id(next, 0);
+          return begin_step(next, step);
+        });
+        !status.ok()) {
+      return status;
+    }
+    if (auto status = load(state.run.run_id, state); !status.ok()) {
+      return status;
+    }
+    return resume_local(std::move(state), fence, now_ms, key, out, again);
+  }
+
   Status plan(State state, const AgentRecord& agent, const Fence& fence, int64_t now_ms, ExecRequest& out, bool& again) {
     again = false;
     if (!started_here.contains(state.run.run_id) && !recovery_noted.contains(state.run.run_id)) {
@@ -1759,6 +2175,10 @@ struct Runtime::Impl {
     if (!state.steps.empty() && state.steps.back().status == StepStatus::Running) {
       if (state.steps.back().execution_target == ExecutionTarget::Hybrid) {
         return resume_running_remote(std::move(state), agent, fence, now_ms, out, again);
+      }
+      if (state.steps.back().execution_target == ExecutionTarget::LocalAgent) {
+        const std::string key = state.steps.back().step_key;
+        return resume_local(std::move(state), fence, now_ms, key, out, again);
       }
       const Step& step = state.steps.back();
       const Attempt* open = open_attempt(state, step.step_key);
@@ -1967,7 +2387,9 @@ struct Runtime::Impl {
           return Status::success();
         }
         const Call& call = decision.calls[index];
-        const std::string tool_key = "tool-" + std::to_string(iteration) + "-" + std::to_string(index);
+        const LocalDef* local = find_local(agent, call.name);
+        const std::string tool_key = std::string(local != nullptr ? "agent-" : "tool-") + std::to_string(iteration) + "-" +
+                                     std::to_string(index);
         const int32_t tool_order = model_order + 1 + static_cast<int32_t>(index);
         const ToolDef* tool = find_tool(agent, call.name);
         const Step* recorded = find_key(state, tool_key);
@@ -1977,6 +2399,9 @@ struct Runtime::Impl {
           }
           if (const RemoteDef* remote = find_remote(agent, call.name); remote != nullptr) {
             return start_remote(std::move(state), agent, fence, now_ms, tool_key, tool_order, call, *remote, out, again);
+          }
+          if (local != nullptr) {
+            return start_local(std::move(state), fence, now_ms, tool_key, tool_order, call, *local, out, again);
           }
           if (tool == nullptr || !schema_error(tool->schema, call.arguments, "$", 0).empty()) {
             const std::string message = tool == nullptr
@@ -2016,6 +2441,10 @@ struct Runtime::Impl {
         if (recorded->execution_target == ExecutionTarget::Hybrid && recorded->status != StepStatus::Completed) {
           const Step remote_step = *recorded;
           return continue_remote(std::move(state), agent, fence, now_ms, remote_step, out, again);
+        }
+        if (recorded->execution_target == ExecutionTarget::LocalAgent && recorded->status != StepStatus::Completed) {
+          const std::string agent_key = recorded->step_key;
+          return resume_local(std::move(state), fence, now_ms, agent_key, out, again);
         }
         if (tool != nullptr && recorded->effect_type != tool->effect) {
           return state_error("Step \"" + tool_key + "\" changed its effect class.");
@@ -2228,6 +2657,30 @@ Status Runtime::register_agent(const AgentRegistration& spec) {
       defined.poll_interval_ms = remote.poll_interval_ms;
     }
     agent.remotes.push_back(std::move(defined));
+  }
+  for (const auto& local : spec.local_agents) {
+    if (auto status = validate_workflow_name(local.name); !status.ok() || local.version < 1 || trim_copy(local.description).empty()) {
+      return Status::fail(Code::InvalidArgument, "Local agent name, version, or description is invalid.");
+    }
+    if (find_tool(agent, local.name) != nullptr || find_remote(agent, local.name) != nullptr || find_local(agent, local.name) != nullptr) {
+      return state_error("Local agent \"" + local.name + "\" collides with another capability.");
+    }
+    if (local.name == agent.name) {
+      return state_error("Local agent \"" + local.name + "\" cannot delegate to itself.");
+    }
+    LocalDef defined;
+    defined.name = local.name;
+    defined.version = local.version;
+    defined.description = trim_copy(local.description);
+    const std::string schema_json = local.schema_json.empty() ? "{\"additionalProperties\":true,\"type\":\"object\"}" : local.schema_json;
+    if (auto status = parse_any(schema_json, defined.schema); !status.ok()) {
+      return status;
+    }
+    const auto* type = field(defined.schema, "type");
+    if (defined.schema.kind != Json::Kind::Object || type == nullptr || type->text != "object") {
+      return Status::fail(Code::InvalidArgument, "Local agent \"" + local.name + "\" input schema must be an object.");
+    }
+    agent.locals.push_back(std::move(defined));
   }
   const std::string key = agent.name + "\n" + std::to_string(agent.version);
   if (impl_->agents.contains(key)) {
@@ -2575,6 +3028,46 @@ Status Runtime::submit_reconcile(const std::string& run_id, const std::string& r
   }
   impl_->issued.erase(run_id);
   return Status::success();
+}
+
+Status Runtime::submit_local_agent(const std::string& run_id, const std::string& request_id, int64_t now_ms) {
+  std::lock_guard<std::mutex> lock(impl_->mutex);
+  Fence fence;
+  if (auto status = impl_->own(run_id, now_ms, fence); !status.ok()) {
+    return status;
+  }
+  State state;
+  if (auto status = impl_->load(run_id, state); !status.ok()) {
+    return status;
+  }
+  Status open_status;
+  const Attempt* attempt = impl_->require_open(state, request_id, open_status);
+  if (attempt == nullptr) {
+    return open_status;
+  }
+  const Step* step = find_key(state, attempt->step_key);
+  if (step == nullptr || step->execution_target != ExecutionTarget::LocalAgent || !step->input_json.has_value()) {
+    return state_error("Stale or duplicate host result.");
+  }
+  Runtime::Impl::AgentLink link;
+  if (auto status = impl_->read_link(step->descriptor_json, link); !status.ok()) {
+    return status;
+  }
+  Call call;
+  if (auto status = model_call_for(state, step->step_key, call); !status.ok()) {
+    return status;
+  }
+  std::optional<State> child;
+  if (auto status = impl_->store->load_state(link.child_run_id, child); !status.ok()) {
+    return status;
+  }
+  if (!child.has_value() || !is_terminal(child->run.status)) {
+    return state_error("Delegated agent is not terminal.");
+  }
+  const Step step_copy = *step;
+  const Attempt attempt_copy = *attempt;
+  const Run child_run = child->run;
+  return impl_->commit_local(std::move(state), fence, now_ms, step_copy, attempt_copy, call, link, child_run, false);
 }
 
 Status Runtime::pause(const std::string& run_id, int64_t now_ms) {

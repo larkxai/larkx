@@ -26,6 +26,7 @@ describe("public documentation snippets", () => {
     for (const name of [
       "createRuntime",
       "defineTool",
+      "localAgent",
       "scriptedModel",
       "sqlite",
       "remoteAgent",

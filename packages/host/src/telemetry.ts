@@ -371,13 +371,22 @@ function projectEvent(runId: string, value: unknown): JournalEvent | null {
   if (typeof value.sequence !== "number" || !isRecord(value.payload)) {
     return null;
   }
+  const payload = { ...value.payload };
+  // Cloud accepts execution local/cloud/hybrid and kind model/tool/remote.
+  // The on-device journal keeps "agent". The exported copy does not.
+  if (payload.execution === "agent") {
+    payload.execution = "local";
+  }
+  if (payload.kind === "agent") {
+    delete payload.kind;
+  }
   return {
     eventId: value.eventId,
     runId,
     sequence: value.sequence,
     type: value.type as JournalEvent["type"],
     createdAt: numberOf(value.createdAt),
-    payload: value.payload as JournalEvent["payload"],
+    payload: payload as JournalEvent["payload"],
   };
 }
 
@@ -390,6 +399,8 @@ function readSteps(value: unknown, runId: string): JournalStep[] {
     if (!isRecord(parsed) || typeof parsed.stepKey !== "string") {
       continue;
     }
+    // Cloud's execution-target set is local, cloud, and hybrid. A local child
+    // agent stays "agent" in the on-device history and is projected as local.
     const execution =
       parsed.executionTarget === "hybrid" || parsed.executionTarget === "cloud"
         ? parsed.executionTarget

@@ -98,6 +98,8 @@ const char* to_string(ExecutionTarget target) {
       return "cloud";
     case ExecutionTarget::Hybrid:
       return "hybrid";
+    case ExecutionTarget::LocalAgent:
+      return "agent";
   }
   return "";
 }
@@ -209,10 +211,11 @@ bool parse_effect(std::string_view text, EffectType& out) {
 }
 
 bool parse_execution_target(std::string_view text, ExecutionTarget& out) {
-  constexpr std::array<std::pair<std::string_view, ExecutionTarget>, 3> table{{
+  constexpr std::array<std::pair<std::string_view, ExecutionTarget>, 4> table{{
       {"local", ExecutionTarget::Local},
       {"cloud", ExecutionTarget::Cloud},
       {"hybrid", ExecutionTarget::Hybrid},
+      {"agent", ExecutionTarget::LocalAgent},
   }};
   return parse_token(text, table, out);
 }
