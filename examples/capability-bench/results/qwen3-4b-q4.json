@@ -1,0 +1,379 @@
+{
+  "model": "/home/ubuntu/.larkx/document-agent/models/qwen3-4b-q4_k_m.gguf",
+  "label": "qwen3-4b-q4",
+  "wrapper": {
+    "name": "Qwen",
+    "reasoning": "auto"
+  },
+  "peakKb": 5364072,
+  "results": [
+    {
+      "mode": "app-json",
+      "task": "intent-summary",
+      "capability": "intent",
+      "rawPass": false,
+      "assistedPass": false,
+      "jsonOk": false,
+      "invalid": true,
+      "emitted": [],
+      "generations": 1,
+      "ms": 2872,
+      "calls": [],
+      "message": "",
+      "raw": "{\"message\":null,\"finish\":\"tool_calls\",\"calls\":[]}",
+      "error": ""
+    },
+    {
+      "mode": "app-json",
+      "task": "intent-checklist",
+      "capability": "intent",
+      "rawPass": false,
+      "assistedPass": false,
+      "jsonOk": false,
+      "invalid": true,
+      "emitted": [],
+      "generations": 1,
+      "ms": 2635,
+      "calls": [],
+      "message": "",
+      "raw": "{\"message\":null,\"finish\":\"tool_calls\",\"calls\":[]}",
+      "error": ""
+    },
+    {
+      "mode": "app-json",
+      "task": "select-tool",
+      "capability": "select",
+      "rawPass": true,
+      "assistedPass": null,
+      "jsonOk": true,
+      "invalid": false,
+      "emitted": [],
+      "generations": 1,
+      "ms": 4417,
+      "calls": [
+        {
+          "name": "read_note",
+          "arguments": {
+            "name": "note.txt"
+          }
+        }
+      ],
+      "message": "",
+      "raw": "{\"message\":null,\"finish\":\"tool_calls\",\"calls\":[{\"id\":\"1\",\"name\":\"read_note\",\"arguments\":{\"name\":\"note.txt\"}}]}",
+      "error": ""
+    },
+    {
+      "mode": "app-json",
+      "task": "tool-arguments",
+      "capability": "arguments",
+      "rawPass": true,
+      "assistedPass": null,
+      "jsonOk": true,
+      "invalid": false,
+      "emitted": [],
+      "generations": 1,
+      "ms": 4561,
+      "calls": [
+        {
+          "name": "read_note",
+          "arguments": {
+            "name": "note.txt"
+          }
+        }
+      ],
+      "message": "",
+      "raw": "{\"message\":null,\"finish\":\"tool_calls\",\"calls\":[{\"id\":\"1\",\"name\":\"read_note\",\"arguments\":{\"name\":\"note.txt\"}}]}",
+      "error": ""
+    },
+    {
+      "mode": "app-json",
+      "task": "tool-result",
+      "capability": "result",
+      "rawPass": true,
+      "assistedPass": null,
+      "jsonOk": true,
+      "invalid": false,
+      "emitted": [],
+      "generations": 1,
+      "ms": 2821,
+      "calls": [],
+      "message": "2468",
+      "raw": "{\"message\":\"2468\",\"finish\":\"stop\"}",
+      "error": ""
+    },
+    {
+      "mode": "app-json",
+      "task": "delegate-no",
+      "capability": "delegation",
+      "rawPass": true,
+      "assistedPass": null,
+      "jsonOk": true,
+      "invalid": false,
+      "emitted": [],
+      "generations": 1,
+      "ms": 4399,
+      "calls": [
+        {
+          "name": "read_note",
+          "arguments": {
+            "name": "note.txt"
+          }
+        }
+      ],
+      "message": "",
+      "raw": "{\"message\":null,\"finish\":\"tool_calls\",\"calls\":[{\"id\":\"1\",\"name\":\"read_note\",\"arguments\":{\"name\":\"note.txt\"}}]}",
+      "error": ""
+    },
+    {
+      "mode": "app-json",
+      "task": "delegate-yes",
+      "capability": "delegation",
+      "rawPass": true,
+      "assistedPass": null,
+      "jsonOk": true,
+      "invalid": false,
+      "emitted": [],
+      "generations": 1,
+      "ms": 4738,
+      "calls": [
+        {
+          "name": "planner",
+          "arguments": {
+            "task": "Create a plan for packing."
+          }
+        }
+      ],
+      "message": "",
+      "raw": "{\"message\":null,\"finish\":\"tool_calls\",\"calls\":[{\"id\":\"1\",\"name\":\"planner\",\"arguments\":{\"task\":\"Create a plan for packing.\"}}]}",
+      "error": ""
+    },
+    {
+      "mode": "app-json",
+      "task": "multi-step",
+      "capability": "multi-step",
+      "rawPass": true,
+      "assistedPass": null,
+      "jsonOk": true,
+      "invalid": false,
+      "emitted": [],
+      "generations": 2,
+      "ms": 7608,
+      "calls": [
+        {
+          "name": "read_note",
+          "arguments": {
+            "name": "note.txt"
+          }
+        }
+      ],
+      "message": "The door code is 2468.",
+      "raw": "{\"message\": \"The door code is 2468.\", \"finish\": \"stop\"}",
+      "error": ""
+    },
+    {
+      "mode": "app-json",
+      "task": "terminate",
+      "capability": "terminate",
+      "rawPass": true,
+      "assistedPass": null,
+      "jsonOk": true,
+      "invalid": false,
+      "emitted": [],
+      "generations": 1,
+      "ms": 3388,
+      "calls": [],
+      "message": "The door code is 2468.",
+      "raw": "{\"message\":\"The door code is 2468.\",\"finish\":\"stop\"}",
+      "error": ""
+    },
+    {
+      "mode": "native",
+      "task": "intent-summary",
+      "capability": "intent",
+      "rawPass": true,
+      "assistedPass": null,
+      "jsonOk": true,
+      "invalid": false,
+      "emitted": [],
+      "generations": 1,
+      "ms": 693,
+      "calls": [],
+      "message": "summary",
+      "raw": "summary",
+      "error": ""
+    },
+    {
+      "mode": "native",
+      "task": "intent-checklist",
+      "capability": "intent",
+      "rawPass": true,
+      "assistedPass": null,
+      "jsonOk": true,
+      "invalid": false,
+      "emitted": [],
+      "generations": 1,
+      "ms": 799,
+      "calls": [],
+      "message": "checklist",
+      "raw": "checklist",
+      "error": ""
+    },
+    {
+      "mode": "native",
+      "task": "select-tool",
+      "capability": "select",
+      "rawPass": true,
+      "assistedPass": null,
+      "jsonOk": true,
+      "invalid": false,
+      "emitted": [
+        "read_note"
+      ],
+      "generations": 2,
+      "ms": 5820,
+      "calls": [
+        {
+          "name": "read_note",
+          "arguments": {
+            "name": "note.txt"
+          }
+        }
+      ],
+      "message": "The note says the door code is 2468.",
+      "raw": "The note says the door code is 2468.",
+      "error": ""
+    },
+    {
+      "mode": "native",
+      "task": "tool-arguments",
+      "capability": "arguments",
+      "rawPass": true,
+      "assistedPass": null,
+      "jsonOk": true,
+      "invalid": false,
+      "emitted": [
+        "read_note"
+      ],
+      "generations": 2,
+      "ms": 5673,
+      "calls": [
+        {
+          "name": "read_note",
+          "arguments": {
+            "name": "note.txt"
+          }
+        }
+      ],
+      "message": "The note says the door code is 2468.",
+      "raw": "The note says the door code is 2468.",
+      "error": ""
+    },
+    {
+      "mode": "native",
+      "task": "tool-result",
+      "capability": "result",
+      "rawPass": true,
+      "assistedPass": null,
+      "jsonOk": true,
+      "invalid": false,
+      "emitted": [],
+      "generations": 1,
+      "ms": 2934,
+      "calls": [],
+      "message": "The door code is 2468.",
+      "raw": "The door code is 2468.",
+      "error": ""
+    },
+    {
+      "mode": "native",
+      "task": "delegate-no",
+      "capability": "delegation",
+      "rawPass": true,
+      "assistedPass": null,
+      "jsonOk": true,
+      "invalid": false,
+      "emitted": [
+        "read_note"
+      ],
+      "generations": 2,
+      "ms": 5699,
+      "calls": [
+        {
+          "name": "read_note",
+          "arguments": {
+            "name": "note.txt"
+          }
+        }
+      ],
+      "message": "The note says the door code is 2468.",
+      "raw": "The note says the door code is 2468.",
+      "error": ""
+    },
+    {
+      "mode": "native",
+      "task": "delegate-yes",
+      "capability": "delegation",
+      "rawPass": true,
+      "assistedPass": null,
+      "jsonOk": true,
+      "invalid": false,
+      "emitted": [
+        "planner"
+      ],
+      "generations": 2,
+      "ms": 5683,
+      "calls": [
+        {
+          "name": "planner",
+          "arguments": {
+            "task": "Create a plan for packing."
+          }
+        }
+      ],
+      "message": "The plan for packing is to pack the cable.",
+      "raw": "The plan for packing is to pack the cable.",
+      "error": ""
+    },
+    {
+      "mode": "native",
+      "task": "multi-step",
+      "capability": "multi-step",
+      "rawPass": true,
+      "assistedPass": null,
+      "jsonOk": true,
+      "invalid": false,
+      "emitted": [
+        "read_note"
+      ],
+      "generations": 2,
+      "ms": 4934,
+      "calls": [
+        {
+          "name": "read_note",
+          "arguments": {
+            "name": "note.txt"
+          }
+        }
+      ],
+      "message": "The door code is 2468.",
+      "raw": "The door code is 2468.",
+      "error": ""
+    },
+    {
+      "mode": "native",
+      "task": "terminate",
+      "capability": "terminate",
+      "rawPass": true,
+      "assistedPass": null,
+      "jsonOk": true,
+      "invalid": false,
+      "emitted": [],
+      "generations": 1,
+      "ms": 2808,
+      "calls": [],
+      "message": "The door code is 2468.",
+      "raw": "The door code is 2468.",
+      "error": ""
+    }
+  ]
+}
