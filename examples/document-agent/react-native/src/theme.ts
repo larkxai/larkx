@@ -32,9 +32,6 @@ export const dark: Palette = {
 };
 
 export const AGENT_MARK: Record<string, string> = {
-  orchestrator: "◈",
   "document-agent": "▤",
-  "financial-agent": "€",
-  "deadline-agent": "◷",
-  "action-plan-agent": "☑",
+  "task-agent": "☑",
 };

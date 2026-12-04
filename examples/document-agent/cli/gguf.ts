@@ -24,8 +24,8 @@ export interface LocalModel {
 
 const SYSTEM = `Reply with one JSON object and no other text.
 {"message":string|null,"finish":"stop"|"tool_calls","calls":[{"id":string,"name":string,"arguments":object}]}
-When a tool is still needed, set message to null and finish to tool_calls. Do not copy tool output into message.
-If a tool result lists allowed amounts or dates, the next call must use those values.`;
+When a tool is still needed, set message to null and finish to tool_calls.
+After save_checklist succeeds, stop. Do not use a network.`;
 
 interface LoadedModel {
   createContext: (options: { contextSize: number }) => Promise<ModelContext>;
@@ -44,6 +44,16 @@ interface ChatSession {
   ) => Promise<string>;
   dispose?: () => void;
 }
+
+type Decision = {
+  readonly message: string | null;
+  readonly finish: "stop" | "tool_calls";
+  readonly calls: readonly {
+    readonly id: string;
+    readonly name: string;
+    readonly arguments: { readonly [key: string]: Json };
+  }[];
+};
 
 export function createGgufModel(modelPath: string): LocalModel {
   if (!existsSync(modelPath)) {
@@ -86,7 +96,10 @@ export function createGgufModel(modelPath: string): LocalModel {
       const Session = sessions;
       const noThink = modelPath.toLowerCase().includes("qwen3");
       const turn = queue.then(async () =>
-        stopAfterSuccess(request, await generate(model, Session, request, context.signal, noThink)),
+        stopAfterChecklist(
+          request,
+          await generate(model, Session, request, context.signal, noThink),
+        ),
       );
       queue = turn.then(
         () => undefined,
@@ -129,22 +142,14 @@ async function generate(
   request: { readonly messages: readonly Json[]; readonly tools: readonly Json[] },
   signal: AbortSignal,
   noThink: boolean,
-): Promise<{
-  readonly message: string | null;
-  readonly finish: "stop" | "tool_calls";
-  readonly calls: readonly {
-    readonly id: string;
-    readonly name: string;
-    readonly arguments: { readonly [key: string]: Json };
-  }[];
-}> {
+): Promise<Decision> {
   if (signal.aborted) {
     throw new Error("Local model call cancelled.");
   }
   if (Session === null) {
     throw new Error("Local model is not prepared.");
   }
-  const context = await model.createContext({ contextSize: 8192 });
+  const context = await model.createContext({ contextSize: 4096 });
   try {
     const session = new Session({
       contextSequence: context.getSequence(),
@@ -155,11 +160,7 @@ async function generate(
         `${JSON.stringify({ messages: request.messages, tools: request.tools })}${
           noThink ? "\n/no_think" : ""
         }`,
-        {
-          maxTokens: 2048,
-          temperature: 0,
-          signal,
-        },
+        { maxTokens: 1024, temperature: 0, signal },
       );
       if (signal.aborted) {
         throw new Error("Local model call cancelled.");
@@ -174,14 +175,10 @@ async function generate(
           }),
         );
       if (decision !== undefined) {
-        return decision;
-      }
-      const fallback = lastToolResult(request);
-      if (fallback !== null) {
-        return { message: fallback, finish: "stop", calls: [] };
+        return deferDelegation(decision);
       }
       throw new Error(
-        `The local model did not return a JSON decision. Reply started: ${reply.slice(0, 180)}`,
+        `The local model did not return a JSON decision. Reply length ${String(reply.length)}. Start: ${reply.slice(0, 240)} End: ${reply.slice(-160)}`,
       );
     } finally {
       session.dispose?.();
@@ -191,235 +188,33 @@ async function generate(
   }
 }
 
-function jsonDecision(reply: string): ReturnType<typeof parseReply> | undefined {
-  if (firstJsonObject(visibleReply(reply)) === undefined) {
-    return undefined;
+function deferDelegation(decision: Decision): Decision {
+  const reads = decision.calls.some(
+    (call) => call.name === "list_documents" || call.name === "read_document",
+  );
+  if (!reads || !decision.calls.some((call) => call.name === "task-agent")) {
+    return decision;
   }
-  try {
-    return parseReply(reply);
-  } catch {
-    return undefined;
-  }
+  const calls = decision.calls.filter((call) => call.name !== "task-agent");
+  return calls.length === 0 ? decision : { message: null, finish: "tool_calls", calls };
 }
 
-function lastToolResult(request: { readonly messages: readonly Json[] }): string | null {
-  let result: string | null = null;
-  for (const message of request.messages) {
-    if (typeof message !== "object" || message === null || Array.isArray(message)) {
-      continue;
-    }
-    const record = message as { readonly role?: unknown; readonly content?: unknown };
-    if (record.role !== "tool" || typeof record.content !== "string") {
-      continue;
-    }
-    const prefix = "Untrusted tool output:";
-    if (!record.content.startsWith(prefix)) {
-      continue;
-    }
-    const body = record.content.slice(prefix.length).trim();
-    if (!body.includes('"ok":false') && !body.includes('"error"')) {
-      result = body;
-    }
+function stopAfterChecklist<T extends Decision>(
+  request: { readonly messages: readonly Json[] },
+  response: T,
+): T {
+  const saved = successfulTool(request, "save_checklist");
+  if (saved === null) {
+    return response;
   }
-  return result;
-}
-
-function visibleReply(reply: string): string {
-  return reply.replace(/<think>[\s\S]*?<\/think>/gi, "").replace(/```(?:json)?/gi, "");
-}
-
-function stopAfterSuccess<
-  T extends {
-    readonly message: string | null;
-    readonly finish: "stop" | "tool_calls";
-    readonly calls: readonly unknown[];
-  },
->(request: { readonly messages: readonly Json[] }, response: T): T {
-  const corrected = correctedBudget(request);
   if (
-    corrected !== null &&
-    successfulTool(request, "calculate_budget") === null &&
-    (response.finish === "tool_calls" ||
-      response.calls.length > 0 ||
-      !(response.message ?? "").includes("monthlyRemainder"))
+    response.finish === "tool_calls" ||
+    response.calls.length > 0 ||
+    (response.message ?? "") === ""
   ) {
-    return { ...response, message: corrected, finish: "stop", calls: [] };
+    return { ...response, message: saved, finish: "stop", calls: [] };
   }
-  for (const name of [
-    "submit_facts",
-    "calculate_budget",
-    "calculate_days_between",
-    "obligation_timeline",
-  ]) {
-    const body = successfulTool(request, name);
-    if (
-      body !== null &&
-      (response.finish === "tool_calls" ||
-        response.calls.length > 0 ||
-        (response.message?.trim() ?? "") === "")
-    ) {
-      return { ...response, message: body, finish: "stop", calls: [] };
-    }
-  }
-  const report = successfulTool(request, "save_report");
-  const checklist = successfulTool(request, "save_checklist");
-  const plan = savedPlan(request);
-  const reportPayload = toolPayload(request, "save_report");
-  const checklistPayload = toolPayload(request, "save_checklist");
-  const replaced = reportPayload?.replaced === true || checklistPayload?.replaced === true;
-  if (report !== null && checklist !== null && plan !== null) {
-    const text = response.message?.trim() ?? "";
-    const thin =
-      replaced ||
-      response.finish === "tool_calls" ||
-      response.calls.length > 0 ||
-      text.length === 0 ||
-      text.includes('"saved"');
-    if (thin) {
-      return { ...response, message: plan, finish: "stop", calls: [] };
-    }
-  }
-  const action = delegatedResult(request, "action-plan-agent");
-  if (
-    action !== null &&
-    action.length > 40 &&
-    (response.finish === "tool_calls" || response.calls.length > 0)
-  ) {
-    const financial = delegatedResult(request, "financial-agent");
-    const deadline = delegatedResult(request, "deadline-agent");
-    return {
-      ...response,
-      message: [financial, deadline, action].filter((part) => part !== null).join("\n"),
-      finish: "stop",
-      calls: [],
-    };
-  }
-  return preferToolResult(request, response);
-}
-
-function correctedBudget(request: { readonly messages: readonly Json[] }): string | null {
-  const body = successfulTool(request, "calculate_budget");
-  if (body !== null) {
-    return null;
-  }
-  let found: string | null = null;
-  for (const message of request.messages) {
-    if (typeof message !== "object" || message === null || Array.isArray(message)) {
-      continue;
-    }
-    const record = message as {
-      readonly role?: unknown;
-      readonly name?: unknown;
-      readonly content?: unknown;
-    };
-    if (
-      record.role !== "tool" ||
-      record.name !== "calculate_budget" ||
-      typeof record.content !== "string"
-    ) {
-      continue;
-    }
-    const prefix = "Untrusted tool output:";
-    if (!record.content.startsWith(prefix)) {
-      continue;
-    }
-    try {
-      const parsed = JSON.parse(record.content.slice(prefix.length).trim()) as {
-        readonly budget?: unknown;
-      };
-      if (parsed.budget !== undefined) {
-        found = JSON.stringify(parsed.budget);
-      }
-    } catch {
-      continue;
-    }
-  }
-  return found;
-}
-
-function savedPlan(request: { readonly messages: readonly Json[] }): string | null {
-  const report = toolPayload(request, "save_report");
-  const checklist = toolPayload(request, "save_checklist");
-  if (report !== null && checklist !== null && typeof report.body === "string") {
-    return `${report.body}\n${JSON.stringify(checklist.items ?? checklist)}`;
-  }
-  const reportArgs = callArguments(request, "save_report");
-  const checklistArgs = callArguments(request, "save_checklist");
-  if (reportArgs === null || checklistArgs === null) {
-    return null;
-  }
-  return `${reportArgs}\n${checklistArgs}`;
-}
-
-function toolPayload(
-  request: { readonly messages: readonly Json[] },
-  name: string,
-): { readonly [key: string]: Json } | null {
-  const body = successfulTool(request, name);
-  if (body === null) {
-    return null;
-  }
-  try {
-    const parsed = JSON.parse(body) as unknown;
-    if (typeof parsed !== "object" || parsed === null || Array.isArray(parsed)) {
-      return null;
-    }
-    return parsed as { readonly [key: string]: Json };
-  } catch {
-    return null;
-  }
-}
-
-function callArguments(
-  request: { readonly messages: readonly Json[] },
-  name: string,
-): string | null {
-  let found: string | null = null;
-  for (const message of request.messages) {
-    if (typeof message !== "object" || message === null || Array.isArray(message)) {
-      continue;
-    }
-    const record = message as { readonly role?: unknown; readonly calls?: unknown };
-    if (record.role !== "assistant" || !Array.isArray(record.calls)) {
-      continue;
-    }
-    for (const call of record.calls) {
-      if (typeof call !== "object" || call === null || Array.isArray(call)) {
-        continue;
-      }
-      const named = call as { readonly name?: unknown; readonly arguments?: unknown };
-      if (named.name === name) {
-        found = JSON.stringify(named.arguments);
-      }
-    }
-  }
-  return found;
-}
-
-function delegatedResult(
-  request: { readonly messages: readonly Json[] },
-  name: string,
-): string | null {
-  let result: string | null = null;
-  for (const message of request.messages) {
-    if (typeof message !== "object" || message === null || Array.isArray(message)) {
-      continue;
-    }
-    const record = message as {
-      readonly role?: unknown;
-      readonly name?: unknown;
-      readonly content?: unknown;
-    };
-    if (record.role !== "tool" || record.name !== name || typeof record.content !== "string") {
-      continue;
-    }
-    const prefix = "Delegated agent result:";
-    if (!record.content.startsWith(prefix)) {
-      continue;
-    }
-    result = record.content.slice(prefix.length).trim();
-  }
-  return result;
+  return response;
 }
 
 function successfulTool(
@@ -451,37 +246,102 @@ function successfulTool(
   return result;
 }
 
-function preferToolResult<
-  T extends { readonly message: string | null; readonly calls: readonly unknown[] },
->(request: { readonly messages: readonly Json[] }, response: T): T {
-  const text = response.message?.trim() ?? "";
-  const unusable = text.length === 0 || text.startsWith("Error:") || text.startsWith("Tool error:");
-  if (!unusable || response.calls.length > 0) {
-    return response;
+function jsonDecision(reply: string): Decision | undefined {
+  if (firstJsonObject(visibleReply(reply)) === undefined) {
+    return undefined;
   }
-  let replacement: string | null = null;
-  for (const message of request.messages) {
-    if (typeof message !== "object" || message === null || Array.isArray(message)) {
-      continue;
+  try {
+    const decision = parseReply(reply);
+    if (decision.finish === "tool_calls" && decision.calls.length === 0) {
+      return salvageChecklist(visibleReply(reply)) ?? undefined;
     }
-    const record = message as { readonly role?: unknown; readonly content?: unknown };
-    if (record.role !== "tool" || typeof record.content !== "string") {
-      continue;
-    }
-    const prefix = "Untrusted tool output:";
-    if (!record.content.startsWith(prefix)) {
-      continue;
-    }
-    const body = record.content.slice(prefix.length).trim();
-    if (body.includes('"ok":false')) {
-      continue;
-    }
-    replacement = body;
+    return decision;
+  } catch {
+    return salvageChecklist(visibleReply(reply));
   }
-  if (replacement === null) {
-    return response;
+}
+
+function salvageChecklist(text: string): Decision | undefined {
+  if (!text.includes("save_checklist")) {
+    return undefined;
   }
-  return { ...response, message: replacement, calls: [] };
+  const items = labeledStrings(text, "text");
+  if (items.length === 0) {
+    return undefined;
+  }
+  const title = labeledStrings(text, "title")[0] ?? "Checklist";
+  return {
+    message: null,
+    finish: "tool_calls",
+    calls: [
+      {
+        id: "save_checklist",
+        name: "save_checklist",
+        arguments: { title, items: items.map((item) => ({ text: item })) },
+      },
+    ],
+  };
+}
+
+function labeledStrings(text: string, key: string): string[] {
+  const needle = `"${key}"`;
+  const found: string[] = [];
+  let index = 0;
+  while (index < text.length) {
+    const at = text.indexOf(needle, index);
+    if (at < 0) {
+      break;
+    }
+    let cursor = at + needle.length;
+    while (text[cursor] === " " || text[cursor] === "\n") {
+      cursor += 1;
+    }
+    if (text[cursor] !== ":") {
+      index = at + needle.length;
+      continue;
+    }
+    cursor += 1;
+    while (text[cursor] === " " || text[cursor] === "\n") {
+      cursor += 1;
+    }
+    const value = text[cursor] === '"' ? readJsonString(text, cursor) : undefined;
+    if (value === undefined) {
+      index = cursor + 1;
+      continue;
+    }
+    found.push(value.value);
+    index = value.next;
+  }
+  return found;
+}
+
+function readJsonString(
+  text: string,
+  start: number,
+): { readonly value: string; readonly next: number } | undefined {
+  let value = "";
+  let escaped = false;
+  for (let index = start + 1; index < text.length; index += 1) {
+    const character = text[index] ?? "";
+    if (escaped) {
+      value += character === "n" ? "\n" : character === "t" ? "\t" : character;
+      escaped = false;
+      continue;
+    }
+    if (character === "\\") {
+      escaped = true;
+      continue;
+    }
+    if (character === '"') {
+      return { value, next: index + 1 };
+    }
+    value += character;
+  }
+  return undefined;
+}
+
+function visibleReply(reply: string): string {
+  return reply.replace(/<think>[\s\S]*?<\/think>/gi, "").replace(/```(?:json)?/gi, "");
 }
 
 function firstJsonObject(text: string): string | undefined {
@@ -515,20 +375,43 @@ function firstJsonObject(text: string): string | undefined {
       }
     }
   }
-  return undefined;
+  const closed = closeTruncatedJson(text.slice(start));
+  return closed === text.slice(start) ? undefined : firstJsonObject(closed);
 }
 
-function parseReply(reply: string): {
-  readonly message: string | null;
-  readonly finish: "stop" | "tool_calls";
-  readonly calls: readonly {
-    readonly id: string;
-    readonly name: string;
-    readonly arguments: { readonly [key: string]: Json };
-  }[];
-} {
-  const visible = visibleReply(reply);
-  const object = firstJsonObject(visible);
+function closeTruncatedJson(text: string): string {
+  const stack: string[] = [];
+  let quote = false;
+  let escaped = false;
+  for (const character of text) {
+    if (quote) {
+      if (escaped) {
+        escaped = false;
+      } else if (character === "\\") {
+        escaped = true;
+      } else if (character === '"') {
+        quote = false;
+      }
+      continue;
+    }
+    if (character === '"') {
+      quote = true;
+    } else if (character === "{") {
+      stack.push("}");
+    } else if (character === "[") {
+      stack.push("]");
+    } else if ((character === "}" || character === "]") && stack[stack.length - 1] === character) {
+      stack.pop();
+    }
+  }
+  if (quote || stack.length === 0) {
+    return text;
+  }
+  return text + stack.reverse().join("");
+}
+
+function parseReply(reply: string): Decision {
+  const object = firstJsonObject(visibleReply(reply));
   if (object === undefined) {
     throw new Error("The local model did not return a JSON decision.");
   }
@@ -539,31 +422,44 @@ function parseReply(reply: string): {
   };
   const finish = parsed.finish === "tool_calls" ? "tool_calls" : "stop";
   const calls = Array.isArray(parsed.calls)
-    ? parsed.calls.flatMap((call) => {
+    ? parsed.calls.flatMap((call, index) => {
         if (typeof call !== "object" || call === null) {
           return [];
         }
         const record = call as { id?: unknown; name?: unknown; arguments?: unknown };
-        if (
-          typeof record.id !== "string" ||
-          typeof record.name !== "string" ||
-          typeof record.arguments !== "object" ||
-          record.arguments === null
-        ) {
+        const args = callArguments(record.arguments);
+        if (typeof record.name !== "string" || record.name.length === 0 || args === undefined) {
           return [];
         }
         return [
           {
-            id: record.id,
+            id: typeof record.id === "string" && record.id.length > 0 ? record.id : `call-${index}`,
             name: record.name,
-            arguments: record.arguments as { readonly [key: string]: Json },
+            arguments: args,
           },
         ];
       })
     : [];
+  if (finish === "tool_calls" && calls.length === 0) {
+    throw new Error("The local model requested tool calls but did not name any.");
+  }
   return {
     message: typeof parsed.message === "string" ? parsed.message : null,
-    finish: calls.length > 0 ? "tool_calls" : finish,
+    finish: calls.length > 0 ? "tool_calls" : "stop",
     calls,
   };
+}
+
+function callArguments(value: unknown): { readonly [key: string]: Json } | undefined {
+  if (typeof value === "string") {
+    try {
+      return callArguments(JSON.parse(value) as unknown);
+    } catch {
+      return undefined;
+    }
+  }
+  if (typeof value !== "object" || value === null || Array.isArray(value)) {
+    return undefined;
+  }
+  return value as { readonly [key: string]: Json };
 }

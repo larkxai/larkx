@@ -10,6 +10,11 @@ export const DESKTOP_MODELS = [
     url: "https://huggingface.co/Qwen/Qwen3-4B-GGUF/resolve/main/Qwen3-4B-Q4_K_M.gguf",
   },
   {
+    id: "qwen3-0.6b",
+    file: "qwen3-0.6b-q4_k_m.gguf",
+    url: "https://huggingface.co/bartowski/Qwen_Qwen3-0.6B-GGUF/resolve/main/Qwen_Qwen3-0.6B-Q4_K_M.gguf",
+  },
+  {
     id: "qwen3-1.7b",
     file: "qwen3-1.7b-q4_k_m.gguf",
     url: "https://huggingface.co/bartowski/Qwen_Qwen3-1.7B-GGUF/resolve/main/Qwen_Qwen3-1.7B-Q4_K_M.gguf",

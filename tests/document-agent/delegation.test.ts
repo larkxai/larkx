@@ -8,7 +8,8 @@ import { bindDocumentAgents } from "../../examples/document-agent/shared/agents/
 import { createScriptedDocumentModel } from "../../examples/document-agent/shared/agents/scripted.js";
 import {
   FLAGSHIP_PROMPT,
-  employmentContract,
+  SUMMARY_PROMPT,
+  meetingNotes,
   rentalAgreement,
 } from "../../examples/document-agent/shared/fixtures/index.js";
 import type { Json } from "../../examples/document-agent/shared/json.js";
@@ -42,139 +43,128 @@ afterEach(async () => {
 });
 
 describe("local document agents", () => {
-  it("delegates the flagship request and saves one checklist", async () => {
+  it("summarizes without delegating", async () => {
+    const scripted = createScriptedDocumentModel();
+    const { runtime, documentAgent } = await openAssistant(
+      [{ name: "meeting-notes.md", text: meetingNotes }],
+      createMemoryResults(),
+      scriptedModel(scripted),
+    );
+    const result = await (
+      await documentAgent.start({
+        message: `${SUMMARY_PROMPT}\n\nAttached documents:\n- meeting-notes.md`,
+      })
+    ).result();
+    expect(result.message).toContain("Product Launch Meeting");
+    expect(result.message).toContain("product launch");
+    expect(result.message).not.toContain("Checklist:");
+    const names = (await runtime.listRuns()).map((item) => item.workflowName);
+    expect(names).toEqual(["document-agent"]);
+    expect(scripted.observations.some((item) => item.agentId === "task-agent")).toBe(false);
+  });
+
+  it("delegates a checklist request and saves one checklist", async () => {
     const scripted = createScriptedDocumentModel();
     const results = createMemoryResults();
-    const { runtime, orchestrator } = await openAssistant(
-      [
-        { name: "rental-agreement.md", text: rentalAgreement },
-        { name: "employment-contract.md", text: employmentContract },
-      ],
+    const { runtime, documentAgent } = await openAssistant(
+      [{ name: "meeting-notes.md", text: meetingNotes }],
       results,
       scriptedModel(scripted),
     );
-    const run = await orchestrator.start({
-      message: `${FLAGSHIP_PROMPT}\n\nAttached documents:\n- rental-agreement.md\n- employment-contract.md`,
+    const run = await documentAgent.start({
+      message: `${FLAGSHIP_PROMPT}\n\nAttached documents:\n- meeting-notes.md`,
     });
     const result = await run.result();
-    expect(result.message).toContain("€1,200");
-    expect(result.message).toContain("€2,400");
-    expect(result.message).toContain("€3,500");
-    expect(result.message).toContain("January 5, 2027");
-    expect(result.message).toContain("Deposit deadline");
-    expect(result.message).toContain("Move-in date");
-    expect(result.message).toContain("before");
-    expect(result.message).toContain("rental-agreement.md");
-    expect(result.message).toContain("employment-contract.md");
+    expect(result.message).toContain("Summary:");
+    expect(result.message).toContain("Product Launch Meeting");
+    expect(result.message).toContain("Checklist:");
+    expect(result.message).toContain("Alex should update the landing page by December 7.");
+    expect(result.message).toContain("Schedule a follow-up meeting for December 14.");
     const checklists = results.list().filter((item) => item.kind === "checklist");
     expect(checklists).toHaveLength(1);
     const runs = await runtime.listRuns();
-    expect(runs.map((item) => item.workflowName).sort()).toEqual([
-      "action-plan-agent",
-      "deadline-agent",
-      "document-agent",
-      "financial-agent",
-      "orchestrator",
-    ]);
+    expect(runs.map((item) => item.workflowName).sort()).toEqual(["document-agent", "task-agent"]);
     const history = await run.getHistory();
     expect(
       history.steps.some((step) => step.executionTarget === "agent" && step.status === "COMPLETED"),
     ).toBe(true);
-    expect(history.steps.some((step) => step.stepKey.startsWith("tool-"))).toBe(false);
     const documentTools = scripted.observations.filter((item) => item.agentId === "document-agent");
     expect(documentTools.length).toBeGreaterThan(0);
     expect(
-      documentTools.every(
-        (item) => [...item.toolNames].sort().join() === "list_documents,read_document,submit_facts",
+      documentTools.every((item) =>
+        [...item.toolNames].sort().join().includes("list_documents,read_document"),
       ),
     ).toBe(true);
-    const financialTools = scripted.observations.filter(
-      (item) => item.agentId === "financial-agent",
-    );
-    expect(financialTools.every((item) => item.toolNames.includes("calculate_budget"))).toBe(true);
-    expect(financialTools.every((item) => !item.toolNames.includes("read_document"))).toBe(true);
-    expect(JSON.stringify(history.events)).not.toContain("Monthly rent");
+    expect(documentTools.every((item) => !item.toolNames.includes("save_checklist"))).toBe(true);
+    const taskTools = scripted.observations.filter((item) => item.agentId === "task-agent");
+    expect(taskTools.length).toBeGreaterThan(0);
+    expect(taskTools.every((item) => item.toolNames.includes("save_checklist"))).toBe(true);
+    expect(taskTools.every((item) => !item.toolNames.includes("read_document"))).toBe(true);
+    expect(JSON.stringify(history.events)).not.toContain("landing page");
   });
 
-  it("reuses a committed specialist after the runtime is closed", async () => {
+  it("reuses a committed task agent after the runtime is closed", async () => {
     const directory = mkdtempSync(join(tmpdir(), "larkx-docs-agent-"));
     directories.push(directory);
     const path = join(directory, "agent.sqlite");
-    const firstResults = createMemoryResults();
+    const results = createMemoryResults();
+    const snapshots = createMemorySnapshotStore();
     const first = await openAssistant(
-      [
-        { name: "rental-agreement.md", text: rentalAgreement },
-        { name: "employment-contract.md", text: employmentContract },
-      ],
-      firstResults,
+      [{ name: "meeting-notes.md", text: meetingNotes }],
+      results,
       scriptedModel(createScriptedDocumentModel()),
       path,
+      snapshots,
     );
     let childRuns = 0;
     first.runtime.holdExecution(async (event) => {
-      if (event.type === "agent-committed" && event.toolName === "document-agent") {
+      if (event.type === "agent-committed" && event.toolName === "task-agent") {
         childRuns += 1;
         await first.runtime.close();
       }
     });
-    const run = await first.orchestrator.start({
-      message: `${FLAGSHIP_PROMPT}\n\nAttached documents:\n- rental-agreement.md\n- employment-contract.md`,
+    const run = await first.documentAgent.start({
+      message: `${FLAGSHIP_PROMPT}\n\nAttached documents:\n- meeting-notes.md`,
       runId: "flagship-recovery",
     });
     await expect(run.result()).rejects.toThrow();
     const secondScript = createScriptedDocumentModel();
-    const secondResults = createMemoryResults();
     const second = await openAssistant(
-      [
-        { name: "rental-agreement.md", text: rentalAgreement },
-        { name: "employment-contract.md", text: employmentContract },
-      ],
-      secondResults,
+      [{ name: "meeting-notes.md", text: meetingNotes }],
+      results,
       scriptedModel(secondScript),
       path,
+      snapshots,
     );
     const resumed = await second.runtime.resume("flagship-recovery");
     const result = await resumed.result();
-    expect(result.message).toContain("€2,400");
-    expect(
-      secondScript.observations.filter((item) => item.agentId === "document-agent"),
-    ).toHaveLength(0);
-    expect(secondResults.list().filter((item) => item.kind === "checklist")).toHaveLength(1);
+    expect(result.message).toContain("landing page");
+    expect(secondScript.observations.filter((item) => item.agentId === "task-agent")).toHaveLength(
+      0,
+    );
+    expect(results.list().filter((item) => item.kind === "checklist")).toHaveLength(1);
     expect(childRuns).toBe(1);
   });
 
-  it("chooses specialists from the prompt", async () => {
-    const { runtime, orchestrator } = await openAssistant(
-      [{ name: "rental-agreement.md", text: rentalAgreement }],
-      createMemoryResults(),
-      scriptedModel(createScriptedDocumentModel()),
-    );
-    const run = await orchestrator.start({
-      message: "What is the monthly rent?\n\nAttached documents:\n- rental-agreement.md",
-    });
-    const result = await run.result();
-    expect(result.message).toContain("1200");
-    const names = (await runtime.listRuns()).map((item) => item.workflowName);
-    expect(names).toContain("financial-agent");
-    expect(names).not.toContain("deadline-agent");
-    expect(names).not.toContain("action-plan-agent");
-  });
-
-  it("completes a malformed document without inventing obligations", async () => {
+  it("completes an unreadable document without inventing tasks", async () => {
     const results = createMemoryResults();
-    const { orchestrator } = await openAssistant(
+    const { documentAgent } = await openAssistant(
       [{ name: "notes.txt", text: "Hello\u0000binary" }],
       results,
       scriptedModel(createScriptedDocumentModel()),
     );
-    const result = await (await orchestrator.start({ message: FLAGSHIP_PROMPT })).result();
-    expect(result.message).toContain("None found");
-    expect(result.message).not.toContain("€1,200");
+    const result = await (
+      await documentAgent.start({
+        message: `${FLAGSHIP_PROMPT}\n\nAttached documents:\n- notes.txt`,
+      })
+    ).result();
+    expect(result.message).toContain("not a text document");
+    expect(results.list().filter((item) => item.kind === "checklist")).toHaveLength(0);
   });
 
   it("fails clearly when the local model is unavailable", async () => {
-    const { orchestrator } = await openAssistant(
-      [{ name: "rental-agreement.md", text: rentalAgreement }],
+    const { documentAgent } = await openAssistant(
+      [{ name: "meeting-notes.md", text: meetingNotes }],
       createMemoryResults(),
       {
         id: "local-gguf",
@@ -185,9 +175,9 @@ describe("local document agents", () => {
         },
       },
     );
-    await expect((await orchestrator.start({ message: FLAGSHIP_PROMPT })).result()).rejects.toThrow(
-      /Local model is unavailable/,
-    );
+    await expect(
+      (await documentAgent.start({ message: FLAGSHIP_PROMPT })).result(),
+    ).rejects.toThrow(/Local model is unavailable/);
   });
 
   it("reads the original snapshot after attachments change", async () => {
@@ -209,8 +199,8 @@ describe("local document agents", () => {
     });
     await expect(
       (
-        await first.orchestrator.start({
-          message: `${FLAGSHIP_PROMPT}\n\nAttached documents:\n- rental-agreement.md`,
+        await first.documentAgent.start({
+          message: `${SUMMARY_PROMPT}\n\nAttached documents:\n- rental-agreement.md`,
           runId: "snapshot-recovery",
         })
       ).result(),
@@ -233,14 +223,14 @@ describe("local document agents", () => {
   });
 
   it("cancels the persisted child when the parent run has no in-memory pointer", async () => {
-    const { runtime, orchestrator } = await openAssistant(
-      [{ name: "rental-agreement.md", text: rentalAgreement }],
+    const { runtime, documentAgent } = await openAssistant(
+      [{ name: "meeting-notes.md", text: meetingNotes }],
       createMemoryResults(),
       scriptedModel(createScriptedDocumentModel()),
     );
     let childStatus = "";
     runtime.holdExecution(async (event) => {
-      if (event.type === "agent-requested" && event.toolName === "document-agent") {
+      if (event.type === "agent-requested" && event.toolName === "task-agent") {
         const parent = await runtime.resume(event.runId, { defer: true });
         await parent.cancel();
         if (event.childRunId !== undefined) {
@@ -249,19 +239,23 @@ describe("local document agents", () => {
         }
       }
     });
-    await expect((await orchestrator.start({ message: FLAGSHIP_PROMPT })).result()).rejects.toThrow(
-      /cancel/i,
-    );
+    await expect(
+      (
+        await documentAgent.start({
+          message: `${FLAGSHIP_PROMPT}\n\nAttached documents:\n- meeting-notes.md`,
+        })
+      ).result(),
+    ).rejects.toThrow(/cancel/i);
     expect(childStatus).toBe("CANCELLED");
   });
 
   it("joins a second resume to the run that is already driving", async () => {
-    const { runtime, orchestrator } = await openAssistant(
+    const { runtime, documentAgent } = await openAssistant(
       [],
       createMemoryResults(),
       scriptedModel(createScriptedDocumentModel()),
     );
-    const started = await orchestrator.start({ message: "hello", defer: true });
+    const started = await documentAgent.start({ message: "hello", defer: true });
     const [left, right] = await Promise.all([
       runtime.resume(started.runId),
       runtime.resume(started.runId),
@@ -280,14 +274,14 @@ describe("local document agents", () => {
       throw new Error("network");
     }) as typeof fetch;
     try {
-      const { orchestrator } = await openAssistant(
-        [{ name: "rental-agreement.md", text: rentalAgreement }],
+      const { documentAgent } = await openAssistant(
+        [{ name: "meeting-notes.md", text: meetingNotes }],
         createMemoryResults(),
         scriptedModel(createScriptedDocumentModel()),
       );
       await (
-        await orchestrator.start({
-          message: "What is the monthly rent?\n\nAttached documents:\n- rental-agreement.md",
+        await documentAgent.start({
+          message: `${SUMMARY_PROMPT}\n\nAttached documents:\n- meeting-notes.md`,
         })
       ).result();
       expect(calls).toEqual([]);
@@ -358,7 +352,7 @@ async function openAssistant(
         maxContextChars: plan.maxContextChars,
       }),
   });
-  return { runtime, orchestrator: bound.orchestrator };
+  return { runtime, documentAgent: bound.documentAgent };
 }
 
 function tempDirectory(): string {

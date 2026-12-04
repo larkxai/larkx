@@ -15,10 +15,10 @@ import { createJsonResults } from "../../examples/document-agent/shared/tools/li
 import { extractPdfText } from "../../examples/document-agent/shared/tools/pdf.js";
 import {
   employmentContract,
+  meetingNotes,
   rentalAgreement,
   travelItinerary,
 } from "../../examples/document-agent/shared/fixtures/index.js";
-import { selectSpecialists } from "../../examples/document-agent/shared/agents/names.js";
 
 describe("document analysis", () => {
   it("derives the flagship obligations from the document text", () => {
@@ -89,24 +89,7 @@ endobj
     expect(readFileSync(`${root}rental-agreement.md`, "utf8")).toBe(rentalAgreement);
     expect(readFileSync(`${root}employment-contract.md`, "utf8")).toBe(employmentContract);
     expect(readFileSync(`${root}travel-itinerary.md`, "utf8")).toBe(travelItinerary);
-  });
-
-  it("selects specialists from the request", () => {
-    const flagship =
-      "Analyze these documents. Identify my financial obligations, important deadlines and potential conflicts. Create and save a prioritized action plan.";
-    expect(selectSpecialists(flagship)).toEqual([
-      "document-agent",
-      "financial-agent",
-      "deadline-agent",
-      "action-plan-agent",
-    ]);
-    expect(
-      selectSpecialists("What is the monthly rent?\n\nAttached documents:\n- rental-agreement.md"),
-    ).toEqual(["document-agent", "financial-agent"]);
-    expect(
-      selectSpecialists("When is the move-in date?\n\nAttached documents:\n- rental-agreement.md"),
-    ).toEqual(["document-agent", "deadline-agent"]);
-    expect(selectSpecialists("hello")).toEqual([]);
+    expect(readFileSync(`${root}meeting-notes.md`, "utf8")).toBe(meetingNotes);
   });
 
   it("keeps one checklist when the same operation is saved again", () => {

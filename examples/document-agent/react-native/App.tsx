@@ -30,10 +30,10 @@ import {
   type Tool,
 } from "@larkxai/react-native";
 
-import { agentLabel } from "../shared/agents/names.js";
+import { DOCUMENT_AGENT, agentLabel } from "../shared/agents/names.js";
 import { bindDocumentAgents } from "../shared/agents/register.js";
 import { phaseLabel, timelineFromHistory, type TimelineRow } from "../shared/agents/timeline.js";
-import { FIXTURES, FLAGSHIP_PROMPT } from "../shared/fixtures/index.js";
+import { FLAGSHIP_PROMPT, MEETING_NOTES } from "../shared/fixtures/index.js";
 import { MOBILE_MODELS, type MobileModelId } from "../shared/models.js";
 import type { Json } from "../shared/json.js";
 import {
@@ -176,7 +176,7 @@ export function App() {
       const runs = await runtime.listRuns();
       const pending = runs.find(
         (run) =>
-          run.workflowName === "orchestrator" &&
+          run.workflowName === DOCUMENT_AGENT &&
           !["COMPLETED", "FAILED", "CANCELLED"].includes(run.status),
       );
       if (!cancelled && pending !== undefined) {
@@ -265,7 +265,11 @@ export function App() {
         if (event.type === "agent-requested" && event.childRunId !== undefined) {
           snapshots.alias(event.childRunId, event.runId);
         }
-        if (pauseAfterAgent.current && event.type === "agent-committed") {
+        if (
+          pauseAfterAgent.current &&
+          event.type === "agent-committed" &&
+          event.toolName === "task-agent"
+        ) {
           pauseAfterAgent.current = false;
           setHoldArmed(false);
           setModelStatus("Interrupted");
@@ -274,7 +278,7 @@ export function App() {
       });
       const active =
         resumeId === undefined
-          ? await bound.orchestrator.start({
+          ? await bound.documentAgent.start({
               message:
                 localDocuments.length === 0
                   ? prompt
@@ -289,6 +293,25 @@ export function App() {
         rows.push(...(await recoveredRows(runtime, resumeId)));
       }
       runtime.observe((event) => {
+        if (event.runId === active.runId && event.type === "model-requested" && rows.length === 0) {
+          rows.push({
+            agent: DOCUMENT_AGENT,
+            label: agentLabel(DOCUMENT_AGENT),
+            phase: "started",
+          });
+        }
+        if (
+          event.type === "agent-requested" &&
+          event.toolName !== undefined &&
+          event.runId === active.runId
+        ) {
+          rows.push({
+            agent: DOCUMENT_AGENT,
+            label: agentLabel(DOCUMENT_AGENT),
+            phase: "tool",
+            tool: `Delegating to ${agentLabel(event.toolName)}`,
+          });
+        }
         const row = liveRow(event, active.runId, names);
         if (row !== undefined) {
           rows.push(row);
@@ -298,6 +321,11 @@ export function App() {
       setMessages((current) => updateAssistant(current, active.runId, rows, ""));
       active.schedule();
       const result = await active.result();
+      rows.push({
+        agent: DOCUMENT_AGENT,
+        label: agentLabel(DOCUMENT_AGENT),
+        phase: "completed",
+      });
       setMessages((current) => updateAssistant(current, active.runId, rows, result.message));
       setSaved(results.list());
       setModelStatus("Local model ready");
@@ -324,11 +352,6 @@ export function App() {
           <Text style={styles.title}>Document Assistant</Text>
           <Text style={styles.subtitle}>Running on-device</Text>
           <View style={styles.chips}>
-            {MOBILE_MODELS.map((id) => (
-              <Pressable key={id} disabled={busy} onPress={() => setModelId(id)}>
-                <Text style={styles.chip}>{id === modelId ? `${id} selected` : id}</Text>
-              </Pressable>
-            ))}
             <Text style={styles.chip}>{modelStatus}</Text>
             <Text style={styles.chip}>
               {online === null ? "Checking network" : online ? "Online" : "Offline"}
@@ -336,7 +359,9 @@ export function App() {
           </View>
           <Text style={styles.brand}>Powered by LarkX</Text>
           {holdArmed ? (
-            <Text style={styles.brand}>Hold armed. The next completed agent waits.</Text>
+            <Text style={styles.brand}>
+              Hold armed. The run waits after the Task Agent commits.
+            </Text>
           ) : null}
           {notice !== null ? <Text style={styles.error}>{notice}</Text> : null}
         </View>
@@ -417,8 +442,15 @@ export function App() {
             >
               <Text style={styles.actionText}>Attach</Text>
             </Pressable>
-            <Pressable style={styles.action} disabled={busy} onPress={() => setDocuments(FIXTURES)}>
-              <Text style={styles.actionText}>Examples</Text>
+            <Pressable
+              style={styles.action}
+              disabled={busy}
+              onPress={() => {
+                setDocuments([MEETING_NOTES]);
+                setDraft(FLAGSHIP_PROMPT);
+              }}
+            >
+              <Text style={styles.actionText}>Example</Text>
             </Pressable>
             <Pressable
               style={styles.action}
@@ -441,6 +473,13 @@ export function App() {
             >
               <Text style={styles.actionText}>{holdArmed ? "Hold armed" : "Hold"}</Text>
             </Pressable>
+          </View>
+          <View style={styles.chips}>
+            {MOBILE_MODELS.map((id) => (
+              <Pressable key={id} disabled={busy} onPress={() => setModelId(id)}>
+                <Text style={styles.chip}>{id === modelId ? `${id} selected` : id}</Text>
+              </Pressable>
+            ))}
           </View>
           <TextInput
             value={draft}
@@ -520,11 +559,15 @@ function liveRow(
     };
   }
   if (event.type === "tool-requested" && event.toolName !== undefined) {
-    const agent = names.get(event.runId);
-    if (agent === undefined || event.runId === parentId) {
+    const agent = event.runId === parentId ? DOCUMENT_AGENT : names.get(event.runId);
+    if (agent === undefined) {
       return undefined;
     }
     return { agent, label: agentLabel(agent), phase: "tool", tool: event.toolName };
+  }
+  if (event.type === "tool-committed" && event.toolName === "save_checklist") {
+    const agent = names.get(event.runId) ?? "task-agent";
+    return { agent, label: agentLabel(agent), phase: "tool", tool: "Checklist saved" };
   }
   if (event.type === "agent-committed" && event.toolName !== undefined) {
     return {

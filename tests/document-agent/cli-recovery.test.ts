@@ -1,4 +1,4 @@
-import { mkdtempSync } from "node:fs";
+import { mkdtempSync, readdirSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { spawn } from "node:child_process";
@@ -6,19 +6,14 @@ import { spawn } from "node:child_process";
 import { describe, expect, it } from "vitest";
 
 const cli = new URL("../../examples/document-agent/dist/cli/main.js", import.meta.url);
-const rental = new URL(
-  "../../examples/document-agent/shared/fixtures/rental-agreement.md",
+const notes = new URL(
+  "../../examples/document-agent/shared/fixtures/meeting-notes.md",
   import.meta.url,
 );
-const employment = new URL(
-  "../../examples/document-agent/shared/fixtures/employment-contract.md",
-  import.meta.url,
-);
-const prompt =
-  "Analyze these documents. Identify my financial obligations, important deadlines and potential conflicts. Create and save a prioritized action plan.";
+const prompt = "Summarize this document and create a checklist.";
 
 describe("document assistant process recovery", () => {
-  it("resumes a CLI run after SIGKILL without repeating the committed specialist", async () => {
+  it("resumes a CLI run after SIGKILL without repeating the committed task agent", async () => {
     const directory = mkdtempSync(join(tmpdir(), "larkx-documents-"));
     const database = join(directory, "runs.sqlite");
     const output = join(directory, "results");
@@ -30,18 +25,19 @@ describe("document assistant process recovery", () => {
       "--output-dir",
       output,
       "--file",
-      rental.pathname,
-      "--file",
-      employment.pathname,
+      notes.pathname,
       "--interrupt-after",
-      "document-agent",
+      "task-agent",
       "--prompt",
       prompt,
     ]);
     expect(stopped.code).toBeNull();
     expect(stopped.signal).toBe("SIGKILL");
-    expect(stopped.stdout).toContain("[Document Agent] Completed");
-    expect(stopped.stdout).not.toContain("[Financial Agent] Completed");
+    expect(stopped.stdout).toContain("[Document Agent] Started");
+    expect(stopped.stdout).toContain("[Document Agent] Delegating to Task Agent");
+    expect(stopped.stdout).toContain("[Task Agent] Completed");
+    expect(stopped.stdout).not.toContain("[Document Agent] Completed");
+    expect(stopped.stdout).toContain("This run does not use the network.");
 
     const resumed = await runCli([
       "--model",
@@ -54,10 +50,12 @@ describe("document assistant process recovery", () => {
       runId(stopped.stdout),
     ]);
     expect(resumed.code).toBe(0);
-    expect(resumed.stdout).toContain("[Document Agent] Recovered");
-    expect(resumed.stdout).not.toContain("[Document Agent] Started");
-    expect(resumed.stdout).toContain("€2,400");
-    expect(resumed.stdout).toContain("Checklist saved locally.");
+    expect(resumed.stdout).toContain("[Task Agent] Recovered");
+    expect(resumed.stdout).not.toContain("[Task Agent] Started");
+    expect(resumed.stdout).toContain("landing page");
+    expect(resumed.stdout).toContain("Saved locally.");
+    const checklists = readdirSync(output).filter((name) => name.startsWith("checklist-"));
+    expect(checklists).toHaveLength(1);
   }, 20000);
 });
 

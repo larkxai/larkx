@@ -3,17 +3,9 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 
-import {
-  employmentContract,
-  rentalAgreement,
-} from "../../examples/document-agent/shared/fixtures/index.js";
+import { meetingNotes } from "../../examples/document-agent/shared/fixtures/index.js";
 import { createMemoryResults } from "../../examples/document-agent/shared/tools/library.js";
-import {
-  actionToolDefinitions,
-  deadlineToolDefinitions,
-  documentToolDefinitions,
-  financialToolDefinitions,
-} from "../../examples/document-agent/shared/tools/definitions.js";
+import { taskToolDefinitions } from "../../examples/document-agent/shared/tools/definitions.js";
 import {
   SnapshotError,
   createCallbackSnapshotStore,
@@ -26,18 +18,18 @@ const context = { operationId: "op-1", runId: "run-1" };
 describe("document snapshot reliability", () => {
   it("keeps the first snapshot and rejects a missing or corrupt one", () => {
     const store = createMemorySnapshotStore();
-    store.capture("run-1", [{ name: "rental-agreement.md", text: rentalAgreement }]);
-    store.capture("run-1", [{ name: "rental-agreement.md", text: "Monthly rent: €9,999." }]);
-    expect(store.libraryFor("run-1").read("rental-agreement.md")).toMatchObject({
+    store.capture("run-1", [{ name: "meeting-notes.md", text: meetingNotes }]);
+    store.capture("run-1", [{ name: "meeting-notes.md", text: "replaced" }]);
+    expect(store.libraryFor("run-1").read("meeting-notes.md")).toMatchObject({
       ok: true,
-      text: rentalAgreement,
+      text: meetingNotes,
     });
     expect(() => store.libraryFor("missing")).toThrow(SnapshotError);
     expect(() => store.alias("child-1", "missing")).toThrow(/missing/);
     store.alias("child-1", "run-1");
-    expect(store.libraryFor("child-1").read("rental-agreement.md")).toMatchObject({
+    expect(store.libraryFor("child-1").read("meeting-notes.md")).toMatchObject({
       ok: true,
-      text: rentalAgreement,
+      text: meetingNotes,
     });
   });
 
@@ -67,139 +59,54 @@ describe("document snapshot reliability", () => {
   });
 });
 
-describe("grounded specialist tools", () => {
-  it("rejects amounts and dates that are not in the snapshot", () => {
+describe("checklist validation", () => {
+  it("rejects an item that is not in the snapshot and keeps a copied line", () => {
     const snapshots = createMemorySnapshotStore();
-    snapshots.capture("run-1", [
-      { name: "rental-agreement.md", text: rentalAgreement },
-      { name: "employment-contract.md", text: employmentContract },
-    ]);
-    const financial = financialToolDefinitions(snapshots);
-    const calculate = financial.find((tool) => tool.name === "calculate");
-    expect(calculate?.handler({ expression: "1000-500" }, context)).toMatchObject({
-      ok: false,
-      error: expect.stringMatching(/not in the snapshotted/),
-    });
-    expect(calculate?.handler({ expression: "3500-1200" }, context)).toMatchObject({ value: 2300 });
-
-    const deadline = deadlineToolDefinitions(snapshots);
-    const parse = deadline.find((tool) => tool.name === "parse_date");
-    expect(parse?.handler({ value: "2023-01-01" }, context)).toMatchObject({
-      ok: false,
-      error: expect.stringMatching(/not in the snapshotted/),
-    });
-    expect(parse?.handler({ value: "December 10, 2026" }, context)).toEqual({ iso: "2026-12-10" });
-
-    const budget = financial.find((tool) => tool.name === "calculate_budget");
-    expect(
-      budget?.handler(
-        {
-          income: [{ label: "Pay", amount: 5000, cadence: "monthly" }],
-          expenses: [{ label: "Rent", amount: 1500, cadence: "monthly" }],
-        },
-        context,
-      ),
-    ).toMatchObject({
-      ok: false,
-      budget: {
-        monthlyIncome: 3500,
-        monthlyExpenses: 1200,
-        monthlyRemainder: 2300,
-        oneTimeExpenses: 2400,
-        conflicts: [expect.objectContaining({ dueOn: "2026-12-10", incomeOn: "2027-01-05" })],
-      },
-    });
-  });
-
-  it("stores the document plan when a report or checklist invents amounts", () => {
-    const snapshots = createMemorySnapshotStore();
-    snapshots.capture("run-ground", [
-      { name: "rental-agreement.md", text: rentalAgreement },
-      { name: "employment-contract.md", text: employmentContract },
-    ]);
+    snapshots.capture("run-1", [{ name: "meeting-notes.md", text: meetingNotes }]);
     const results = createMemoryResults();
-    const tools = actionToolDefinitions(results, snapshots);
-    const report = tools.find((tool) => tool.name === "save_report");
-    const savedReport = report?.handler(
-      { title: "Notes", body: "Rent payment: $1,500 due on the 1st of every month." },
-      { operationId: "op-report", runId: "run-ground" },
+    const save = taskToolDefinitions(results, snapshots).find(
+      (tool) => tool.name === "save_checklist",
     );
-    expect(savedReport).toMatchObject({
-      replaced: true,
-      body: expect.stringContaining("before") as string,
-    });
-    expect(JSON.stringify(results.read("report", "op-report")?.body)).toContain(
-      "rental-agreement.md",
-    );
-    expect(JSON.stringify(results.read("report", "op-report")?.body)).toContain("€1,200");
-
-    const checklist = tools.find((tool) => tool.name === "save_checklist");
-    const savedChecklist = checklist?.handler(
-      {
-        title: "Tasks",
-        items: [{ priority: 1, text: "Pay income tax of 25%", source: "employment-contract.md" }],
-      },
-      { operationId: "op-checklist", runId: "run-ground" },
-    );
-    expect(savedChecklist).toMatchObject({ replaced: true });
-    expect(JSON.stringify(results.read("checklist", "op-checklist")?.body)).toContain(
-      "December 10, 2026",
-    );
-  });
-
-  it("requires a quote from every snapshotted document", () => {
-    const snapshots = createMemorySnapshotStore();
-    snapshots.capture("run-1", [
-      { name: "rental-agreement.md", text: rentalAgreement },
-      { name: "employment-contract.md", text: employmentContract },
-    ]);
-    const submit = documentToolDefinitions(snapshots).find((tool) => tool.name === "submit_facts");
     expect(
-      submit?.handler(
+      save?.handler(
         {
-          documents: [
-            {
-              name: "rental-agreement.md",
-              facts: [
-                { label: "line", quote: "Monthly rent: €1,200.", source: "rental-agreement.md" },
-              ],
-            },
-          ],
+          title: "Checklist",
+          items: [{ text: "Invent a launch budget of $1,500." }],
         },
         context,
       ),
     ).toMatchObject({
       ok: false,
-      error: expect.stringMatching(/employment-contract\.md/),
+      error: expect.stringMatching(/not in the attached documents/) as string,
     });
-    const accepted = submit?.handler(
+    expect(results.list()).toHaveLength(0);
+    const saved = save?.handler(
       {
-        documents: [
-          {
-            name: "rental-agreement.md",
-            facts: [
-              { label: "line", quote: "Monthly rent: €1,200.", source: "rental-agreement.md" },
-            ],
-          },
-          {
-            name: "employment-contract.md",
-            facts: [
-              {
-                label: "line",
-                quote: "Monthly net salary: €3,500.",
-                source: "employment-contract.md",
-              },
-            ],
-          },
-        ],
+        title: "Checklist",
+        items: [{ text: "Alex should update the landing page by December 7." }],
       },
       context,
-    ) as { documents: { name: string; facts: { amount?: number }[] }[] };
-    const amounts = accepted.documents.flatMap((document) =>
-      document.facts.map((fact) => fact.amount),
     );
-    expect(amounts).toContain(1200);
-    expect(amounts).toContain(3500);
-    expect(createMemoryResults().list()).toEqual([]);
+    expect(saved).toMatchObject({ saved: true, duplicate: false });
+    expect(results.list()).toHaveLength(1);
+    expect(
+      save?.handler(
+        {
+          title: "Checklist",
+          items: [{ text: "Alex should update the landing page by December 7." }],
+        },
+        context,
+      ),
+    ).toMatchObject({ duplicate: true });
+    expect(
+      save?.handler(
+        {
+          title: "Checklist",
+          items: [{ text: "Alex should update the landing page by December 7." }],
+        },
+        { operationId: "op-2", runId: "run-1" },
+      ),
+    ).toMatchObject({ duplicate: true });
+    expect(results.list()).toHaveLength(1);
   });
 });

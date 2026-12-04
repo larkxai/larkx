@@ -1,4 +1,4 @@
-import { agentLabel } from "./names.js";
+import { DOCUMENT_AGENT, agentLabel } from "./names.js";
 
 export interface TimelineEvent {
   readonly type?: string;
@@ -22,6 +22,17 @@ export function timelineFromHistory(
   const rows: TimelineRow[] = [];
   for (const event of parent) {
     const kind = stringValue(event.payload, "kind");
+    if (event.type === "STEP_COMPLETED" && kind === "tool") {
+      const tool = stringValue(event.payload, "toolName");
+      if (tool.length > 0) {
+        rows.push({
+          agent: DOCUMENT_AGENT,
+          label: agentLabel(DOCUMENT_AGENT),
+          phase: "tool",
+          tool,
+        });
+      }
+    }
     if (event.type === "STEP_STARTED" && kind === "agent") {
       const agent = stringValue(event.payload, "delegatedAgent");
       const childRunId = stringValue(event.payload, "childRunId");
@@ -63,6 +74,18 @@ export function timelineFromHistory(
 
 export function phaseLabel(phase: TimelineRow["phase"], tool?: string): string {
   if (phase === "tool") {
+    if (tool === "list_documents") {
+      return "Listing documents";
+    }
+    if (tool === "read_document") {
+      return "Reading document";
+    }
+    if (tool === "save_checklist") {
+      return "Creating checklist";
+    }
+    if (tool === "read_saved_result") {
+      return "Reading saved checklist";
+    }
     return tool ?? "Tool";
   }
   if (phase === "recovered") {

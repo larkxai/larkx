@@ -18,7 +18,7 @@ import {
   type Tool,
 } from "@larkxai/node";
 
-import { agentLabel } from "../shared/agents/names.js";
+import { DOCUMENT_AGENT, agentLabel } from "../shared/agents/names.js";
 import { bindDocumentAgents } from "../shared/agents/register.js";
 import { createScriptedDocumentModel } from "../shared/agents/scripted.js";
 import { timelineFromHistory, type TimelineEvent } from "../shared/agents/timeline.js";
@@ -111,11 +111,11 @@ async function main(): Promise<void> {
   });
   try {
     if (options.interactive) {
-      await interactive(runtime, options, snapshots, attached, bound.orchestrator);
+      await interactive(runtime, options, snapshots, attached, bound.documentAgent);
       return;
     }
     if (options.resume !== undefined) {
-      await drive(runtime, options, snapshots, attached, bound.orchestrator, "", options.resume);
+      await drive(runtime, options, snapshots, attached, bound.documentAgent, "", options.resume);
       return;
     }
     if (options.prompt === undefined) {
@@ -128,7 +128,7 @@ async function main(): Promise<void> {
       options,
       snapshots,
       attached,
-      bound.orchestrator,
+      bound.documentAgent,
       options.prompt,
       undefined,
     );
@@ -143,7 +143,7 @@ async function interactive(
   options: CliOptions,
   snapshots: ReturnType<typeof createRunSnapshots>,
   attached: StoredDocument[],
-  orchestrator: Agent,
+  documentAgent: Agent,
 ): Promise<void> {
   const input = createInterface({ input: stdin, output: stdout });
   stdout.write(
@@ -176,7 +176,7 @@ async function interactive(
           options,
           snapshots,
           attached,
-          orchestrator,
+          documentAgent,
           "",
           line.slice("/resume ".length).trim(),
         );
@@ -185,7 +185,7 @@ async function interactive(
       if (line.length === 0) {
         continue;
       }
-      await drive(runtime, options, snapshots, attached, orchestrator, line, undefined);
+      await drive(runtime, options, snapshots, attached, documentAgent, line, undefined);
     }
   } finally {
     input.close();
@@ -197,7 +197,7 @@ async function drive(
   options: CliOptions,
   snapshots: ReturnType<typeof createRunSnapshots>,
   documents: readonly StoredDocument[],
-  orchestrator: Agent,
+  documentAgent: Agent,
   prompt: string,
   resume: string | undefined,
 ): Promise<void> {
@@ -206,21 +206,20 @@ async function drive(
       ? options.outputDir
       : join(homedir(), ".larkx", "document-agent", "results"),
   );
-  const before = results.list().filter((item) => item.kind === "checklist").length;
   printHeader(runtime, options);
   const active =
     resume === undefined
-      ? await orchestrator.start({ message: userText(prompt, documents), defer: true })
+      ? await documentAgent.start({ message: userText(prompt, documents), defer: true })
       : await runtime.resume(resume, { defer: true });
+  stdout.write(`Run ID: ${active.runId}\n\n`);
   if (resume === undefined) {
     snapshots.capture(active.runId, documents);
   } else {
     await restoreSnapshots(runtime, active.runId, snapshots);
     await printRecovered(runtime, resume);
   }
-  stdout.write(`Run ID: ${active.runId}\n\n`);
   const names = new Map<string, string>();
-  const planned = { value: false };
+  const planned = { value: resume !== undefined };
   const stop = runtime.observe((event) => {
     printEvent(event, active.runId, names, planned);
     if (
@@ -235,12 +234,12 @@ async function drive(
   active.schedule();
   try {
     const result = await active.result();
-    const saved = results.list().filter((item) => item.kind === "checklist").length > before;
-    stdout.write("\nRun completed.\n");
-    if (saved) {
-      stdout.write("Checklist saved locally.\n");
-    }
+    const saved = results.list().some((item) => item.kind === "checklist");
+    stdout.write(`[${agentLabel(DOCUMENT_AGENT)}] Completed\n\n`);
     stdout.write(`${result.message}\n`);
+    if (saved) {
+      stdout.write("\nSaved locally.\n");
+    }
   } finally {
     stop();
   }
@@ -312,19 +311,21 @@ function printEvent(
   }
   if (event.runId === parentId && event.type === "model-requested" && !planned.value) {
     planned.value = true;
-    stdout.write("[Orchestrator] Planning\n");
+    stdout.write(`[${agentLabel(DOCUMENT_AGENT)}] Started\n`);
     return;
   }
   if (event.type === "agent-requested" && event.toolName !== undefined) {
+    stdout.write(`[${agentLabel(DOCUMENT_AGENT)}] Delegating to ${agentLabel(event.toolName)}\n`);
     stdout.write(
       `  [${agentLabel(event.toolName)}] ${event.resumed === true ? "Continuing" : "Started"}\n`,
     );
     return;
   }
   if (event.type === "tool-requested" && event.toolName !== undefined) {
-    const agent = names.get(event.runId);
+    const agent = event.runId === parentId ? DOCUMENT_AGENT : names.get(event.runId);
     if (agent !== undefined) {
-      stdout.write(`  [${agentLabel(agent)}] ${event.toolName}\n`);
+      const indent = event.runId === parentId ? "" : "  ";
+      stdout.write(`${indent}[${agentLabel(agent)}] ${event.toolName}\n`);
     }
     return;
   }
@@ -353,10 +354,11 @@ async function printRecovered(runtime: Runtime, runId: string): Promise<void> {
     }
   }
   for (const row of timelineFromHistory(history.events.map(toTimelineEvent), children)) {
+    const indent = row.agent === DOCUMENT_AGENT ? "" : "  ";
     if (row.phase === "tool" && row.tool !== undefined) {
-      stdout.write(`  [${row.label}] ${row.tool}\n`);
+      stdout.write(`${indent}[${row.label}] ${row.tool}\n`);
     } else if (row.phase === "recovered" || row.phase === "completed") {
-      stdout.write(`  [${row.label}] Recovered\n`);
+      stdout.write(`${indent}[${row.label}] Recovered\n`);
     }
   }
 }
