@@ -172,3 +172,6 @@ vite.config.ts.timestamp-*
 .expo/
 examples/*/ios/
 examples/*/android/
+
+# Extraction bench journals. Scored rows stay in the JSON files.
+examples/capability-bench/extraction/results/*.sqlite

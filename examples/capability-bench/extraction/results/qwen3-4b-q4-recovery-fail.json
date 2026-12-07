@@ -1,0 +1,127 @@
+{
+  "label": "qwen3-4b-q4-recovery-fail",
+  "modelPath": "/home/ubuntu/.larkx/document-agent/models/qwen3-4b-q4_k_m.gguf",
+  "sha256": "7485fe6f11af29433bc51cab58009521f205840f5b4ae3a32fa7f92e8534fdf5",
+  "os": "linux 6.12.115+ x64",
+  "cpu": "Intel(R) Xeon(R) Processor",
+  "engine": "node-llama-cpp@3.22.4",
+  "wrapper": "QwenChatWrapper variation 3, thoughts discourage",
+  "contextSize": 4096,
+  "temperature": 0,
+  "seed": 1,
+  "thoughtTokens": 0,
+  "peakKb": 5898216,
+  "rows": [
+    {
+      "architecture": "structured-transfer",
+      "fixture": "vendor-invoice",
+      "status": "COMPLETED",
+      "message": "The checklist has been saved successfully.",
+      "ms": 39835,
+      "rootId": "run-mxd93bwu-tjkbs6um",
+      "childId": "child-run-mxd93bwu-tjkbs6um-agent-0-0",
+      "childStatus": "FAILED",
+      "generations": 6,
+      "inputTokens": 2502,
+      "outputTokens": 228,
+      "saves": 2,
+      "reads": [],
+      "parent": {
+        "execution": "delegated",
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1,
+        "schemaValid": true,
+        "invented": 0,
+        "incorrect": 0,
+        "missing": 0,
+        "transfer": 1
+      },
+      "child": {
+        "execution": "FAILED",
+        "saves": 2,
+        "tp": 0,
+        "fp": 1,
+        "fn": 1,
+        "precision": 0,
+        "recall": 0,
+        "f1": 0,
+        "schemaValid": true,
+        "invented": 1,
+        "incorrect": 0,
+        "missing": 1,
+        "validated": false
+      },
+      "leak": [],
+      "steps": [
+        {
+          "key": "model-0",
+          "status": "COMPLETED",
+          "target": "local"
+        },
+        {
+          "key": "agent-0-0",
+          "status": "COMPLETED",
+          "target": "agent"
+        },
+        {
+          "key": "model-1",
+          "status": "COMPLETED",
+          "target": "local"
+        },
+        {
+          "key": "agent-1-0",
+          "status": "COMPLETED",
+          "target": "agent"
+        },
+        {
+          "key": "model-2",
+          "status": "COMPLETED",
+          "target": "local"
+        }
+      ],
+      "childSteps": [
+        {
+          "key": "model-0",
+          "status": "COMPLETED"
+        },
+        {
+          "key": "tool-0-0",
+          "status": "FAILED"
+        }
+      ],
+      "events": [
+        "run-started",
+        "model-requested",
+        "model-committed",
+        "agent-requested",
+        "run-started",
+        "model-requested",
+        "model-committed",
+        "tool-requested",
+        "run-failed",
+        "agent-committed",
+        "model-requested",
+        "model-committed",
+        "agent-requested",
+        "run-started",
+        "model-requested",
+        "model-committed",
+        "tool-requested",
+        "tool-committed",
+        "model-requested",
+        "model-committed",
+        "before-completion",
+        "run-completed",
+        "agent-committed",
+        "model-requested",
+        "model-committed",
+        "before-completion",
+        "run-completed"
+      ]
+    }
+  ]
+}
