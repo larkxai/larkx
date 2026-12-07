@@ -50,3 +50,16 @@ node examples/capability-bench/extraction/agents.mjs \
 ```
 
 Repeat with `qwen3-1.7b-q4_k_m.gguf` and `qwen3-4b-q4_k_m.gguf`. `--levels` accepts `1` through `5` and `5p`. `--fixtures`, `--repeats`, and `--architectures` take comma-separated names. Measurements are in `RESULTS.md`. These runs are desktop CPU. They do not say what a phone will do.
+
+## Completion policies
+
+`policies.mjs` reruns the same twelve fixtures under four application policies. It does not change the architectures above. `A` lets the model decide when to stop. `B` stops only after `commit_checklist` has a committed success. `C` asks for one JSON object and turns that object into `save_checklist` only when it is schema-valid and has no surrounding prose. `D` adds a second generation that may only reply `{"accept":true}` or `{"accept":false}`. A rejection is not executed, and a rewritten checklist is ignored. `--schemas required,optional` repeats every policy with `amount` required and with `amount` optional. The strict scorer is unchanged. Omitted and invented amounts are counted separately.
+
+```bash
+node examples/capability-bench/extraction/policies.mjs \
+  --model ~/.larkx/document-agent/models/qwen3-0.6b-q4_k_m.gguf \
+  --label qwen3-0.6b-q4 \
+  --policies autonomous
+```
+
+`--interrupt before` stops after the terminal call is requested and before its handler runs. `--interrupt after` stops after that result is committed. Measurements for this comparison are in `POLICIES.md`.

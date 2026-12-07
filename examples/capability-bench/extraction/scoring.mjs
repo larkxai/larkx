@@ -216,6 +216,78 @@ export function scoreLines(expectedLines, actualLines) {
   });
 }
 
+export function coreComplete(expectedTasks, actualTasks) {
+  const actual = Array.isArray(actualTasks) ? actualTasks : [];
+  if (expectedTasks.length === 0) {
+    return actual.length === 0;
+  }
+  const used = new Set();
+  for (const expected of expectedTasks) {
+    const index = actual.findIndex((item, itemIndex) => {
+      if (used.has(itemIndex) || !isRecord(item)) {
+        return false;
+      }
+      return (
+        personHit(expected.person, item.person) &&
+        textHit(expected.action, item.action) &&
+        textHit(expected.deadline, item.deadline)
+      );
+    });
+    if (index < 0) {
+      return false;
+    }
+    used.add(index);
+  }
+  return true;
+}
+
+export function amountFindings(expectedTasks, actualTasks) {
+  const actual = Array.isArray(actualTasks) ? actualTasks : [];
+  const used = new Set();
+  const findings = {
+    absent: 0,
+    invented: 0,
+    present: 0,
+    wrong: 0,
+    omitted: 0,
+    unmatched: 0,
+    extra: 0,
+  };
+  for (const expected of expectedTasks) {
+    const index = actual.findIndex((item, itemIndex) => {
+      if (used.has(itemIndex) || !isRecord(item)) {
+        return false;
+      }
+      return (
+        personHit(expected.person, item.person) &&
+        textHit(expected.action, item.action) &&
+        textHit(expected.deadline, item.deadline)
+      );
+    });
+    if (index < 0) {
+      findings.unmatched += 1;
+      continue;
+    }
+    used.add(index);
+    const amount = actual[index].amount;
+    if (blank(expected.amount)) {
+      if (amount === undefined) {
+        findings.omitted += 1;
+      } else if (blank(amount)) {
+        findings.absent += 1;
+      } else {
+        findings.invented += 1;
+      }
+    } else if (textHit(expected.amount, amount ?? "")) {
+      findings.present += 1;
+    } else {
+      findings.wrong += 1;
+    }
+  }
+  findings.extra = actual.length - used.size;
+  return findings;
+}
+
 export function scoreTasks(expectedTasks, actualTasks) {
   const actual = Array.isArray(actualTasks) ? actualTasks : [];
   if (expectedTasks.length === 0) {
@@ -286,6 +358,10 @@ export function f1(precision, recall) {
     return 0;
   }
   return (2 * precision * recall) / (precision + recall);
+}
+
+function isRecord(value) {
+  return value !== null && typeof value === "object" && !Array.isArray(value);
 }
 
 function fieldHits(expected, actual) {
