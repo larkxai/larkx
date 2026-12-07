@@ -17,11 +17,13 @@ import { parseDocument } from "@larkxai/telemetry";
 export {
   bindNativeAppState,
   defineTool,
+  localAgent,
   remoteAgent,
   scriptedModel,
   ToolFailure,
   type Agent,
   type AgentOptions,
+  type LocalAgent,
   type DelegationView,
   type RemoteAgent,
   A2A_PROTOCOL_VERSION,

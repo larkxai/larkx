@@ -3,5 +3,6 @@ onlyBuiltDependencies:
 packages:
   - "packages/*"
   - "examples/*"
+  - "examples/document-agent/react-native"
 patchedDependencies:
   react-native-nitro-modules@0.33.9: patches/react-native-nitro-modules@0.33.9.patch

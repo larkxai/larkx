@@ -2,7 +2,7 @@
 #define LARKX_H
 
 /**
- * LarkX native core, C ABI version 4.
+ * LarkX native core, C ABI version 5.
  *
  * This header is the stable boundary for Swift, Kotlin, React Native, and
  * Node bindings. It does not expose C++ types. The caller owns every pointer
@@ -13,10 +13,14 @@
  * ownership fences, step journaling, reconciliation, an outbox row, and egress
  * decisions. Version 2 adds the agent runtime. Version 3 adds durable remote
  * delegation. Version 4 adds the remote transport kind, A2A task and context
- * identity, and a continuation for remote input. The runtime returns an
- * execution request and the host submits the result. The core does not call
- * the host, a model SDK, HTTP, or a device API. Telemetry export is not part
- * of this ABI.
+ * identity, and a continuation for remote input. Version 5 adds durable local
+ * agent delegation: a parent run can start a child run, and recovery reuses a
+ * completed child instead of executing it again. Zero the agent spec before
+ * filling it. larkx_agent_register reads only the version-4 prefix and does
+ * not touch local_agents. larkx_agent_register_locals reads the version-5 tail.
+ * The runtime returns an execution request and the host submits the result.
+ * The core does not call the host, a model SDK, HTTP, or a device API.
+ * Telemetry export is not part of this ABI.
  *
  * A store handle is safe to call from multiple threads. Calls are serialized.
  * Do not re-enter the same store from inside a future host callback.
@@ -29,7 +33,7 @@
 extern "C" {
 #endif
 
-#define LARKX_ABI_VERSION 4u
+#define LARKX_ABI_VERSION 5u
 #define LARKX_PROTOCOL_VERSION 1u
 #define LARKX_STORAGE_SCHEMA_VERSION 3u
 
@@ -371,7 +375,10 @@ larkx_code larkx_egress_allowed(
  * Closing the runtime does not release ownership. Reopen with the same owner
  * id to recover. A RUNNING step that this process did not issue is an
  * interrupt: pure and idempotent steps retry with the same operation id, and
- * non-idempotent steps become UNKNOWN_OUTCOME. A remote delegation is not that
+ * non-idempotent steps become UNKNOWN_OUTCOME. A local agent delegation is
+ * not that rule either: the child run is the durable record. A completed child
+ * result is committed to the parent and is not executed again. An unfinished
+ * child is resumed on the same run id. A remote delegation is not that
  * rule: recovery follows the capabilities stored with the operation. A known
  * remote task id is polled. Without a task id, lookup or a declared dedupe
  * capability is required before another submission. Otherwise the delegation
@@ -396,7 +403,13 @@ typedef enum larkx_request_kind {
   LARKX_REQUEST_FAILED = 7,
   LARKX_REQUEST_CANCELLED = 8,
   LARKX_REQUEST_PAUSED = 9,
-  LARKX_REQUEST_DELEGATE = 10
+  LARKX_REQUEST_DELEGATE = 10,
+  /**
+   * Drive the persisted child run named in the detail, then submit with
+   * larkx_run_submit_local_agent. The core reads the child run's stored
+   * result. The host does not supply a replacement result.
+   */
+  LARKX_REQUEST_LOCAL_AGENT = 11
 } larkx_request_kind;
 
 typedef struct larkx_runtime larkx_runtime;
@@ -432,6 +445,13 @@ typedef struct larkx_remote_spec {
   const char* transport;
 } larkx_remote_spec;
 
+typedef struct larkx_local_agent_spec {
+  const char* name;
+  int32_t version;
+  const char* description;
+  const char* input_schema_json;
+} larkx_local_agent_spec;
+
 typedef struct larkx_agent_spec {
   const char* name;
   int32_t version;
@@ -452,6 +472,14 @@ typedef struct larkx_agent_spec {
   const larkx_remote_spec* remote_agents;
   int32_t remote_count;
   int allow_remote;
+  /**
+   * Child agents this agent may delegate to. NULL and a zero count mean the
+   * agent has no local delegations. The child definition must be registered
+   * before the parent delegates. Names use the workflow-name grammar and are
+   * not tool calls.
+   */
+  const larkx_local_agent_spec* local_agents;
+  int32_t local_agent_count;
 } larkx_agent_spec;
 
 typedef struct larkx_exec_request {
@@ -476,7 +504,18 @@ larkx_code larkx_runtime_open(
     larkx_error* err);
 void larkx_runtime_close(larkx_runtime* runtime);
 
+/**
+ * Registers an agent from the version-4 prefix of the spec, through
+ * allow_remote. It does not read local_agents. A caller compiled against
+ * version 4 does not allocate those fields.
+ */
 larkx_code larkx_agent_register(larkx_runtime* runtime, const larkx_agent_spec* spec, larkx_error* err);
+
+/**
+ * Registers an agent from a version-5 spec, including local_agents.
+ * The caller must pass a spec that was allocated with those fields.
+ */
+larkx_code larkx_agent_register_locals(larkx_runtime* runtime, const larkx_agent_spec* spec, larkx_error* err);
 
 /**
  * Persists the run identity before returning. Does not call a model.
@@ -530,6 +569,18 @@ larkx_code larkx_run_submit_tool(
  * and message. The core validates it and chooses the next delegation state.
  * A stale owner or a closed request is rejected.
  */
+/**
+ * Commits the stored child-run result for a LARKX_REQUEST_LOCAL_AGENT request.
+ * The child run must already be COMPLETED, FAILED, or CANCELLED. The core
+ * copies that stored result. A second submit for a closed attempt is rejected.
+ */
+larkx_code larkx_run_submit_local_agent(
+    larkx_runtime* runtime,
+    const char* run_id,
+    const char* request_id,
+    int64_t now_ms,
+    larkx_error* err);
+
 larkx_code larkx_run_submit_delegation(
     larkx_runtime* runtime,
     const char* run_id,

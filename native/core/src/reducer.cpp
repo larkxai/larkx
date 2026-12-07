@@ -151,6 +151,9 @@ std::string step_kind_name(const std::string& step_key, ExecutionTarget target) 
   if (target == ExecutionTarget::Hybrid) {
     return "remote";
   }
+  if (target == ExecutionTarget::LocalAgent) {
+    return "agent";
+  }
   return "tool";
 }
 
@@ -224,11 +227,54 @@ void add_observation(std::vector<std::pair<std::string, Json>>& fields, const Js
       fields.push_back({"toolName", jstring(name->text)});
     }
   }
+  if (kind == "agent") {
+    const Json* name = object_field(output, "name");
+    if (name != nullptr && name->kind == Json::Kind::String && safe_label(name->text)) {
+      fields.push_back({"delegatedAgent", jstring(name->text)});
+    }
+    const Json* body = object_field(output, "output");
+    if (body != nullptr && body->kind == Json::Kind::Object) {
+      for (const char* key : {"childRunId", "invocationId", "status"}) {
+        const Json* value = object_field(*body, key);
+        if (value != nullptr && value->kind == Json::Kind::String && safe_label(value->text)) {
+          fields.push_back({key, jstring(value->text)});
+        }
+      }
+      const Json* recovered = object_field(*body, "recovered");
+      if (recovered != nullptr && recovered->kind == Json::Kind::Bool) {
+        Json flag;
+        flag.kind = Json::Kind::Bool;
+        flag.boolean = recovered->boolean;
+        fields.push_back({"recovered", std::move(flag)});
+      }
+    }
+  }
   for (const char* key : {"inputTokens", "outputTokens", "timeToFirstTokenMs"}) {
     int64_t count = 0;
     if (bounded_count(object_field(output, key), count)) {
       fields.push_back({key, jint(count)});
     }
+  }
+}
+
+void add_agent_identity(std::vector<std::pair<std::string, Json>>& fields, const std::string& descriptor_json) {
+  if (descriptor_json.empty()) {
+    return;
+  }
+  Json descriptor;
+  std::string error;
+  if (!parse_json(descriptor_json, descriptor, error) || descriptor.kind != Json::Kind::Object) {
+    return;
+  }
+  for (const char* key : {"delegatedAgent", "childRunId", "invocationId"}) {
+    const Json* value = object_field(descriptor, key);
+    if (value != nullptr && value->kind == Json::Kind::String && safe_label(value->text)) {
+      fields.push_back({key, jstring(value->text)});
+    }
+  }
+  int64_t depth = 0;
+  if (bounded_count(object_field(descriptor, "depth"), depth)) {
+    fields.push_back({"depth", jint(depth)});
   }
 }
 
@@ -589,15 +635,16 @@ Status begin_step(State& state, const BeginStepInput& input) {
   state.run.updated_at = input.now_ms;
   const Step* begun = find_step(state, input.step_key);
   const int64_t attempt_number = begun == nullptr ? 1 : begun->attempt_count;
-  const std::string payload = object_payload({
+  std::vector<std::pair<std::string, Json>> fields = {
       {"stepKey", jstring(input.step_key)},
       {"effects", jstring(to_string(input.effect_type))},
       {"execution", jstring(to_string(input.execution_target))},
       {"operationId", jstring(input.operation_id)},
       {"kind", jstring(step_kind_name(input.step_key, input.execution_target))},
       {"attempt", jint(attempt_number)},
-  });
-  return append_event(state, input.event_id, "STEP_STARTED", payload, input.now_ms);
+  };
+  add_agent_identity(fields, input.descriptor_json);
+  return append_event(state, input.event_id, "STEP_STARTED", object_payload(fields), input.now_ms);
 }
 
 Status commit_step(State& state, const CommitStepInput& input) {

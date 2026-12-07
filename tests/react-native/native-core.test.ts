@@ -55,7 +55,7 @@ describe("native React Native host", () => {
     const { runtime } = await openHost();
     expect(runtime.versions).toMatchObject({
       backend: "native-cpp",
-      abi: 4,
+      abi: 5,
       protocol: 1,
       schema: 3,
     });

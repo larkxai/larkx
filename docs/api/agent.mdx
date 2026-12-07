@@ -14,6 +14,7 @@ description: createAgent options and agent.start.
 | `instructions` | Yes      | Local instructions for the model.                          |
 | `model`        | Yes      | A `Model`. `scriptedModel` and `cactusModel` both qualify. |
 | `tools`        | No       | Local tools from `defineTool`.                             |
+| `agents`       | No       | Local child agents from `localAgent`.                      |
 | `remoteAgents` | No       | Peers from `remoteAgent`. Omit them to stay on the device. |
 
 ## `start(input)`
@@ -32,3 +33,27 @@ const run = await agent.start({
 | `defer`   | No       | Store the run and return without starting the driver. Call `run.schedule()` to begin. |
 
 `start` stores the run and starts the driver. It returns the `Run` immediately. Wait with `run.result()`.
+
+## Local child agents
+
+`localAgent` registers another on-device agent as a delegation target. Register that agent with `createAgent` before the parent starts. A delegation is a child run with its own instructions and tools. It is not a tool call and it is not a remote agent.
+
+The same `Model` instance can be passed to every agent. The runtime drives one completion at a time on that instance.
+
+```typescript
+const reader = localAgent(
+  { name: "reader", version: 1 },
+  {
+    description: "Read the local note.",
+    schema: {
+      type: "object",
+      properties: { task: { type: "string" } },
+      required: ["task"],
+    },
+  },
+);
+```
+
+The child run is stored in the same database. After the process stops, resume the parent. A child that already completed is not driven again. The delegation reuses that stored result. The child's tools keep the effect class declared with `defineTool`.
+
+A delegation that would call an ancestor, or pass the depth limit, completes as a failed delegation and does not start another child run.
