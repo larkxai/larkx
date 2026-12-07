@@ -1,0 +1,183 @@
+{
+  "label": "qwen3-4b-q4",
+  "sha256": "7485fe6f11af29433bc51cab58009521f205840f5b4ae3a32fa7f92e8534fdf5",
+  "os": "linux 6.12.115+ x64",
+  "cpu": "Intel(R) Xeon(R) Processor",
+  "engine": "node-llama-cpp@3.22.4",
+  "wrapper": "QwenChatWrapper variation 3, thoughts discourage",
+  "contextSize": 4096,
+  "temperature": 0,
+  "seed": 1,
+  "thoughtTokens": 0,
+  "maxTokens": 1024,
+  "rows": [
+    {
+      "policy": "structured",
+      "schema": "required",
+      "fixture": "one-form",
+      "status": "COMPLETED",
+      "message": "The committed checklist is the terminal result.",
+      "ms": 12,
+      "runId": "run-mxdfcsik-oaqg1hou",
+      "generations": 0,
+      "unnecessary": 0,
+      "invalidToolCalls": 0,
+      "rejectedOutputs": 0,
+      "terminalStops": 1,
+      "inputTokens": 0,
+      "outputTokens": 0,
+      "rejectedSaves": 0,
+      "saves": 1,
+      "overwrites": 0,
+      "strict": {
+        "first": 1,
+        "firstSuccess": 1,
+        "best": 1,
+        "final": 1
+      },
+      "core": {
+        "first": true,
+        "firstSuccess": true,
+        "best": true,
+        "final": true
+      },
+      "amounts": {
+        "absent": 1,
+        "invented": 0,
+        "present": 0,
+        "wrong": 0,
+        "omitted": 0,
+        "unmatched": 0,
+        "extra": 0
+      },
+      "bestAmounts": {
+        "absent": 1,
+        "invented": 0,
+        "present": 0,
+        "wrong": 0,
+        "omitted": 0,
+        "unmatched": 0,
+        "extra": 0
+      },
+      "series": [
+        1
+      ],
+      "finalTasks": [
+        {
+          "person": "Chris",
+          "action": "file the signed form",
+          "deadline": "April 4",
+          "amount": ""
+        }
+      ],
+      "bestTasks": [
+        {
+          "person": "Chris",
+          "action": "file the signed form",
+          "deadline": "April 4",
+          "amount": ""
+        }
+      ],
+      "firstStrictTasks": [
+        {
+          "person": "Chris",
+          "action": "file the signed form",
+          "deadline": "April 4",
+          "amount": ""
+        }
+      ],
+      "steps": [
+        {
+          "key": "model-0",
+          "status": "COMPLETED",
+          "target": "local"
+        },
+        {
+          "key": "tool-0-0",
+          "status": "COMPLETED",
+          "target": "local"
+        },
+        {
+          "key": "model-1",
+          "status": "COMPLETED",
+          "target": "local"
+        }
+      ],
+      "events": [
+        "run-started",
+        "retry",
+        "tool-requested",
+        "tool-committed",
+        "model-requested",
+        "model-committed",
+        "before-completion",
+        "run-completed"
+      ],
+      "peakKb": 5197320,
+      "before": {
+        "runs": [
+          {
+            "run_id": "run-mxdfcsik-oaqg1hou",
+            "workflow_name": "document-agent",
+            "status": "RUNNING",
+            "updated_at": 1796657285316
+          }
+        ],
+        "steps": [
+          {
+            "runId": "run-mxdfcsik-oaqg1hou",
+            "key": "model-0",
+            "status": "COMPLETED",
+            "updatedAt": 1796657285313,
+            "outputSha256": "e48534085c196a2d023cba9f4a1a2ee629b12060e0d80ab077b1b5b929715630",
+            "saved": false
+          },
+          {
+            "runId": "run-mxdfcsik-oaqg1hou",
+            "key": "tool-0-0",
+            "status": "RUNNING",
+            "updatedAt": 1796657285316,
+            "outputSha256": null,
+            "saved": false
+          }
+        ]
+      },
+      "after": {
+        "runs": [
+          {
+            "run_id": "run-mxdfcsik-oaqg1hou",
+            "workflow_name": "document-agent",
+            "status": "COMPLETED",
+            "updated_at": 1796657289356
+          }
+        ],
+        "steps": [
+          {
+            "runId": "run-mxdfcsik-oaqg1hou",
+            "key": "model-0",
+            "status": "COMPLETED",
+            "updatedAt": 1796657285313,
+            "outputSha256": "e48534085c196a2d023cba9f4a1a2ee629b12060e0d80ab077b1b5b929715630",
+            "saved": false
+          },
+          {
+            "runId": "run-mxdfcsik-oaqg1hou",
+            "key": "tool-0-0",
+            "status": "COMPLETED",
+            "updatedAt": 1796657289354,
+            "outputSha256": "c26d09feed5d60f3ff0c8e39faebaf93a01ada7d787ec922d0d0c0ea4fbd28bf",
+            "saved": true
+          },
+          {
+            "runId": "run-mxdfcsik-oaqg1hou",
+            "key": "model-1",
+            "status": "COMPLETED",
+            "updatedAt": 1796657289356,
+            "outputSha256": "5bcbf23d60c335349ae41ba67b7feb9f3afbbc9e7924904b37e4f4229bafb5f8",
+            "saved": false
+          }
+        ]
+      }
+    }
+  ]
+}
