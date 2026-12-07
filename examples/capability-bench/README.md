@@ -73,3 +73,7 @@ pnpm exec expo run:android --device
 ```
 
 In the app, choose Local AI and download `qwen3-0.6b` before the run. `qwen3-1.7b` is the other Cactus id used by the document example. Expo Go cannot load the native runtime. Repeat on the second platform. Airplane mode after the download checks that execution does not fetch weights or call a cloud model.
+
+## Extraction and transfer
+
+`extraction/` is a separate bench for fact extraction, structured arguments, and LarkX agent-to-agent transfer. It does not replace the seven-task results above. Commands and the new measurements are in `extraction/README.md` and `extraction/RESULTS.md`.

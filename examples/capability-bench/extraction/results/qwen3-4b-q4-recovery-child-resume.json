@@ -1,0 +1,198 @@
+{
+  "label": "qwen3-4b-q4-recovery-child-resume",
+  "sha256": "7485fe6f11af29433bc51cab58009521f205840f5b4ae3a32fa7f92e8534fdf5",
+  "os": "linux 6.12.115+ x64",
+  "cpu": "Intel(R) Xeon(R) Processor",
+  "engine": "node-llama-cpp@3.22.4",
+  "wrapper": "QwenChatWrapper variation 3, thoughts discourage",
+  "contextSize": 4096,
+  "temperature": 0,
+  "seed": 1,
+  "thoughtTokens": 0,
+  "rows": [
+    {
+      "architecture": "structured-transfer",
+      "fixture": "vendor-invoice",
+      "status": "COMPLETED",
+      "message": "The checklist has been saved successfully with 3 tasks. Here are the details:\n\n1. **Action:** pay invoice 441 for $4,250  \n   **Amount:** $4,250  \n   **Deadline:** April 18  \n   **Person:** Casey  \n\n2. **Action:** debate sticker designs  \n   **Amount:** (Not specified)  \n   **Deadline:** (Not specified)  \n   **Person:** team  \n\n3. **Action:** make sticker decision  \n   **Amount:** (Not specified)  \n   **Deadline:** (Not specified)  \n   **Person:** team  \n\nLet me know if you need further assistan",
+      "ms": 19414,
+      "rootId": "run-mxd928ec-ep97dld1",
+      "childId": "child-run-mxd928ec-ep97dld1-agent-0-0",
+      "childStatus": "COMPLETED",
+      "generations": 1,
+      "inputTokens": 763,
+      "outputTokens": 137,
+      "saves": 0,
+      "reads": [],
+      "parent": {
+        "execution": "delegated",
+        "tp": 1,
+        "fp": 2,
+        "fn": 0,
+        "precision": 0.333,
+        "recall": 1,
+        "f1": 0.5,
+        "schemaValid": true,
+        "invented": 2,
+        "incorrect": 0,
+        "missing": 0,
+        "transfer": 0.5
+      },
+      "child": {
+        "execution": "COMPLETED",
+        "saves": 0,
+        "precision": 0,
+        "recall": 0,
+        "f1": 0,
+        "tp": 0,
+        "fp": 0,
+        "fn": 1,
+        "validated": false
+      },
+      "leak": [],
+      "steps": [
+        {
+          "key": "model-0",
+          "status": "COMPLETED",
+          "target": "local"
+        },
+        {
+          "key": "agent-0-0",
+          "status": "COMPLETED",
+          "target": "agent"
+        },
+        {
+          "key": "model-1",
+          "status": "COMPLETED",
+          "target": "local"
+        }
+      ],
+      "childSteps": [
+        {
+          "key": "model-0",
+          "status": "COMPLETED"
+        },
+        {
+          "key": "tool-0-0",
+          "status": "COMPLETED"
+        },
+        {
+          "key": "model-1",
+          "status": "COMPLETED"
+        }
+      ],
+      "events": [
+        "run-started",
+        "model-requested",
+        "model-committed",
+        "before-completion",
+        "run-completed",
+        "run-started",
+        "run-completed"
+      ],
+      "before": {
+        "runs": [
+          {
+            "run_id": "run-mxd928ec-ep97dld1",
+            "workflow_name": "document-agent",
+            "status": "RUNNING",
+            "updated_at": 1796646751627
+          },
+          {
+            "run_id": "child-run-mxd928ec-ep97dld1-agent-0-0",
+            "workflow_name": "task-agent",
+            "status": "COMPLETED",
+            "updated_at": 1796646751626
+          }
+        ],
+        "steps": [
+          {
+            "run_id": "child-run-mxd928ec-ep97dld1-agent-0-0",
+            "step_key": "model-0",
+            "status": "COMPLETED",
+            "updated_at": 1796646734914
+          },
+          {
+            "run_id": "child-run-mxd928ec-ep97dld1-agent-0-0",
+            "step_key": "tool-0-0",
+            "status": "COMPLETED",
+            "updated_at": 1796646734916
+          },
+          {
+            "run_id": "child-run-mxd928ec-ep97dld1-agent-0-0",
+            "step_key": "model-1",
+            "status": "COMPLETED",
+            "updated_at": 1796646751625
+          },
+          {
+            "run_id": "run-mxd928ec-ep97dld1",
+            "step_key": "model-0",
+            "status": "COMPLETED",
+            "updated_at": 1796646721583
+          },
+          {
+            "run_id": "run-mxd928ec-ep97dld1",
+            "step_key": "agent-0-0",
+            "status": "COMPLETED",
+            "updated_at": 1796646751627
+          }
+        ]
+      },
+      "after": {
+        "runs": [
+          {
+            "run_id": "run-mxd928ec-ep97dld1",
+            "workflow_name": "document-agent",
+            "status": "COMPLETED",
+            "updated_at": 1796647130477
+          },
+          {
+            "run_id": "child-run-mxd928ec-ep97dld1-agent-0-0",
+            "workflow_name": "task-agent",
+            "status": "COMPLETED",
+            "updated_at": 1796646751626
+          }
+        ],
+        "steps": [
+          {
+            "run_id": "child-run-mxd928ec-ep97dld1-agent-0-0",
+            "step_key": "model-0",
+            "status": "COMPLETED",
+            "updated_at": 1796646734914
+          },
+          {
+            "run_id": "child-run-mxd928ec-ep97dld1-agent-0-0",
+            "step_key": "tool-0-0",
+            "status": "COMPLETED",
+            "updated_at": 1796646734916
+          },
+          {
+            "run_id": "child-run-mxd928ec-ep97dld1-agent-0-0",
+            "step_key": "model-1",
+            "status": "COMPLETED",
+            "updated_at": 1796646751625
+          },
+          {
+            "run_id": "run-mxd928ec-ep97dld1",
+            "step_key": "model-0",
+            "status": "COMPLETED",
+            "updated_at": 1796646721583
+          },
+          {
+            "run_id": "run-mxd928ec-ep97dld1",
+            "step_key": "agent-0-0",
+            "status": "COMPLETED",
+            "updated_at": 1796646751627
+          },
+          {
+            "run_id": "run-mxd928ec-ep97dld1",
+            "step_key": "model-1",
+            "status": "COMPLETED",
+            "updated_at": 1796647130476
+          }
+        ]
+      },
+      "peakKb": 5882716
+    }
+  ]
+}

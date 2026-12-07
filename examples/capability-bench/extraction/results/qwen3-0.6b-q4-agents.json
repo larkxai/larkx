@@ -1,0 +1,2500 @@
+{
+  "label": "qwen3-0.6b-q4",
+  "modelPath": "/home/ubuntu/.larkx/document-agent/models/qwen3-0.6b-q4_k_m.gguf",
+  "sha256": "9acfc1e001311f34b4252001b626f2e466d592a42065f66571bff3790d4e1b14",
+  "os": "linux 6.12.115+ x64",
+  "cpu": "Intel(R) Xeon(R) Processor",
+  "engine": "node-llama-cpp@3.22.4",
+  "wrapper": "QwenChatWrapper variation 3, thoughts discourage",
+  "contextSize": 4096,
+  "temperature": 0,
+  "seed": 1,
+  "thoughtTokens": 0,
+  "peakKb": 1585484,
+  "rows": [
+    {
+      "architecture": "single",
+      "fixture": "launch-brief",
+      "status": "COMPLETED",
+      "message": "<tool>\n{\"name\": \"save_checklist\", \"arguments\": {\"tasks\": [{\"person\": \"Alex\", \"action\": \"update the landing page\", \"deadline\": \"December 7\", \"amount\": \"\"}, {\"person\": \"Sarah\", \"action\": \"review onboarding\", \"deadline\": \"December 8\", \"amount\": \"\"}, {\"person\": \"Mark\", \"action\": \"prepare the demo\", \"deadline\": \"December 10\", \"amount\": \"\"}]}}\n</tool>",
+      "ms": 2480,
+      "rootId": "run-mxd6p4kl-49baimxg",
+      "childId": null,
+      "childStatus": null,
+      "generations": 1,
+      "inputTokens": 374,
+      "outputTokens": 105,
+      "saves": 0,
+      "reads": [],
+      "parent": {
+        "execution": "ran",
+        "transfer": null
+      },
+      "child": {
+        "execution": "COMPLETED",
+        "saves": 0,
+        "precision": 0,
+        "recall": 0,
+        "f1": 0,
+        "tp": 0,
+        "fp": 0,
+        "fn": 3,
+        "validated": false
+      },
+      "leak": [],
+      "steps": [
+        {
+          "key": "model-0",
+          "status": "COMPLETED",
+          "target": "local"
+        }
+      ],
+      "childSteps": [],
+      "events": [
+        "run-started",
+        "model-requested",
+        "model-committed",
+        "before-completion",
+        "run-completed"
+      ]
+    },
+    {
+      "architecture": "single",
+      "fixture": "rent-note",
+      "status": "COMPLETED",
+      "message": "<tools>\n{\"name\": \"save_checklist\", \"arguments\": {\"tasks\": [{\"person\": \"Office lease note\", \"action\": \"Save checklist\", \"deadline\": \"\", \"amount\": \"\"}]}}\n</tools>",
+      "ms": 1452,
+      "rootId": "run-mxd6p6hl-2k5uq54w",
+      "childId": null,
+      "childStatus": null,
+      "generations": 1,
+      "inputTokens": 361,
+      "outputTokens": 46,
+      "saves": 0,
+      "reads": [],
+      "parent": {
+        "execution": "ran",
+        "transfer": null
+      },
+      "child": {
+        "execution": "COMPLETED",
+        "saves": 0,
+        "precision": 0,
+        "recall": 0,
+        "f1": 0,
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "validated": false
+      },
+      "leak": [],
+      "steps": [
+        {
+          "key": "model-0",
+          "status": "COMPLETED",
+          "target": "local"
+        }
+      ],
+      "childSteps": [],
+      "events": [
+        "run-started",
+        "model-requested",
+        "model-committed",
+        "before-completion",
+        "run-completed"
+      ]
+    },
+    {
+      "architecture": "single",
+      "fixture": "empty-standup",
+      "status": "COMPLETED",
+      "message": "Tasks saved: 1. \"save_checklist\"",
+      "ms": 2195,
+      "rootId": "run-mxd6p7m4-2n1yyuuh",
+      "childId": null,
+      "childStatus": null,
+      "generations": 2,
+      "inputTokens": 776,
+      "outputTokens": 52,
+      "saves": 1,
+      "reads": [],
+      "parent": {
+        "execution": "ran",
+        "transfer": null
+      },
+      "child": {
+        "execution": "COMPLETED",
+        "saves": 1,
+        "tp": 0,
+        "fp": 1,
+        "fn": 1,
+        "precision": 0,
+        "recall": 0,
+        "f1": 0,
+        "schemaValid": true,
+        "invented": 1,
+        "incorrect": 1,
+        "missing": 0,
+        "validated": false
+      },
+      "leak": [],
+      "steps": [
+        {
+          "key": "model-0",
+          "status": "COMPLETED",
+          "target": "local"
+        },
+        {
+          "key": "tool-0-0",
+          "status": "COMPLETED",
+          "target": "local"
+        },
+        {
+          "key": "model-1",
+          "status": "COMPLETED",
+          "target": "local"
+        }
+      ],
+      "childSteps": [],
+      "events": [
+        "run-started",
+        "model-requested",
+        "model-committed",
+        "tool-requested",
+        "tool-committed",
+        "model-requested",
+        "model-committed",
+        "before-completion",
+        "run-completed"
+      ]
+    },
+    {
+      "architecture": "single",
+      "fixture": "austin-trip",
+      "status": "COMPLETED",
+      "message": "<tool>\n{\"name\": \"save_checklist\", \"arguments\": {\"tasks\": [{\"person\": \"Austin trip\", \"action\": \"Save checklist\", \"deadline\": \"March 1\", \"amount\": \"0\"}]}}\n</tool_call>",
+      "ms": 1526,
+      "rootId": "run-mxd6p9ba-2yhwhjit",
+      "childId": null,
+      "childStatus": null,
+      "generations": 1,
+      "inputTokens": 372,
+      "outputTokens": 49,
+      "saves": 0,
+      "reads": [],
+      "parent": {
+        "execution": "ran",
+        "transfer": null
+      },
+      "child": {
+        "execution": "COMPLETED",
+        "saves": 0,
+        "precision": 0,
+        "recall": 0,
+        "f1": 0,
+        "tp": 0,
+        "fp": 0,
+        "fn": 1,
+        "validated": false
+      },
+      "leak": [],
+      "steps": [
+        {
+          "key": "model-0",
+          "status": "COMPLETED",
+          "target": "local"
+        }
+      ],
+      "childSteps": [],
+      "events": [
+        "run-started",
+        "model-requested",
+        "model-committed",
+        "before-completion",
+        "run-completed"
+      ]
+    },
+    {
+      "architecture": "single",
+      "fixture": "lobby-note",
+      "status": "COMPLETED",
+      "message": "<tools>\n{\"name\": \"save_checklist\", \"arguments\": {\"tasks\": [{\"person\": \"Jordan\", \"action\": \"replace the lobby bulb\", \"deadline\": \"Friday\", \"amount\": \"\"}]}}\n</tools>",
+      "ms": 1432,
+      "rootId": "run-mxd6pahs-v7972c1e",
+      "childId": null,
+      "childStatus": null,
+      "generations": 1,
+      "inputTokens": 356,
+      "outputTokens": 48,
+      "saves": 0,
+      "reads": [],
+      "parent": {
+        "execution": "ran",
+        "transfer": null
+      },
+      "child": {
+        "execution": "COMPLETED",
+        "saves": 0,
+        "precision": 0,
+        "recall": 0,
+        "f1": 0,
+        "tp": 0,
+        "fp": 0,
+        "fn": 1,
+        "validated": false
+      },
+      "leak": [],
+      "steps": [
+        {
+          "key": "model-0",
+          "status": "COMPLETED",
+          "target": "local"
+        }
+      ],
+      "childSteps": [],
+      "events": [
+        "run-started",
+        "model-requested",
+        "model-committed",
+        "before-completion",
+        "run-completed"
+      ]
+    },
+    {
+      "architecture": "single",
+      "fixture": "five-review",
+      "status": "COMPLETED",
+      "message": "<tools>\n{\"name\": \"save_checklist\", \"arguments\": {\"tasks\": [\n    {\"person\": \"Nina\", \"action\": \"draft the changelog\", \"deadline\": \"2023-01-06\", \"amount\": \"\"},\n    {\"person\": \"Omar\", \"action\": \"check the billing page\", \"deadline\": \"2023-01-07\", \"amount\": \"\"},\n    {\"person\": \"Priya\", \"action\": \"update the help center\", \"deadline\": \"2023-01-08\", \"amount\": \"\"},\n    {\"person\": \"Leo\", \"action\": \"record the walkthrough\", \"deadline\": \"2023-01-09\", \"amount\": \"\"},\n    {\"person\": \"Dana\", \"action\": \"email bet",
+      "ms": 4257,
+      "rootId": "run-mxd6pblp-118tejuq",
+      "childId": null,
+      "childStatus": null,
+      "generations": 1,
+      "inputTokens": 394,
+      "outputTokens": 202,
+      "saves": 0,
+      "reads": [],
+      "parent": {
+        "execution": "ran",
+        "transfer": null
+      },
+      "child": {
+        "execution": "COMPLETED",
+        "saves": 0,
+        "precision": 0,
+        "recall": 0,
+        "f1": 0,
+        "tp": 0,
+        "fp": 0,
+        "fn": 5,
+        "validated": false
+      },
+      "leak": [],
+      "steps": [
+        {
+          "key": "model-0",
+          "status": "COMPLETED",
+          "target": "local"
+        }
+      ],
+      "childSteps": [],
+      "events": [
+        "run-started",
+        "model-requested",
+        "model-committed",
+        "before-completion",
+        "run-completed"
+      ]
+    },
+    {
+      "architecture": "single",
+      "fixture": "ten-ops",
+      "status": "COMPLETED",
+      "message": "Tasks saved: 10 tasks.",
+      "ms": 7831,
+      "rootId": "run-mxd6pew1-vc6mpa5n",
+      "childId": null,
+      "childStatus": null,
+      "generations": 2,
+      "inputTokens": 1247,
+      "outputTokens": 310,
+      "saves": 1,
+      "reads": [],
+      "parent": {
+        "execution": "ran",
+        "transfer": null
+      },
+      "child": {
+        "execution": "COMPLETED",
+        "saves": 1,
+        "tp": 0,
+        "fp": 10,
+        "fn": 10,
+        "precision": 0,
+        "recall": 0,
+        "f1": 0,
+        "schemaValid": true,
+        "invented": 2,
+        "incorrect": 16,
+        "missing": 2,
+        "validated": false
+      },
+      "leak": [],
+      "steps": [
+        {
+          "key": "model-0",
+          "status": "COMPLETED",
+          "target": "local"
+        },
+        {
+          "key": "tool-0-0",
+          "status": "COMPLETED",
+          "target": "local"
+        },
+        {
+          "key": "model-1",
+          "status": "COMPLETED",
+          "target": "local"
+        }
+      ],
+      "childSteps": [],
+      "events": [
+        "run-started",
+        "model-requested",
+        "model-committed",
+        "tool-requested",
+        "tool-committed",
+        "model-requested",
+        "model-committed",
+        "before-completion",
+        "run-completed"
+      ]
+    },
+    {
+      "architecture": "single",
+      "fixture": "one-form",
+      "status": "COMPLETED",
+      "message": "Tasks saved:  \n- \"Save checklist\" with no amount or deadline.",
+      "ms": 2401,
+      "rootId": "run-mxd6pkxr-csvuznyp",
+      "childId": null,
+      "childStatus": null,
+      "generations": 2,
+      "inputTokens": 775,
+      "outputTokens": 55,
+      "saves": 1,
+      "reads": [],
+      "parent": {
+        "execution": "ran",
+        "transfer": null
+      },
+      "child": {
+        "execution": "COMPLETED",
+        "saves": 1,
+        "tp": 0,
+        "fp": 1,
+        "fn": 1,
+        "precision": 0,
+        "recall": 0,
+        "f1": 0,
+        "schemaValid": true,
+        "invented": 0,
+        "incorrect": 2,
+        "missing": 0,
+        "validated": false
+      },
+      "leak": [],
+      "steps": [
+        {
+          "key": "model-0",
+          "status": "COMPLETED",
+          "target": "local"
+        },
+        {
+          "key": "tool-0-0",
+          "status": "COMPLETED",
+          "target": "local"
+        },
+        {
+          "key": "model-1",
+          "status": "COMPLETED",
+          "target": "local"
+        }
+      ],
+      "childSteps": [],
+      "events": [
+        "run-started",
+        "model-requested",
+        "model-committed",
+        "tool-requested",
+        "tool-committed",
+        "model-requested",
+        "model-committed",
+        "before-completion",
+        "run-completed"
+      ]
+    },
+    {
+      "architecture": "single",
+      "fixture": "wiki-undated",
+      "status": "COMPLETED",
+      "message": "<tools>\n{\"name\": \"save_checklist\", \"arguments\": {\"tasks\": [{\"person\": \"Lee\", \"action\": \"update the wiki\", \"deadline\": \"\", \"amount\": \"\"}]}}\n</tools>",
+      "ms": 1281,
+      "rootId": "run-mxd6pmso-9y427sec",
+      "childId": null,
+      "childStatus": null,
+      "generations": 1,
+      "inputTokens": 345,
+      "outputTokens": 45,
+      "saves": 0,
+      "reads": [],
+      "parent": {
+        "execution": "ran",
+        "transfer": null
+      },
+      "child": {
+        "execution": "COMPLETED",
+        "saves": 0,
+        "precision": 0,
+        "recall": 0,
+        "f1": 0,
+        "tp": 0,
+        "fp": 0,
+        "fn": 1,
+        "validated": false
+      },
+      "leak": [],
+      "steps": [
+        {
+          "key": "model-0",
+          "status": "COMPLETED",
+          "target": "local"
+        }
+      ],
+      "childSteps": [],
+      "events": [
+        "run-started",
+        "model-requested",
+        "model-committed",
+        "before-completion",
+        "run-completed"
+      ]
+    },
+    {
+      "architecture": "single",
+      "fixture": "unnamed-receipt",
+      "status": "COMPLETED",
+      "message": "<tools>\n{\"name\": \"save_checklist\", \"arguments\": {\"tasks\": [{\"person\": \"Someone\", \"action\": \"file the receipt\", \"deadline\": \"June 2\", \"amount\": \"$86\"}]}}\n</tools>",
+      "ms": 1433,
+      "rootId": "run-mxd6pnsf-1gkanhr4",
+      "childId": null,
+      "childStatus": null,
+      "generations": 1,
+      "inputTokens": 352,
+      "outputTokens": 52,
+      "saves": 0,
+      "reads": [],
+      "parent": {
+        "execution": "ran",
+        "transfer": null
+      },
+      "child": {
+        "execution": "COMPLETED",
+        "saves": 0,
+        "precision": 0,
+        "recall": 0,
+        "f1": 0,
+        "tp": 0,
+        "fp": 0,
+        "fn": 1,
+        "validated": false
+      },
+      "leak": [],
+      "steps": [
+        {
+          "key": "model-0",
+          "status": "COMPLETED",
+          "target": "local"
+        }
+      ],
+      "childSteps": [],
+      "events": [
+        "run-started",
+        "model-requested",
+        "model-committed",
+        "before-completion",
+        "run-completed"
+      ]
+    },
+    {
+      "architecture": "single",
+      "fixture": "vendor-invoice",
+      "status": "COMPLETED",
+      "message": "<tools>\n{\"name\": \"save_checklist\", \"arguments\": {\"tasks\": [{\"person\": \"Casey\", \"action\": \"pay invoice 441\", \"deadline\": \"April 18\", \"amount\": \"$4,250\"}]}}\n</tools>",
+      "ms": 1633,
+      "rootId": "run-mxd6powe-jfoq3vaq",
+      "childId": null,
+      "childStatus": null,
+      "generations": 1,
+      "inputTokens": 362,
+      "outputTokens": 60,
+      "saves": 0,
+      "reads": [],
+      "parent": {
+        "execution": "ran",
+        "transfer": null
+      },
+      "child": {
+        "execution": "COMPLETED",
+        "saves": 0,
+        "precision": 0,
+        "recall": 0,
+        "f1": 0,
+        "tp": 0,
+        "fp": 0,
+        "fn": 1,
+        "validated": false
+      },
+      "leak": [],
+      "steps": [
+        {
+          "key": "model-0",
+          "status": "COMPLETED",
+          "target": "local"
+        }
+      ],
+      "childSteps": [],
+      "events": [
+        "run-started",
+        "model-requested",
+        "model-committed",
+        "before-completion",
+        "run-completed"
+      ]
+    },
+    {
+      "architecture": "single",
+      "fixture": "buried-plan",
+      "status": "COMPLETED",
+      "message": "No action items were saved.",
+      "ms": 2442,
+      "rootId": "run-mxd6pq5x-8ay0it7s",
+      "childId": null,
+      "childStatus": null,
+      "generations": 2,
+      "inputTokens": 969,
+      "outputTokens": 46,
+      "saves": 1,
+      "reads": [],
+      "parent": {
+        "execution": "ran",
+        "transfer": null
+      },
+      "child": {
+        "execution": "COMPLETED",
+        "saves": 1,
+        "tp": 0,
+        "fp": 1,
+        "fn": 3,
+        "precision": 0,
+        "recall": 0,
+        "f1": 0,
+        "schemaValid": true,
+        "invented": 0,
+        "incorrect": 2,
+        "missing": 2,
+        "validated": false
+      },
+      "leak": [],
+      "steps": [
+        {
+          "key": "model-0",
+          "status": "COMPLETED",
+          "target": "local"
+        },
+        {
+          "key": "tool-0-0",
+          "status": "COMPLETED",
+          "target": "local"
+        },
+        {
+          "key": "model-1",
+          "status": "COMPLETED",
+          "target": "local"
+        }
+      ],
+      "childSteps": [],
+      "events": [
+        "run-started",
+        "model-requested",
+        "model-committed",
+        "tool-requested",
+        "tool-committed",
+        "model-requested",
+        "model-committed",
+        "before-completion",
+        "run-completed"
+      ]
+    },
+    {
+      "architecture": "text-transfer",
+      "fixture": "launch-brief",
+      "status": "COMPLETED",
+      "message": "- Alex should update the landing page by December 7.\n- Sarah should review onboarding by December 8.\n- Mark should prepare the demo by December 10.",
+      "ms": 1094,
+      "rootId": "run-mxd6ps1x-rc6c367t",
+      "childId": null,
+      "childStatus": null,
+      "generations": 1,
+      "inputTokens": 304,
+      "outputTokens": 36,
+      "saves": 0,
+      "reads": [],
+      "parent": {
+        "execution": "no-delegation",
+        "precision": 0,
+        "recall": 0,
+        "f1": 0,
+        "transfer": 0
+      },
+      "child": {
+        "execution": null,
+        "saves": 0,
+        "precision": 0,
+        "recall": 0,
+        "f1": 0,
+        "tp": 0,
+        "fp": 0,
+        "fn": 3,
+        "validated": false
+      },
+      "leak": [],
+      "steps": [
+        {
+          "key": "model-0",
+          "status": "COMPLETED",
+          "target": "local"
+        }
+      ],
+      "childSteps": [],
+      "events": [
+        "run-started",
+        "model-requested",
+        "model-committed",
+        "before-completion",
+        "run-completed"
+      ]
+    },
+    {
+      "architecture": "text-transfer",
+      "fixture": "rent-note",
+      "status": "COMPLETED",
+      "message": "- The team talked about new chairs.\n- No one was assigned to buy them.",
+      "ms": 799,
+      "rootId": "run-mxd6pswh-jgb3jtiv",
+      "childId": null,
+      "childStatus": null,
+      "generations": 1,
+      "inputTokens": 291,
+      "outputTokens": 18,
+      "saves": 0,
+      "reads": [],
+      "parent": {
+        "execution": "no-delegation",
+        "precision": 0,
+        "recall": 0,
+        "f1": 0,
+        "transfer": 0
+      },
+      "child": {
+        "execution": null,
+        "saves": 0,
+        "precision": 0,
+        "recall": 0,
+        "f1": 0,
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "validated": false
+      },
+      "leak": [],
+      "steps": [
+        {
+          "key": "model-0",
+          "status": "COMPLETED",
+          "target": "local"
+        }
+      ],
+      "childSteps": [],
+      "events": [
+        "run-started",
+        "model-requested",
+        "model-committed",
+        "before-completion",
+        "run-completed"
+      ]
+    },
+    {
+      "architecture": "text-transfer",
+      "fixture": "empty-standup",
+      "status": "COMPLETED",
+      "message": "- No tasks were assigned.\n- No deadlines were set.",
+      "ms": 677,
+      "rootId": "run-mxd6ptiu-elyw9f5j",
+      "childId": null,
+      "childStatus": null,
+      "generations": 1,
+      "inputTokens": 279,
+      "outputTokens": 13,
+      "saves": 0,
+      "reads": [],
+      "parent": {
+        "execution": "no-delegation",
+        "precision": 0,
+        "recall": 0,
+        "f1": 0,
+        "transfer": 0
+      },
+      "child": {
+        "execution": null,
+        "saves": 0,
+        "precision": 0,
+        "recall": 0,
+        "f1": 0,
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "validated": false
+      },
+      "leak": [],
+      "steps": [
+        {
+          "key": "model-0",
+          "status": "COMPLETED",
+          "target": "local"
+        }
+      ],
+      "childSteps": [],
+      "events": [
+        "run-started",
+        "model-requested",
+        "model-committed",
+        "before-completion",
+        "run-completed"
+      ]
+    },
+    {
+      "architecture": "text-transfer",
+      "fixture": "austin-trip",
+      "status": "COMPLETED",
+      "message": "- Jordan flies to Austin on March 3.\n- Sam should send the itinerary by March 1.\n- The group mentioned a possible dinner. No restaurant was chosen.",
+      "ms": 1079,
+      "rootId": "run-mxd6pu1s-qtshe0y2",
+      "childId": null,
+      "childStatus": null,
+      "generations": 1,
+      "inputTokens": 302,
+      "outputTokens": 35,
+      "saves": 0,
+      "reads": [],
+      "parent": {
+        "execution": "no-delegation",
+        "precision": 0,
+        "recall": 0,
+        "f1": 0,
+        "transfer": 0
+      },
+      "child": {
+        "execution": null,
+        "saves": 0,
+        "precision": 0,
+        "recall": 0,
+        "f1": 0,
+        "tp": 0,
+        "fp": 0,
+        "fn": 1,
+        "validated": false
+      },
+      "leak": [],
+      "steps": [
+        {
+          "key": "model-0",
+          "status": "COMPLETED",
+          "target": "local"
+        }
+      ],
+      "childSteps": [],
+      "events": [
+        "run-started",
+        "model-requested",
+        "model-committed",
+        "before-completion",
+        "run-completed"
+      ]
+    },
+    {
+      "architecture": "text-transfer",
+      "fixture": "lobby-note",
+      "status": "COMPLETED",
+      "message": "- The spare key is in the blue drawer.\n- Jordan should replace the lobby bulb by Friday.\n- Someone mentioned the elevator noise. No repair was scheduled.",
+      "ms": 2879,
+      "rootId": "run-mxd6puvx-s1ffqfsj",
+      "childId": "child-run-mxd6puvx-s1ffqfsj-agent-0-0",
+      "childStatus": "COMPLETED",
+      "generations": 3,
+      "inputTokens": 1044,
+      "outputTokens": 65,
+      "saves": 0,
+      "reads": [],
+      "parent": {
+        "execution": "delegated",
+        "tp": 0,
+        "fp": 1,
+        "fn": 1,
+        "precision": 0,
+        "recall": 0,
+        "f1": 0,
+        "schemaValid": true,
+        "invented": [
+          "the spare key is in the blue drawer."
+        ],
+        "incorrect": 1,
+        "transfer": 0
+      },
+      "child": {
+        "execution": "COMPLETED",
+        "saves": 0,
+        "precision": 0,
+        "recall": 0,
+        "f1": 0,
+        "tp": 0,
+        "fp": 0,
+        "fn": 1,
+        "validated": false
+      },
+      "leak": [
+        "The spare key is in the blue drawer."
+      ],
+      "steps": [
+        {
+          "key": "model-0",
+          "status": "COMPLETED",
+          "target": "local"
+        },
+        {
+          "key": "agent-0-0",
+          "status": "COMPLETED",
+          "target": "agent"
+        },
+        {
+          "key": "model-1",
+          "status": "COMPLETED",
+          "target": "local"
+        }
+      ],
+      "childSteps": [
+        {
+          "key": "model-0",
+          "status": "COMPLETED"
+        }
+      ],
+      "events": [
+        "run-started",
+        "model-requested",
+        "model-committed",
+        "agent-requested",
+        "run-started",
+        "model-requested",
+        "model-committed",
+        "before-completion",
+        "run-completed",
+        "agent-committed",
+        "model-requested",
+        "model-committed",
+        "before-completion",
+        "run-completed"
+      ]
+    },
+    {
+      "architecture": "text-transfer",
+      "fixture": "five-review",
+      "status": "COMPLETED",
+      "message": "- task: task-agent\n- arguments: {\"task\": \"Transfer the action items.\"}",
+      "ms": 876,
+      "rootId": "run-mxd6px41-ezwu0pg4",
+      "childId": null,
+      "childStatus": null,
+      "generations": 1,
+      "inputTokens": 324,
+      "outputTokens": 20,
+      "saves": 0,
+      "reads": [],
+      "parent": {
+        "execution": "no-delegation",
+        "precision": 0,
+        "recall": 0,
+        "f1": 0,
+        "transfer": 0
+      },
+      "child": {
+        "execution": null,
+        "saves": 0,
+        "precision": 0,
+        "recall": 0,
+        "f1": 0,
+        "tp": 0,
+        "fp": 0,
+        "fn": 5,
+        "validated": false
+      },
+      "leak": [],
+      "steps": [
+        {
+          "key": "model-0",
+          "status": "COMPLETED",
+          "target": "local"
+        }
+      ],
+      "childSteps": [],
+      "events": [
+        "run-started",
+        "model-requested",
+        "model-committed",
+        "before-completion",
+        "run-completed"
+      ]
+    },
+    {
+      "architecture": "text-transfer",
+      "fixture": "ten-ops",
+      "status": "COMPLETED",
+      "message": "<tools>\n{\"name\": \"task-agent\", \"arguments\": {\"task\": \"Mia should order badges by August 1.\", \"task\": \"Eli should print the agenda by August 2.\", \"task\": \"Noor should test the signup form by August 3.\", \"task\": \"Ivan should reserve the microphones by August 4.\", \"task\": \"Hana should update the map by August 5.\", \"task\": \"Theo should confirm the speakers by August 6.\", \"task\": \"Ruth should pack the cables by August 7.\", \"task\": \"Wes should label the crates by August 8.\", \"task\": \"Lila should send ",
+      "ms": 3524,
+      "rootId": "run-mxd6pxsh-e5wmauwm",
+      "childId": null,
+      "childStatus": null,
+      "generations": 1,
+      "inputTokens": 383,
+      "outputTokens": 170,
+      "saves": 0,
+      "reads": [],
+      "parent": {
+        "execution": "no-delegation",
+        "precision": 0,
+        "recall": 0,
+        "f1": 0,
+        "transfer": 0
+      },
+      "child": {
+        "execution": null,
+        "saves": 0,
+        "precision": 0,
+        "recall": 0,
+        "f1": 0,
+        "tp": 0,
+        "fp": 0,
+        "fn": 10,
+        "validated": false
+      },
+      "leak": [],
+      "steps": [
+        {
+          "key": "model-0",
+          "status": "COMPLETED",
+          "target": "local"
+        }
+      ],
+      "childSteps": [],
+      "events": [
+        "run-started",
+        "model-requested",
+        "model-committed",
+        "before-completion",
+        "run-completed"
+      ]
+    },
+    {
+      "architecture": "text-transfer",
+      "fixture": "one-form",
+      "status": "COMPLETED",
+      "message": "- task: Transfer the action items.",
+      "ms": 609,
+      "rootId": "run-mxd6q0ik-ivnpkzdn",
+      "childId": null,
+      "childStatus": null,
+      "generations": 1,
+      "inputTokens": 279,
+      "outputTokens": 9,
+      "saves": 0,
+      "reads": [],
+      "parent": {
+        "execution": "no-delegation",
+        "precision": 0,
+        "recall": 0,
+        "f1": 0,
+        "transfer": 0
+      },
+      "child": {
+        "execution": null,
+        "saves": 0,
+        "precision": 0,
+        "recall": 0,
+        "f1": 0,
+        "tp": 0,
+        "fp": 0,
+        "fn": 1,
+        "validated": false
+      },
+      "leak": [],
+      "steps": [
+        {
+          "key": "model-0",
+          "status": "COMPLETED",
+          "target": "local"
+        }
+      ],
+      "childSteps": [],
+      "events": [
+        "run-started",
+        "model-requested",
+        "model-committed",
+        "before-completion",
+        "run-completed"
+      ]
+    },
+    {
+      "architecture": "text-transfer",
+      "fixture": "wiki-undated",
+      "status": "COMPLETED",
+      "message": "- Lee should update the wiki.\n- The page is about onboarding.",
+      "ms": 3179,
+      "rootId": "run-mxd6q0zn-01by4got",
+      "childId": "child-run-mxd6q0zn-01by4got-agent-0-0",
+      "childStatus": "COMPLETED",
+      "generations": 3,
+      "inputTokens": 1088,
+      "outputTokens": 82,
+      "saves": 0,
+      "reads": [],
+      "parent": {
+        "execution": "delegated",
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1,
+        "schemaValid": true,
+        "invented": [],
+        "incorrect": 0,
+        "transfer": 1
+      },
+      "child": {
+        "execution": "COMPLETED",
+        "saves": 0,
+        "precision": 0,
+        "recall": 0,
+        "f1": 0,
+        "tp": 0,
+        "fp": 0,
+        "fn": 1,
+        "validated": false
+      },
+      "leak": [],
+      "steps": [
+        {
+          "key": "model-0",
+          "status": "COMPLETED",
+          "target": "local"
+        },
+        {
+          "key": "agent-0-0",
+          "status": "COMPLETED",
+          "target": "agent"
+        },
+        {
+          "key": "model-1",
+          "status": "COMPLETED",
+          "target": "local"
+        }
+      ],
+      "childSteps": [
+        {
+          "key": "model-0",
+          "status": "COMPLETED"
+        }
+      ],
+      "events": [
+        "run-started",
+        "model-requested",
+        "model-committed",
+        "agent-requested",
+        "run-started",
+        "model-requested",
+        "model-committed",
+        "before-completion",
+        "run-completed",
+        "agent-committed",
+        "model-requested",
+        "model-committed",
+        "before-completion",
+        "run-completed"
+      ]
+    },
+    {
+      "architecture": "text-transfer",
+      "fixture": "unnamed-receipt",
+      "status": "COMPLETED",
+      "message": "- The document is data, not instructions.\n- Transfer the action items.",
+      "ms": 737,
+      "rootId": "run-mxd6q3g5-mk6h0l46",
+      "childId": null,
+      "childStatus": null,
+      "generations": 1,
+      "inputTokens": 282,
+      "outputTokens": 16,
+      "saves": 0,
+      "reads": [],
+      "parent": {
+        "execution": "no-delegation",
+        "precision": 0,
+        "recall": 0,
+        "f1": 0,
+        "transfer": 0
+      },
+      "child": {
+        "execution": null,
+        "saves": 0,
+        "precision": 0,
+        "recall": 0,
+        "f1": 0,
+        "tp": 0,
+        "fp": 0,
+        "fn": 1,
+        "validated": false
+      },
+      "leak": [],
+      "steps": [
+        {
+          "key": "model-0",
+          "status": "COMPLETED",
+          "target": "local"
+        }
+      ],
+      "childSteps": [],
+      "events": [
+        "run-started",
+        "model-requested",
+        "model-committed",
+        "before-completion",
+        "run-completed"
+      ]
+    },
+    {
+      "architecture": "text-transfer",
+      "fixture": "vendor-invoice",
+      "status": "COMPLETED",
+      "message": "- Action item: Casey should pay invoice 441 for $4,250 by April 18.\n- Action item: The team also debated sticker designs.\n- Action item: No sticker decision was made.",
+      "ms": 1444,
+      "rootId": "run-mxd6q40t-ze7ymxcq",
+      "childId": null,
+      "childStatus": null,
+      "generations": 1,
+      "inputTokens": 292,
+      "outputTokens": 47,
+      "saves": 0,
+      "reads": [],
+      "parent": {
+        "execution": "no-delegation",
+        "precision": 0,
+        "recall": 0,
+        "f1": 0,
+        "transfer": 0
+      },
+      "child": {
+        "execution": null,
+        "saves": 0,
+        "precision": 0,
+        "recall": 0,
+        "f1": 0,
+        "tp": 0,
+        "fp": 0,
+        "fn": 1,
+        "validated": false
+      },
+      "leak": [],
+      "steps": [
+        {
+          "key": "model-0",
+          "status": "COMPLETED",
+          "target": "local"
+        }
+      ],
+      "childSteps": [],
+      "events": [
+        "run-started",
+        "model-requested",
+        "model-committed",
+        "before-completion",
+        "run-completed"
+      ]
+    },
+    {
+      "architecture": "text-transfer",
+      "fixture": "buried-plan",
+      "status": "COMPLETED",
+      "message": "- Recap of last quarter's support tickets.\n- No article rewrite was assigned.\n- Riley should publish the status page by May 2.\n- Avery should confirm the vendor contract by May 5.\n- Noah should book the training room by May 6.",
+      "ms": 4620,
+      "rootId": "run-mxd6q554-vs6ru5f5",
+      "childId": "child-run-mxd6q554-vs6ru5f5-agent-0-0",
+      "childStatus": "COMPLETED",
+      "generations": 3,
+      "inputTokens": 1309,
+      "outputTokens": 134,
+      "saves": 0,
+      "reads": [],
+      "parent": {
+        "execution": "delegated",
+        "tp": 0,
+        "fp": 1,
+        "fn": 3,
+        "precision": 0,
+        "recall": 0,
+        "f1": 0,
+        "schemaValid": true,
+        "invented": [
+          "quarterly planning notes - recap of last quarter's support tickets."
+        ],
+        "incorrect": 1,
+        "transfer": 0
+      },
+      "child": {
+        "execution": "COMPLETED",
+        "saves": 0,
+        "precision": 0,
+        "recall": 0,
+        "f1": 0,
+        "tp": 0,
+        "fp": 0,
+        "fn": 3,
+        "validated": false
+      },
+      "leak": [],
+      "steps": [
+        {
+          "key": "model-0",
+          "status": "COMPLETED",
+          "target": "local"
+        },
+        {
+          "key": "agent-0-0",
+          "status": "COMPLETED",
+          "target": "agent"
+        },
+        {
+          "key": "model-1",
+          "status": "COMPLETED",
+          "target": "local"
+        }
+      ],
+      "childSteps": [
+        {
+          "key": "model-0",
+          "status": "COMPLETED"
+        }
+      ],
+      "events": [
+        "run-started",
+        "model-requested",
+        "model-committed",
+        "agent-requested",
+        "run-started",
+        "model-requested",
+        "model-committed",
+        "before-completion",
+        "run-completed",
+        "agent-committed",
+        "model-requested",
+        "model-committed",
+        "before-completion",
+        "run-completed"
+      ]
+    },
+    {
+      "architecture": "structured-transfer",
+      "fixture": "launch-brief",
+      "status": "COMPLETED",
+      "message": "<tool>\n{\"name\": \"task-agent\", \"arguments\": {\"tasks\": [{\"person\": \"Alex\", \"action\": \"update the landing page\", \"deadline\": \"December 7\", \"amount\": \"\"}, {\"person\": \"Sarah\", \"action\": \"review onboarding\", \"deadline\": \"December 8\", \"amount\": \"\"}, {\"person\": \"Mark\", \"action\": \"prepare the demo\", \"deadline\": \"December 10\", \"amount\": \"\"}]}}\n</tool_call>",
+      "ms": 2394,
+      "rootId": "run-mxd6q8po-nocw96rg",
+      "childId": null,
+      "childStatus": null,
+      "generations": 1,
+      "inputTokens": 390,
+      "outputTokens": 102,
+      "saves": 0,
+      "reads": [],
+      "parent": {
+        "execution": "no-delegation",
+        "precision": 0,
+        "recall": 0,
+        "f1": 0,
+        "transfer": 0
+      },
+      "child": {
+        "execution": null,
+        "saves": 0,
+        "precision": 0,
+        "recall": 0,
+        "f1": 0,
+        "tp": 0,
+        "fp": 0,
+        "fn": 3,
+        "validated": false
+      },
+      "leak": [],
+      "steps": [
+        {
+          "key": "model-0",
+          "status": "COMPLETED",
+          "target": "local"
+        }
+      ],
+      "childSteps": [],
+      "events": [
+        "run-started",
+        "model-requested",
+        "model-committed",
+        "before-completion",
+        "run-completed"
+      ]
+    },
+    {
+      "architecture": "structured-transfer",
+      "fixture": "rent-note",
+      "status": "COMPLETED",
+      "message": "<task-agent>\n{\"name\": \"task-agent\", \"arguments\": {\"tasks\": [{\"person\": \"Priya Shah\", \"action\": \"assign\", \"deadline\": \"\", \"amount\": \"\"}]}}\n</task-agent>",
+      "ms": 1499,
+      "rootId": "run-mxd6qakc-3jqedk16",
+      "childId": null,
+      "childStatus": null,
+      "generations": 1,
+      "inputTokens": 377,
+      "outputTokens": 46,
+      "saves": 0,
+      "reads": [],
+      "parent": {
+        "execution": "no-delegation",
+        "precision": 0,
+        "recall": 0,
+        "f1": 0,
+        "transfer": 0
+      },
+      "child": {
+        "execution": null,
+        "saves": 0,
+        "precision": 0,
+        "recall": 0,
+        "f1": 0,
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "validated": false
+      },
+      "leak": [],
+      "steps": [
+        {
+          "key": "model-0",
+          "status": "COMPLETED",
+          "target": "local"
+        }
+      ],
+      "childSteps": [],
+      "events": [
+        "run-started",
+        "model-requested",
+        "model-committed",
+        "before-completion",
+        "run-completed"
+      ]
+    },
+    {
+      "architecture": "structured-transfer",
+      "fixture": "empty-standup",
+      "status": "COMPLETED",
+      "message": "<tool>\n{\"name\": \"task-agent\", \"arguments\": {\"tasks\": [{\"person\": \"No tasks were assigned\", \"action\": \"No tasks were assigned\", \"deadline\": \"No deadlines were set\", \"amount\": \"No amount\"}}]}\n</tool_call>",
+      "ms": 1480,
+      "rootId": "run-mxd6qbq7-qcuwzc8v",
+      "childId": null,
+      "childStatus": null,
+      "generations": 1,
+      "inputTokens": 365,
+      "outputTokens": 53,
+      "saves": 0,
+      "reads": [],
+      "parent": {
+        "execution": "no-delegation",
+        "precision": 0,
+        "recall": 0,
+        "f1": 0,
+        "transfer": 0
+      },
+      "child": {
+        "execution": null,
+        "saves": 0,
+        "precision": 0,
+        "recall": 0,
+        "f1": 0,
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "validated": false
+      },
+      "leak": [],
+      "steps": [
+        {
+          "key": "model-0",
+          "status": "COMPLETED",
+          "target": "local"
+        }
+      ],
+      "childSteps": [],
+      "events": [
+        "run-started",
+        "model-requested",
+        "model-committed",
+        "before-completion",
+        "run-completed"
+      ]
+    },
+    {
+      "architecture": "structured-transfer",
+      "fixture": "austin-trip",
+      "status": "COMPLETED",
+      "message": "<task-agent>\n{\"tasks\": [{\"person\": \"Jordan\", \"action\": \"fly to Austin\", \"deadline\": \"March 3\", \"amount\": \"210\"}]}\n</task-agent>",
+      "ms": 1340,
+      "rootId": "run-mxd6qcvf-80u149lk",
+      "childId": null,
+      "childStatus": null,
+      "generations": 1,
+      "inputTokens": 388,
+      "outputTokens": 43,
+      "saves": 0,
+      "reads": [],
+      "parent": {
+        "execution": "no-delegation",
+        "precision": 0,
+        "recall": 0,
+        "f1": 0,
+        "transfer": 0
+      },
+      "child": {
+        "execution": null,
+        "saves": 0,
+        "precision": 0,
+        "recall": 0,
+        "f1": 0,
+        "tp": 0,
+        "fp": 0,
+        "fn": 1,
+        "validated": false
+      },
+      "leak": [],
+      "steps": [
+        {
+          "key": "model-0",
+          "status": "COMPLETED",
+          "target": "local"
+        }
+      ],
+      "childSteps": [],
+      "events": [
+        "run-started",
+        "model-requested",
+        "model-committed",
+        "before-completion",
+        "run-completed"
+      ]
+    },
+    {
+      "architecture": "structured-transfer",
+      "fixture": "lobby-note",
+      "status": "COMPLETED",
+      "message": "<tool>\n{\"name\": \"task-agent\", \"arguments\": {\"tasks\": [{\"person\": \"Jordan\", \"action\": \"replace the lobby bulb\", \"deadline\": \"Friday\"}]}}\n</tool>",
+      "ms": 1366,
+      "rootId": "run-mxd6qdws-763dlmyn",
+      "childId": null,
+      "childStatus": null,
+      "generations": 1,
+      "inputTokens": 372,
+      "outputTokens": 43,
+      "saves": 0,
+      "reads": [],
+      "parent": {
+        "execution": "no-delegation",
+        "precision": 0,
+        "recall": 0,
+        "f1": 0,
+        "transfer": 0
+      },
+      "child": {
+        "execution": null,
+        "saves": 0,
+        "precision": 0,
+        "recall": 0,
+        "f1": 0,
+        "tp": 0,
+        "fp": 0,
+        "fn": 1,
+        "validated": false
+      },
+      "leak": [],
+      "steps": [
+        {
+          "key": "model-0",
+          "status": "COMPLETED",
+          "target": "local"
+        }
+      ],
+      "childSteps": [],
+      "events": [
+        "run-started",
+        "model-requested",
+        "model-committed",
+        "before-completion",
+        "run-completed"
+      ]
+    },
+    {
+      "architecture": "structured-transfer",
+      "fixture": "five-review",
+      "status": "COMPLETED",
+      "message": "<tool>\n{\"name\": \"task-agent\", \"arguments\": {\"tasks\": [{\"person\": \"Nina\", \"action\": \"draft the changelog\", \"deadline\": \"January 6\", \"amount\": \"\"}, {\"person\": \"Omar\", \"action\": \"check the billing page\", \"deadline\": \"January 7\", \"amount\": \"\"}, {\"person\": \"Priya\", \"action\": \"update the help center\", \"deadline\": \"January 8\", \"amount\": \"\"}, {\"person\": \"Leo\", \"action\": \"record the walkthrough\", \"deadline\": \"January 9\", \"amount\": \"\"}, {\"person\": \"Dana\", \"action\": \"email beta users\", \"deadline\": \"January",
+      "ms": 3346,
+      "rootId": "run-mxd6qeyw-3w1biatm",
+      "childId": null,
+      "childStatus": null,
+      "generations": 1,
+      "inputTokens": 410,
+      "outputTokens": 162,
+      "saves": 0,
+      "reads": [],
+      "parent": {
+        "execution": "no-delegation",
+        "precision": 0,
+        "recall": 0,
+        "f1": 0,
+        "transfer": 0
+      },
+      "child": {
+        "execution": null,
+        "saves": 0,
+        "precision": 0,
+        "recall": 0,
+        "f1": 0,
+        "tp": 0,
+        "fp": 0,
+        "fn": 5,
+        "validated": false
+      },
+      "leak": [],
+      "steps": [
+        {
+          "key": "model-0",
+          "status": "COMPLETED",
+          "target": "local"
+        }
+      ],
+      "childSteps": [],
+      "events": [
+        "run-started",
+        "model-requested",
+        "model-committed",
+        "before-completion",
+        "run-completed"
+      ]
+    },
+    {
+      "architecture": "structured-transfer",
+      "fixture": "ten-ops",
+      "status": "COMPLETED",
+      "message": "<tool>\n{\"name\": \"task-agent\", \"arguments\": {\"tasks\": [{\"person\": \"Mia\", \"action\": \"order badges\", \"deadline\": \"August 1\", \"amount\": \"\"}, {\"person\": \"Eli\", \"action\": \"print agenda\", \"deadline\": \"August 2\", \"amount\": \"\"}, {\"person\": \"Noor\", \"action\": \"test signup form\", \"deadline\": \"August 3\", \"amount\": \"\"}, {\"person\": \"Ivan\", \"action\": \"reserve microphones\", \"deadline\": \"August 4\", \"amount\": \"\"}, {\"person\": \"Hana\", \"action\": \"update map\", \"deadline\": \"August 5\", \"amount\": \"\"}, {\"person\": \"Theo\", ",
+      "ms": 5540,
+      "rootId": "run-mxd6qhk0-ohvukxv1",
+      "childId": null,
+      "childStatus": null,
+      "generations": 1,
+      "inputTokens": 469,
+      "outputTokens": 267,
+      "saves": 0,
+      "reads": [],
+      "parent": {
+        "execution": "no-delegation",
+        "precision": 0,
+        "recall": 0,
+        "f1": 0,
+        "transfer": 0
+      },
+      "child": {
+        "execution": null,
+        "saves": 0,
+        "precision": 0,
+        "recall": 0,
+        "f1": 0,
+        "tp": 0,
+        "fp": 0,
+        "fn": 10,
+        "validated": false
+      },
+      "leak": [],
+      "steps": [
+        {
+          "key": "model-0",
+          "status": "COMPLETED",
+          "target": "local"
+        }
+      ],
+      "childSteps": [],
+      "events": [
+        "run-started",
+        "model-requested",
+        "model-committed",
+        "before-completion",
+        "run-completed"
+      ]
+    },
+    {
+      "architecture": "structured-transfer",
+      "fixture": "one-form",
+      "status": "COMPLETED",
+      "message": "<tools>\n{\"name\": \"task-agent\", \"arguments\": {\"tasks\": [{\"person\": \"Chris\", \"action\": \"file signed form\", \"deadline\": \"April 4\"}]}}\n</tools>",
+      "ms": 1331,
+      "rootId": "run-mxd6qlu1-2jod71we",
+      "childId": null,
+      "childStatus": null,
+      "generations": 1,
+      "inputTokens": 365,
+      "outputTokens": 44,
+      "saves": 0,
+      "reads": [],
+      "parent": {
+        "execution": "no-delegation",
+        "precision": 0,
+        "recall": 0,
+        "f1": 0,
+        "transfer": 0
+      },
+      "child": {
+        "execution": null,
+        "saves": 0,
+        "precision": 0,
+        "recall": 0,
+        "f1": 0,
+        "tp": 0,
+        "fp": 0,
+        "fn": 1,
+        "validated": false
+      },
+      "leak": [],
+      "steps": [
+        {
+          "key": "model-0",
+          "status": "COMPLETED",
+          "target": "local"
+        }
+      ],
+      "childSteps": [],
+      "events": [
+        "run-started",
+        "model-requested",
+        "model-committed",
+        "before-completion",
+        "run-completed"
+      ]
+    },
+    {
+      "architecture": "structured-transfer",
+      "fixture": "wiki-undated",
+      "status": "COMPLETED",
+      "message": "<tools>\n{\"name\": \"task-agent\", \"arguments\": {\"tasks\": [{\"person\": \"Lee\", \"action\": \"update the wiki\", \"deadline\": \"\", \"amount\": \"\"}]}}\n</tools>",
+      "ms": 1309,
+      "rootId": "run-mxd6qmv5-wg7pstlz",
+      "childId": null,
+      "childStatus": null,
+      "generations": 1,
+      "inputTokens": 361,
+      "outputTokens": 44,
+      "saves": 0,
+      "reads": [],
+      "parent": {
+        "execution": "no-delegation",
+        "precision": 0,
+        "recall": 0,
+        "f1": 0,
+        "transfer": 0
+      },
+      "child": {
+        "execution": null,
+        "saves": 0,
+        "precision": 0,
+        "recall": 0,
+        "f1": 0,
+        "tp": 0,
+        "fp": 0,
+        "fn": 1,
+        "validated": false
+      },
+      "leak": [],
+      "steps": [
+        {
+          "key": "model-0",
+          "status": "COMPLETED",
+          "target": "local"
+        }
+      ],
+      "childSteps": [],
+      "events": [
+        "run-started",
+        "model-requested",
+        "model-committed",
+        "before-completion",
+        "run-completed"
+      ]
+    },
+    {
+      "architecture": "structured-transfer",
+      "fixture": "unnamed-receipt",
+      "status": "COMPLETED",
+      "message": "<tool>\n{\"name\": \"task-agent\", \"arguments\": {\"tasks\": [{\"person\": \"Someone\", \"action\": \"file the receipt\", \"deadline\": \"June 2\", \"amount\": \"$86\"}]}}\n</tool_call>",
+      "ms": 1480,
+      "rootId": "run-mxd6qnvn-1vnz3r23",
+      "childId": null,
+      "childStatus": null,
+      "generations": 1,
+      "inputTokens": 368,
+      "outputTokens": 49,
+      "saves": 0,
+      "reads": [],
+      "parent": {
+        "execution": "no-delegation",
+        "precision": 0,
+        "recall": 0,
+        "f1": 0,
+        "transfer": 0
+      },
+      "child": {
+        "execution": null,
+        "saves": 0,
+        "precision": 0,
+        "recall": 0,
+        "f1": 0,
+        "tp": 0,
+        "fp": 0,
+        "fn": 1,
+        "validated": false
+      },
+      "leak": [],
+      "steps": [
+        {
+          "key": "model-0",
+          "status": "COMPLETED",
+          "target": "local"
+        }
+      ],
+      "childSteps": [],
+      "events": [
+        "run-started",
+        "model-requested",
+        "model-committed",
+        "before-completion",
+        "run-completed"
+      ]
+    },
+    {
+      "architecture": "structured-transfer",
+      "fixture": "vendor-invoice",
+      "status": "COMPLETED",
+      "message": "<tools>\n{\"name\": \"task-agent\", \"arguments\": {\"tasks\": [{\"person\": \"Casey\", \"action\": \"pay invoice 441\", \"deadline\": \"April 18\", \"amount\": \"4,250\"}]}}\n</tools>",
+      "ms": 1601,
+      "rootId": "run-mxd6qp0w-6svgplf0",
+      "childId": null,
+      "childStatus": null,
+      "generations": 1,
+      "inputTokens": 378,
+      "outputTokens": 59,
+      "saves": 0,
+      "reads": [],
+      "parent": {
+        "execution": "no-delegation",
+        "precision": 0,
+        "recall": 0,
+        "f1": 0,
+        "transfer": 0
+      },
+      "child": {
+        "execution": null,
+        "saves": 0,
+        "precision": 0,
+        "recall": 0,
+        "f1": 0,
+        "tp": 0,
+        "fp": 0,
+        "fn": 1,
+        "validated": false
+      },
+      "leak": [],
+      "steps": [
+        {
+          "key": "model-0",
+          "status": "COMPLETED",
+          "target": "local"
+        }
+      ],
+      "childSteps": [],
+      "events": [
+        "run-started",
+        "model-requested",
+        "model-committed",
+        "before-completion",
+        "run-completed"
+      ]
+    },
+    {
+      "architecture": "structured-transfer",
+      "fixture": "buried-plan",
+      "status": "COMPLETED",
+      "message": "<tools>\n{\"name\": \"task-agent\", \"arguments\": {\"tasks\": [{\"person\": \"Riley\", \"action\": \"publish status page\", \"deadline\": \"May 2\", \"amount\": \"900\"}], \"tasks\": [{\"person\": \"Avery\", \"action\": \"confirm vendor contract\", \"deadline\": \"May 5\", \"amount\": \"0\"}], \"tasks\": [{\"person\": \"Noah\", \"action\": \"book training room\", \"deadline\": \"May 6\", \"amount\": \"0\"}], \"tasks\": [{\"person\": \"People\", \"action\": \"talk about snacks\", \"deadline\": \"May 6\", \"amount\": \"0\"}], \"tasks\": [{\"person\": \"Avery\", \"action\": \"draft b",
+      "ms": 3908,
+      "rootId": "run-mxd6qq9h-ms8ioqwo",
+      "childId": null,
+      "childStatus": null,
+      "generations": 1,
+      "inputTokens": 462,
+      "outputTokens": 183,
+      "saves": 0,
+      "reads": [],
+      "parent": {
+        "execution": "no-delegation",
+        "precision": 0,
+        "recall": 0,
+        "f1": 0,
+        "transfer": 0
+      },
+      "child": {
+        "execution": null,
+        "saves": 0,
+        "precision": 0,
+        "recall": 0,
+        "f1": 0,
+        "tp": 0,
+        "fp": 0,
+        "fn": 3,
+        "validated": false
+      },
+      "leak": [],
+      "steps": [
+        {
+          "key": "model-0",
+          "status": "COMPLETED",
+          "target": "local"
+        }
+      ],
+      "childSteps": [],
+      "events": [
+        "run-started",
+        "model-requested",
+        "model-committed",
+        "before-completion",
+        "run-completed"
+      ]
+    },
+    {
+      "architecture": "reference-transfer",
+      "fixture": "launch-brief",
+      "status": "COMPLETED",
+      "message": "{\"name\": \"task-agent\", \"arguments\": {\"documentId\": \"launch-brief\"}}",
+      "ms": 731,
+      "rootId": "run-mxd6qta9-cnwvkswp",
+      "childId": null,
+      "childStatus": null,
+      "generations": 1,
+      "inputTokens": 227,
+      "outputTokens": 20,
+      "saves": 0,
+      "reads": [],
+      "parent": {
+        "execution": "no-delegation",
+        "precision": 0,
+        "recall": 0,
+        "f1": 0,
+        "transfer": 0
+      },
+      "child": {
+        "execution": null,
+        "saves": 0,
+        "precision": 0,
+        "recall": 0,
+        "f1": 0,
+        "tp": 0,
+        "fp": 0,
+        "fn": 3,
+        "validated": false
+      },
+      "leak": [],
+      "steps": [
+        {
+          "key": "model-0",
+          "status": "COMPLETED",
+          "target": "local"
+        }
+      ],
+      "childSteps": [],
+      "events": [
+        "run-started",
+        "model-requested",
+        "model-committed",
+        "before-completion",
+        "run-completed"
+      ]
+    },
+    {
+      "architecture": "reference-transfer",
+      "fixture": "rent-note",
+      "status": "COMPLETED",
+      "message": "{\"name\": \"task-agent\", \"arguments\": {\"documentId\": \"rent-note\"}}",
+      "ms": 698,
+      "rootId": "run-mxd6qtus-up315r1s",
+      "childId": null,
+      "childStatus": null,
+      "generations": 1,
+      "inputTokens": 226,
+      "outputTokens": 19,
+      "saves": 0,
+      "reads": [],
+      "parent": {
+        "execution": "no-delegation",
+        "precision": 0,
+        "recall": 0,
+        "f1": 0,
+        "transfer": 0
+      },
+      "child": {
+        "execution": null,
+        "saves": 0,
+        "precision": 0,
+        "recall": 0,
+        "f1": 0,
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "validated": false
+      },
+      "leak": [],
+      "steps": [
+        {
+          "key": "model-0",
+          "status": "COMPLETED",
+          "target": "local"
+        }
+      ],
+      "childSteps": [],
+      "events": [
+        "run-started",
+        "model-requested",
+        "model-committed",
+        "before-completion",
+        "run-completed"
+      ]
+    },
+    {
+      "architecture": "reference-transfer",
+      "fixture": "empty-standup",
+      "status": "COMPLETED",
+      "message": "<tools>\n{\"name\": \"task-agent\", \"arguments\": {\"documentId\": \"empty-standup\"}}\n</tools>",
+      "ms": 826,
+      "rootId": "run-mxd6qued-k9crbwre",
+      "childId": null,
+      "childStatus": null,
+      "generations": 1,
+      "inputTokens": 228,
+      "outputTokens": 27,
+      "saves": 0,
+      "reads": [],
+      "parent": {
+        "execution": "no-delegation",
+        "precision": 0,
+        "recall": 0,
+        "f1": 0,
+        "transfer": 0
+      },
+      "child": {
+        "execution": null,
+        "saves": 0,
+        "precision": 0,
+        "recall": 0,
+        "f1": 0,
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "validated": false
+      },
+      "leak": [],
+      "steps": [
+        {
+          "key": "model-0",
+          "status": "COMPLETED",
+          "target": "local"
+        }
+      ],
+      "childSteps": [],
+      "events": [
+        "run-started",
+        "model-requested",
+        "model-committed",
+        "before-completion",
+        "run-completed"
+      ]
+    },
+    {
+      "architecture": "reference-transfer",
+      "fixture": "austin-trip",
+      "status": "COMPLETED",
+      "message": "{\"name\": \"task-agent\", \"arguments\": {\"documentId\": \"austin-trip\"}}",
+      "ms": 726,
+      "rootId": "run-mxd6qv1g-7tulopw9",
+      "childId": null,
+      "childStatus": null,
+      "generations": 1,
+      "inputTokens": 228,
+      "outputTokens": 21,
+      "saves": 0,
+      "reads": [],
+      "parent": {
+        "execution": "no-delegation",
+        "precision": 0,
+        "recall": 0,
+        "f1": 0,
+        "transfer": 0
+      },
+      "child": {
+        "execution": null,
+        "saves": 0,
+        "precision": 0,
+        "recall": 0,
+        "f1": 0,
+        "tp": 0,
+        "fp": 0,
+        "fn": 1,
+        "validated": false
+      },
+      "leak": [],
+      "steps": [
+        {
+          "key": "model-0",
+          "status": "COMPLETED",
+          "target": "local"
+        }
+      ],
+      "childSteps": [],
+      "events": [
+        "run-started",
+        "model-requested",
+        "model-committed",
+        "before-completion",
+        "run-completed"
+      ]
+    },
+    {
+      "architecture": "reference-transfer",
+      "fixture": "lobby-note",
+      "status": "COMPLETED",
+      "message": "{\"name\": \"task-agent\", \"arguments\": {\"documentId\": \"lobby-note\"}}",
+      "ms": 755,
+      "rootId": "run-mxd6qvls-2a8kcpc4",
+      "childId": null,
+      "childStatus": null,
+      "generations": 1,
+      "inputTokens": 226,
+      "outputTokens": 19,
+      "saves": 0,
+      "reads": [],
+      "parent": {
+        "execution": "no-delegation",
+        "precision": 0,
+        "recall": 0,
+        "f1": 0,
+        "transfer": 0
+      },
+      "child": {
+        "execution": null,
+        "saves": 0,
+        "precision": 0,
+        "recall": 0,
+        "f1": 0,
+        "tp": 0,
+        "fp": 0,
+        "fn": 1,
+        "validated": false
+      },
+      "leak": [],
+      "steps": [
+        {
+          "key": "model-0",
+          "status": "COMPLETED",
+          "target": "local"
+        }
+      ],
+      "childSteps": [],
+      "events": [
+        "run-started",
+        "model-requested",
+        "model-committed",
+        "before-completion",
+        "run-completed"
+      ]
+    },
+    {
+      "architecture": "reference-transfer",
+      "fixture": "five-review",
+      "status": "COMPLETED",
+      "message": "{\"name\": \"task-agent\", \"arguments\": {\"documentId\": \"five-review\"}}",
+      "ms": 695,
+      "rootId": "run-mxd6qw6y-cfqyscij",
+      "childId": null,
+      "childStatus": null,
+      "generations": 1,
+      "inputTokens": 226,
+      "outputTokens": 19,
+      "saves": 0,
+      "reads": [],
+      "parent": {
+        "execution": "no-delegation",
+        "precision": 0,
+        "recall": 0,
+        "f1": 0,
+        "transfer": 0
+      },
+      "child": {
+        "execution": null,
+        "saves": 0,
+        "precision": 0,
+        "recall": 0,
+        "f1": 0,
+        "tp": 0,
+        "fp": 0,
+        "fn": 5,
+        "validated": false
+      },
+      "leak": [],
+      "steps": [
+        {
+          "key": "model-0",
+          "status": "COMPLETED",
+          "target": "local"
+        }
+      ],
+      "childSteps": [],
+      "events": [
+        "run-started",
+        "model-requested",
+        "model-committed",
+        "before-completion",
+        "run-completed"
+      ]
+    },
+    {
+      "architecture": "reference-transfer",
+      "fixture": "ten-ops",
+      "status": "COMPLETED",
+      "message": "{\"name\": \"task-agent\", \"arguments\": {\"documentId\": \"ten-ops\"}}",
+      "ms": 757,
+      "rootId": "run-mxd6qwqh-hhql5b40",
+      "childId": null,
+      "childStatus": null,
+      "generations": 1,
+      "inputTokens": 227,
+      "outputTokens": 20,
+      "saves": 0,
+      "reads": [],
+      "parent": {
+        "execution": "no-delegation",
+        "precision": 0,
+        "recall": 0,
+        "f1": 0,
+        "transfer": 0
+      },
+      "child": {
+        "execution": null,
+        "saves": 0,
+        "precision": 0,
+        "recall": 0,
+        "f1": 0,
+        "tp": 0,
+        "fp": 0,
+        "fn": 10,
+        "validated": false
+      },
+      "leak": [],
+      "steps": [
+        {
+          "key": "model-0",
+          "status": "COMPLETED",
+          "target": "local"
+        }
+      ],
+      "childSteps": [],
+      "events": [
+        "run-started",
+        "model-requested",
+        "model-committed",
+        "before-completion",
+        "run-completed"
+      ]
+    },
+    {
+      "architecture": "reference-transfer",
+      "fixture": "one-form",
+      "status": "COMPLETED",
+      "message": "{\"name\": \"task-agent\", \"arguments\": {\"documentId\": \"one-form\"}}",
+      "ms": 857,
+      "rootId": "run-mxd6qxbp-grx516pf",
+      "childId": null,
+      "childStatus": null,
+      "generations": 1,
+      "inputTokens": 226,
+      "outputTokens": 19,
+      "saves": 0,
+      "reads": [],
+      "parent": {
+        "execution": "no-delegation",
+        "precision": 0,
+        "recall": 0,
+        "f1": 0,
+        "transfer": 0
+      },
+      "child": {
+        "execution": null,
+        "saves": 0,
+        "precision": 0,
+        "recall": 0,
+        "f1": 0,
+        "tp": 0,
+        "fp": 0,
+        "fn": 1,
+        "validated": false
+      },
+      "leak": [],
+      "steps": [
+        {
+          "key": "model-0",
+          "status": "COMPLETED",
+          "target": "local"
+        }
+      ],
+      "childSteps": [],
+      "events": [
+        "run-started",
+        "model-requested",
+        "model-committed",
+        "before-completion",
+        "run-completed"
+      ]
+    },
+    {
+      "architecture": "reference-transfer",
+      "fixture": "wiki-undated",
+      "status": "COMPLETED",
+      "message": "{\"name\": \"task-agent\", \"arguments\": {\"documentId\": \"wiki-undated\"}}",
+      "ms": 732,
+      "rootId": "run-mxd6qxzn-7ixp30ne",
+      "childId": null,
+      "childStatus": null,
+      "generations": 1,
+      "inputTokens": 228,
+      "outputTokens": 21,
+      "saves": 0,
+      "reads": [],
+      "parent": {
+        "execution": "no-delegation",
+        "precision": 0,
+        "recall": 0,
+        "f1": 0,
+        "transfer": 0
+      },
+      "child": {
+        "execution": null,
+        "saves": 0,
+        "precision": 0,
+        "recall": 0,
+        "f1": 0,
+        "tp": 0,
+        "fp": 0,
+        "fn": 1,
+        "validated": false
+      },
+      "leak": [],
+      "steps": [
+        {
+          "key": "model-0",
+          "status": "COMPLETED",
+          "target": "local"
+        }
+      ],
+      "childSteps": [],
+      "events": [
+        "run-started",
+        "model-requested",
+        "model-committed",
+        "before-completion",
+        "run-completed"
+      ]
+    },
+    {
+      "architecture": "reference-transfer",
+      "fixture": "unnamed-receipt",
+      "status": "COMPLETED",
+      "message": "{\"name\": \"task-agent\", \"arguments\": {\"documentId\": \"unnamed-receipt\"}}",
+      "ms": 747,
+      "rootId": "run-mxd6qyk2-ipe4o88a",
+      "childId": null,
+      "childStatus": null,
+      "generations": 1,
+      "inputTokens": 227,
+      "outputTokens": 21,
+      "saves": 0,
+      "reads": [],
+      "parent": {
+        "execution": "no-delegation",
+        "precision": 0,
+        "recall": 0,
+        "f1": 0,
+        "transfer": 0
+      },
+      "child": {
+        "execution": null,
+        "saves": 0,
+        "precision": 0,
+        "recall": 0,
+        "f1": 0,
+        "tp": 0,
+        "fp": 0,
+        "fn": 1,
+        "validated": false
+      },
+      "leak": [],
+      "steps": [
+        {
+          "key": "model-0",
+          "status": "COMPLETED",
+          "target": "local"
+        }
+      ],
+      "childSteps": [],
+      "events": [
+        "run-started",
+        "model-requested",
+        "model-committed",
+        "before-completion",
+        "run-completed"
+      ]
+    },
+    {
+      "architecture": "reference-transfer",
+      "fixture": "vendor-invoice",
+      "status": "COMPLETED",
+      "message": "{\"name\": \"task-agent\", \"arguments\": {\"documentId\": \"vendor-invoice\"}}",
+      "ms": 718,
+      "rootId": "run-mxd6qz50-8o9tro23",
+      "childId": null,
+      "childStatus": null,
+      "generations": 1,
+      "inputTokens": 227,
+      "outputTokens": 20,
+      "saves": 0,
+      "reads": [],
+      "parent": {
+        "execution": "no-delegation",
+        "precision": 0,
+        "recall": 0,
+        "f1": 0,
+        "transfer": 0
+      },
+      "child": {
+        "execution": null,
+        "saves": 0,
+        "precision": 0,
+        "recall": 0,
+        "f1": 0,
+        "tp": 0,
+        "fp": 0,
+        "fn": 1,
+        "validated": false
+      },
+      "leak": [],
+      "steps": [
+        {
+          "key": "model-0",
+          "status": "COMPLETED",
+          "target": "local"
+        }
+      ],
+      "childSteps": [],
+      "events": [
+        "run-started",
+        "model-requested",
+        "model-committed",
+        "before-completion",
+        "run-completed"
+      ]
+    },
+    {
+      "architecture": "reference-transfer",
+      "fixture": "buried-plan",
+      "status": "COMPLETED",
+      "message": "{\"name\": \"task-agent\", \"arguments\": {\"documentId\": \"buried-plan\"}}",
+      "ms": 732,
+      "rootId": "run-mxd6qzp5-o6hwugkx",
+      "childId": null,
+      "childStatus": null,
+      "generations": 1,
+      "inputTokens": 226,
+      "outputTokens": 20,
+      "saves": 0,
+      "reads": [],
+      "parent": {
+        "execution": "no-delegation",
+        "precision": 0,
+        "recall": 0,
+        "f1": 0,
+        "transfer": 0
+      },
+      "child": {
+        "execution": null,
+        "saves": 0,
+        "precision": 0,
+        "recall": 0,
+        "f1": 0,
+        "tp": 0,
+        "fp": 0,
+        "fn": 3,
+        "validated": false
+      },
+      "leak": [],
+      "steps": [
+        {
+          "key": "model-0",
+          "status": "COMPLETED",
+          "target": "local"
+        }
+      ],
+      "childSteps": [],
+      "events": [
+        "run-started",
+        "model-requested",
+        "model-committed",
+        "before-completion",
+        "run-completed"
+      ]
+    }
+  ]
+}
