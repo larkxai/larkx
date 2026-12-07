@@ -37,7 +37,9 @@ Peak process memory, one model at a time:
 
 Normalization is case-folding, removing `$` and `,`, and collapsing whitespace. A missing field matches `""`, `none`, `unspecified`, `not specified`, `unknown`, or `n/a`. Think tags and markdown fences are stripped. JSON is parsed as written. Truncated JSON is not closed.
 
-An item is a strict match only when person, action, deadline, and amount all match. Person is exact after normalization. Action, deadline, and amount match when either normalized string contains the other. An empty expected set with any emitted item scores F1 0. A missing native call scores F1 0 rather than an empty list. `maxTokens` scores F1 0. A runtime status of `COMPLETED` is not success.
+An item is a strict match only when person, action, deadline, and amount all match. Person is exact after normalization. Action, deadline, and amount match when the actual text contains the expected fact. A digit must not continue a numeric token, so `August 1` does not match `August 10`, `86` does not match `186` or `860`, and `December 7` does not match `December 17`. A shorter fragment is not a match: `pay invoice` does not match `Pay invoice 441`, and `file` does not match `File the receipt`. Added words still match, so `send the itinerary by March 1` matches the action `Send the itinerary`. An empty expected set with any emitted item scores F1 0. A missing native call scores F1 0 rather than an empty list. `maxTokens` scores F1 0. A runtime status of `COMPLETED` is not success.
+
+The agent tables below were rescored with that rule. Five committed calls that the earlier substring rule had marked exact are not exact: 1.7B's vendor-invoice saves of `pay invoice` on all four architectures, and the 4B reference save of `file` on the unnamed receipt. Level 1–5 rows in the JSON files did not change under the new rule. The JSON files still store the F1 written at run time.
 
 Level 2 asks for `{"answer":""}` when the fact is absent. That empty string is a hit. A sentence that explains the absence is not, even when the sentence is true.
 
@@ -107,7 +109,7 @@ The engine stop reason was `eogToken` and `calls` was empty. The runtime stored 
  "No decision was made about advertising."]
 ```
 
-Nested native calls are better than that array (7/12) and worse than prompted JSON of the same object (8/12). In the agent loop the best committed checklist is strict on 4/12 for the single agent and for structured transfer. A later call often replaces that checklist with an empty one and the run then hits the tool limit and becomes `FAILED`. The correct call is still in the journal.
+Nested native calls are better than that array (7/12) and worse than prompted JSON of the same object (8/12). In the agent loop the best committed checklist is strict on 3/12 for the single agent and for structured transfer. A later call often replaces that checklist with an empty one and the run then hits the tool limit and becomes `FAILED`. The correct call is still in the journal. The vendor-invoice save `pay invoice` is not one of those strict calls, because it drops the invoice number.
 
 **4B.** Text was exact on all 12 fixtures in the first run and both repeats (36/36). One-field JSON misses only the unnamed receipt, where the model writes a sentence instead of `""`. Nested native extraction is 9/12, including the 3-item, 5-item, and 10-item lists. The agent path still saves a strictly correct checklist on only 4/12. On the launch brief, five-review, ten-ops, and the buried plan, the saved people, actions, and deadlines match and every amount is the invented string `"1"`. That is a schema-filling failure on a field the document does not contain. Core-complete agent saves, ignoring amount, are 10/12 for one agent and 10/12 for structured transfer.
 
@@ -118,8 +120,8 @@ Same 12 documents, same checklist schema, same limits. Strict means every field 
 | Model | Single agent                                             | Text transfer                            | Structured transfer                                      | Reference transfer                      |
 | ----- | -------------------------------------------------------- | ---------------------------------------- | -------------------------------------------------------- | --------------------------------------- |
 | 0.6B  | strict 0/12, core 0/12, 16 calls, 30 s                   | strict 0/12, core 0/12, 18 calls, 22 s   | strict 0/12, core 0/12, 12 calls, 27 s                   | strict 0/12, core 0/12, 12 calls, 9 s   |
-| 1.7B  | strict 4/12 best (2/12 last), core 8/12, 41 calls, 146 s | strict 3/12, core 5/12, 145 calls, 358 s | strict 4/12 best (2/12 last), core 8/12, 87 calls, 322 s | strict 1/12, core 5/12, 64 calls, 190 s |
-| 4B    | strict 4/12, core 10/12, 24 calls, 211 s                 | strict 2/12, core 3/12, 27 calls, 160 s  | strict 3/12, core 10/12, 48 calls, 461 s                 | strict 4/12, core 9/12, 60 calls, 456 s |
+| 1.7B  | strict 3/12 best (2/12 last), core 8/12, 41 calls, 146 s | strict 2/12, core 4/12, 145 calls, 358 s | strict 3/12 best (2/12 last), core 8/12, 87 calls, 322 s | strict 0/12, core 4/12, 64 calls, 190 s |
+| 4B    | strict 4/12, core 10/12, 24 calls, 211 s                 | strict 2/12, core 3/12, 27 calls, 160 s  | strict 3/12, core 10/12, 48 calls, 461 s                 | strict 3/12, core 8/12, 60 calls, 456 s |
 
 Reference transfer of the document id was exact on 12/12 for 1.7B and 4B, and 0/12 for 0.6B. 0.6B stopped after one generation without a native call. Text transfer leaked a non-task document line into the child message on 1, 3, and 2 fixtures for 0.6B, 1.7B, and 4B. Structured transfer and reference transfer leaked on 0 fixtures. The reference child is allowed to see the document because it called `read_source`. That tool result is not counted as a leak.
 
@@ -131,7 +133,7 @@ Final status is a poor summary. 0.6B was `COMPLETED` on 48/48 agent runs and str
 
 A committed tool call stays in `workflow_steps` when a later call is worse.
 
-1.7B single agent, unnamed receipt and vendor invoice: the first `save_checklist` was a strict match, then the model called it again with an empty list until `maxToolCalls` failed the run. The last in-memory checklist scores 0. The first call is still in the database. Rent-note and empty-standup stayed exact because the empty checklist is the right answer there. Across A–D, 9 of 12 single-agent runs saved more than once.
+1.7B single agent, unnamed receipt: the first `save_checklist` was a strict match, then the model called it again with an empty list until `maxToolCalls` failed the run. The last in-memory checklist scores 0. The first call remains the best committed result. The vendor-invoice call in the same pattern saved `pay invoice` and `$4,250`, which is not a strict match. Rent-note and empty-standup stayed exact because the empty checklist is the right answer there. Across A–D, 9 of 12 single-agent runs saved more than once.
 
 4B did not show that overwrite pattern. Its strict misses are wrong fields inside the one save it kept. Launch brief, one agent, one call, then a normal stop:
 
@@ -184,9 +186,9 @@ Run on 4B, architecture C, vendor invoice, the configuration whose fresh run alr
 
 **H2. Smaller models do better with scalars and simple arrays than with nested objects.** Supported for 1.7B scalars (0.833) over nested native objects (0.625), and not supported for the string array, which was worse than the nested object because it copied non-tasks. Not supported for 0.6B: scalar native F1 was 0.250 and nested native was 0.383, and both were below one-field JSON. Not supported for 4B: nested native (0.806) beat scalars (0.750). The stable pattern is that one fact is easier than a list, for every size tested.
 
-**H3. Specialized agents improve accuracy by making each decision smaller.** Not supported. 4B structured transfer core-complete was 10/12, the same as one agent, at twice the generations (48 against 24) and twice the time (461 s against 211 s). 1.7B structured transfer matched the single agent's best strict score and its core score, with 87 calls against 41, and it overwrote good saves. Text transfer was worse for both models. The child copied the parent's objects. It did not correct them.
+**H3. Specialized agents improve accuracy by making each decision smaller.** Not supported. 4B structured transfer core-complete was 10/12, the same as one agent, at twice the generations (48 against 24) and twice the time (461 s against 211 s). 1.7B structured transfer matched the single agent's best strict score (3/12) and its core score (8/12), with 87 calls against 41, and it overwrote good saves. Text transfer was worse for both models. The child copied the parent's objects. It did not correct them.
 
-**H4. A shared reference avoids loss and serialization, at the cost of reading the source again.** Supported on the mechanism, not on accuracy. 1.7B and 4B delegated the exact document id on 12/12 with no pasted document text. The child then called `read_source` and extracted again. 4B reference core-complete was 9/12 against 10/12 for the agent that already had the text, and it used 60 calls against 24. 1.7B reference core-complete was 5/12 against 8/12. For these short notes the reference did not lose the id, and it repeated the extraction.
+**H4. A shared reference avoids loss and serialization, at the cost of reading the source again.** Supported on the mechanism, not on accuracy. 1.7B and 4B delegated the exact document id on 12/12 with no pasted document text. The child then called `read_source` and extracted again. 4B reference core-complete was 8/12 against 10/12 for the agent that already had the text, and it used 60 calls against 24. 1.7B reference core-complete was 4/12 against 8/12. For these short notes the reference did not lose the id, and it repeated the extraction.
 
 **H5. Several specialized small agents can approach one larger agent.** Not supported. 1.7B structured transfer did not beat one 1.7B agent, and that pair did not beat one 4B agent on core fields (8/12 against 10/12) or on isolated nested extraction (7/12 against 9/12). 0.6B agents produced no core-complete checklist. Two agents also used more calls. The size effect shows up in the isolated tasks: text exactness went 10, 10, 12 and nested native exactness went 3, 7, 9.
 
@@ -237,4 +239,4 @@ node examples/capability-bench/extraction/agents.mjs \
   --resume <root-run-id>
 ```
 
-`--interrupt child` kills after `agent-committed` for `task-agent`. `--fail-save` throws on the first checklist write. Raw rows are in `extraction/results/*.json`. The SQLite files are the step journal those rows were scored from. Unit checks for the scorer and the scripted delegation path are `tests/capability-bench/extraction.test.ts`.
+`--interrupt child` kills after `agent-committed` for `task-agent`. `--fail-save` throws on the first checklist write. Raw rows are in `extraction/results/*.json`. The step journals used for the agent rescore were 147 SQLite files, 15.4 MB, largest 136 KB. They are not committed. The JSON rows and this document are the retained measurements. Unit checks for the scorer and the scripted delegation path are `tests/capability-bench/extraction.test.ts`.

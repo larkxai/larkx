@@ -7,6 +7,8 @@
  * - whitespace collapses
  * - a missing value matches "", "none", "unspecified", "not specified", "unknown", or "n/a"
  * - level 2 asks for an empty answer string when the fact is absent, and that empty string scores as a hit
+ * - a longer answer may contain the expected fact, but a digit must not continue a numeric token
+ * - a shorter fragment of the expected fact is not a match
  * - think tags and markdown fences are removed before reading text
  *
  * JSON is parsed as written. Truncated objects are not closed. Missing fields
@@ -79,18 +81,47 @@ export function personHit(expected, actual) {
   return normalize(actual) === normalize(expected);
 }
 
+function digit(character) {
+  return character >= "0" && character <= "9";
+}
+
+function boundedIncludes(haystack, needle) {
+  if (needle.length === 0 || needle.length > haystack.length) {
+    return false;
+  }
+  let from = 0;
+  while (from <= haystack.length - needle.length) {
+    const index = haystack.indexOf(needle, from);
+    if (index < 0) {
+      return false;
+    }
+    const before = index === 0 ? "" : haystack[index - 1];
+    const after = index + needle.length >= haystack.length ? "" : haystack[index + needle.length];
+    const startOk = before === "" || !digit(before) || !digit(needle[0]);
+    const endOk = after === "" || !digit(after) || !digit(needle[needle.length - 1]);
+    if (startOk && endOk) {
+      return true;
+    }
+    from = index + 1;
+  }
+  return false;
+}
+
 export function textHit(expected, actual) {
   if (normalize(expected) === "") {
     return blank(actual);
   }
   const exp = normalize(expected);
   const act = normalize(actual);
-  return act === exp || act.includes(exp) || exp.includes(act);
+  if (act === exp) {
+    return true;
+  }
+  return boundedIncludes(act, exp);
 }
 
 export function scoreAnswer(question, text) {
   const answer = normalize(visible(text));
-  const decoys = (question.decoys ?? []).filter((item) => answer.includes(normalize(item)));
+  const decoys = (question.decoys ?? []).filter((item) => boundedIncludes(answer, normalize(item)));
   if (question.absent) {
     const saysAbsent = SAYS_ABSENT.test(answer);
     const tp = saysAbsent && decoys.length === 0 ? 1 : 0;
@@ -101,7 +132,7 @@ export function scoreAnswer(question, text) {
       incorrect: saysAbsent || answer.length === 0 ? 0 : 1,
     });
   }
-  const hit = answer.includes(normalize(question.expect));
+  const hit = boundedIncludes(answer, normalize(question.expect));
   return counts(hit ? 1 : 0, decoys.length, hit ? 0 : 1, {
     schemaValid: null,
     invented: decoys,

@@ -77,6 +77,86 @@ describe("extraction scores", () => {
     expect(invented.fp).toBe(1);
   });
 
+  it("does not treat a numeric continuation or a short fragment as the expected fact", () => {
+    expect(
+      scoreAnswer({ expect: "1850", absent: false, decoys: [] }, "The rent is 18500.").f1,
+    ).toBe(0);
+    expect(
+      scoreAnswer(
+        { expect: "December 7", absent: false, decoys: [] },
+        "The deadline is December 17.",
+      ).f1,
+    ).toBe(0);
+    expect(
+      scoreAnswer({ expect: "December 7", absent: false, decoys: [] }, "Due by December 7.").f1,
+    ).toBe(1);
+    const continued = scoreTasks(
+      [
+        {
+          person: "Mia",
+          action: "Order badges",
+          deadline: "August 1",
+          amount: "86",
+          line: "Mia should order badges by August 1.",
+        },
+      ],
+      [{ person: "Mia", action: "Order badges", deadline: "August 10", amount: "860" }],
+    );
+    expect(continued.tp).toBe(0);
+    const embedded = scoreTasks(
+      [
+        {
+          person: "Casey",
+          action: "Pay invoice 441",
+          deadline: "April 18",
+          amount: "86",
+          line: "Casey should pay invoice 441.",
+        },
+      ],
+      [{ person: "Casey", action: "Pay invoice 441", deadline: "April 18", amount: "186" }],
+    );
+    expect(embedded.tp).toBe(0);
+    const fragment = scoreTasks(
+      [
+        {
+          person: "Alex",
+          action: "Update the landing page",
+          deadline: "December 7",
+          amount: "",
+          line: "Alex should update the landing page by December 7.",
+        },
+      ],
+      [{ person: "Alex", action: "update", deadline: "December 7", amount: "" }],
+    );
+    expect(fragment.tp).toBe(0);
+    const extended = scoreTasks(
+      [
+        {
+          person: "Sam",
+          action: "Send the itinerary",
+          deadline: "March 1",
+          amount: "",
+          line: "Sam should send the itinerary by March 1.",
+        },
+      ],
+      [
+        {
+          person: "Sam",
+          action: "send the itinerary by March 1",
+          deadline: "by March 1",
+          amount: "",
+        },
+      ],
+    );
+    expect(extended.tp).toBe(1);
+    expect(
+      scoreLines(
+        ["Alex should update the landing page by December 7."],
+        ["Alex should update the landing page by December 17."],
+      ).f1,
+    ).toBe(0);
+  });
+
   it("rejects an invented deadline on an otherwise matching task", () => {
     const scored = scoreTasks(
       [
