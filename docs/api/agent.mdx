@@ -36,6 +36,8 @@ const run = await agent.start({
 
 ## Local child agents
 
+`localAgent` is not in the published npm {{sdkVersion}} package. It ships in the next minor release of `@larkxai/react-native`.
+
 `localAgent` registers another on-device agent as a delegation target. Register that agent with `createAgent` before the parent starts. A delegation is a child run with its own instructions and tools. It is not a tool call and it is not a remote agent.
 
 The same `Model` instance can be passed to every agent. The runtime drives one completion at a time on that instance.
