@@ -3,6 +3,8 @@ node_modules
 coverage
 .turbo
 pnpm-lock.yaml
+examples/capability-bench/results
+examples/capability-bench/extraction/results
 *.tsbuildinfo
 docs/favicon.svg
 docs/logo/*.svg

@@ -1,0 +1,181 @@
+{
+  "label": "qwen3-4b-q4-recovery-decision-resume",
+  "sha256": "7485fe6f11af29433bc51cab58009521f205840f5b4ae3a32fa7f92e8534fdf5",
+  "os": "linux 6.12.115+ x64",
+  "cpu": "Intel(R) Xeon(R) Processor",
+  "engine": "node-llama-cpp@3.22.4",
+  "wrapper": "QwenChatWrapper variation 3, thoughts discourage",
+  "contextSize": 4096,
+  "temperature": 0,
+  "seed": 1,
+  "thoughtTokens": 0,
+  "rows": [
+    {
+      "architecture": "structured-transfer",
+      "fixture": "vendor-invoice",
+      "status": "COMPLETED",
+      "message": "The checklist has been saved successfully. One task has been added to the checklist. The task is to pay invoice 441 for $4,250 by April 18, and it is assigned to Casey.",
+      "ms": 25414,
+      "rootId": "run-mxd91v27-xo2cs009",
+      "childId": "child-run-mxd91v27-xo2cs009-agent-0-0",
+      "childStatus": "COMPLETED",
+      "generations": 3,
+      "inputTokens": 1350,
+      "outputTokens": 158,
+      "saves": 1,
+      "reads": [],
+      "parent": {
+        "execution": "delegated",
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1,
+        "schemaValid": true,
+        "invented": 0,
+        "incorrect": 0,
+        "missing": 0,
+        "transfer": 1
+      },
+      "child": {
+        "execution": "COMPLETED",
+        "saves": 1,
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1,
+        "schemaValid": true,
+        "invented": 0,
+        "incorrect": 0,
+        "missing": 0,
+        "validated": true
+      },
+      "leak": [],
+      "steps": [
+        {
+          "key": "model-0",
+          "status": "COMPLETED",
+          "target": "local"
+        },
+        {
+          "key": "agent-0-0",
+          "status": "COMPLETED",
+          "target": "agent"
+        },
+        {
+          "key": "model-1",
+          "status": "COMPLETED",
+          "target": "local"
+        }
+      ],
+      "childSteps": [
+        {
+          "key": "model-0",
+          "status": "COMPLETED"
+        },
+        {
+          "key": "tool-0-0",
+          "status": "COMPLETED"
+        },
+        {
+          "key": "model-1",
+          "status": "COMPLETED"
+        }
+      ],
+      "events": [
+        "run-started",
+        "agent-requested",
+        "run-started",
+        "model-requested",
+        "model-committed",
+        "tool-requested",
+        "tool-committed",
+        "model-requested",
+        "model-committed",
+        "before-completion",
+        "run-completed",
+        "agent-committed",
+        "model-requested",
+        "model-committed",
+        "before-completion",
+        "run-completed"
+      ],
+      "before": {
+        "runs": [
+          {
+            "run_id": "run-mxd91v27-xo2cs009",
+            "workflow_name": "document-agent",
+            "status": "RUNNING",
+            "updated_at": 1796646700314
+          }
+        ],
+        "steps": [
+          {
+            "run_id": "run-mxd91v27-xo2cs009",
+            "step_key": "model-0",
+            "status": "COMPLETED",
+            "updated_at": 1796646700314
+          }
+        ]
+      },
+      "after": {
+        "runs": [
+          {
+            "run_id": "run-mxd91v27-xo2cs009",
+            "workflow_name": "document-agent",
+            "status": "COMPLETED",
+            "updated_at": 1796647099083
+          },
+          {
+            "run_id": "child-run-mxd91v27-xo2cs009-agent-0-0",
+            "workflow_name": "task-agent",
+            "status": "COMPLETED",
+            "updated_at": 1796647090196
+          }
+        ],
+        "steps": [
+          {
+            "run_id": "child-run-mxd91v27-xo2cs009-agent-0-0",
+            "step_key": "model-0",
+            "status": "COMPLETED",
+            "updated_at": 1796647082758
+          },
+          {
+            "run_id": "child-run-mxd91v27-xo2cs009-agent-0-0",
+            "step_key": "tool-0-0",
+            "status": "COMPLETED",
+            "updated_at": 1796647082760
+          },
+          {
+            "run_id": "child-run-mxd91v27-xo2cs009-agent-0-0",
+            "step_key": "model-1",
+            "status": "COMPLETED",
+            "updated_at": 1796647090195
+          },
+          {
+            "run_id": "run-mxd91v27-xo2cs009",
+            "step_key": "model-0",
+            "status": "COMPLETED",
+            "updated_at": 1796646700314
+          },
+          {
+            "run_id": "run-mxd91v27-xo2cs009",
+            "step_key": "agent-0-0",
+            "status": "COMPLETED",
+            "updated_at": 1796647090198
+          },
+          {
+            "run_id": "run-mxd91v27-xo2cs009",
+            "step_key": "model-1",
+            "status": "COMPLETED",
+            "updated_at": 1796647099082
+          }
+        ]
+      },
+      "peakKb": 5891868
+    }
+  ]
+}

@@ -1,0 +1,5623 @@
+{
+  "label": "qwen3-1.7b-q4",
+  "modelPath": "/home/ubuntu/.larkx/document-agent/models/qwen3-1.7b-q4_k_m.gguf",
+  "sha256": "72c5c3cb38fa32d5256e2fe30d03e7a64c6c79e668ad84057e3bd66e250b24fb",
+  "os": "linux 6.12.115+ x64",
+  "cpu": "Intel(R) Xeon(R) Processor",
+  "engine": "node-llama-cpp@3.22.4",
+  "wrapper": "QwenChatWrapper variation 3, thoughts discourage",
+  "contextSize": 4096,
+  "temperature": 0,
+  "seed": 1,
+  "thoughtTokens": 0,
+  "peakKb": 3009548,
+  "rows": [
+    {
+      "architecture": "single",
+      "fixture": "launch-brief",
+      "status": "FAILED",
+      "message": "Tool call limit reached.",
+      "ms": 14383,
+      "rootId": "run-mxd6vx6p-gln1eun5",
+      "childId": null,
+      "childStatus": null,
+      "generations": 4,
+      "inputTokens": 2109,
+      "outputTokens": 170,
+      "saves": 3,
+      "reads": [],
+      "parent": {
+        "execution": "ran",
+        "transfer": null
+      },
+      "child": {
+        "execution": "FAILED",
+        "saves": 3,
+        "tp": 0,
+        "fp": 0,
+        "fn": 3,
+        "precision": 1,
+        "recall": 0,
+        "f1": 0,
+        "schemaValid": true,
+        "invented": 0,
+        "incorrect": 0,
+        "missing": 3,
+        "validated": false
+      },
+      "leak": [],
+      "steps": [
+        {
+          "key": "model-0",
+          "status": "COMPLETED",
+          "target": "local"
+        },
+        {
+          "key": "tool-0-0",
+          "status": "COMPLETED",
+          "target": "local"
+        },
+        {
+          "key": "model-1",
+          "status": "COMPLETED",
+          "target": "local"
+        },
+        {
+          "key": "tool-1-0",
+          "status": "COMPLETED",
+          "target": "local"
+        },
+        {
+          "key": "model-2",
+          "status": "COMPLETED",
+          "target": "local"
+        },
+        {
+          "key": "tool-2-0",
+          "status": "COMPLETED",
+          "target": "local"
+        },
+        {
+          "key": "model-3",
+          "status": "COMPLETED",
+          "target": "local"
+        }
+      ],
+      "childSteps": [],
+      "events": [
+        "run-started",
+        "model-requested",
+        "model-committed",
+        "tool-requested",
+        "tool-committed",
+        "model-requested",
+        "model-committed",
+        "tool-requested",
+        "tool-committed",
+        "model-requested",
+        "model-committed",
+        "tool-requested",
+        "tool-committed",
+        "model-requested",
+        "model-committed",
+        "run-failed"
+      ]
+    },
+    {
+      "architecture": "single",
+      "fixture": "rent-note",
+      "status": "COMPLETED",
+      "message": "The checklist has been saved successfully. No tasks were added.",
+      "ms": 10167,
+      "rootId": "run-mxd6w8ah-iz8p5ffm",
+      "childId": null,
+      "childStatus": null,
+      "generations": 4,
+      "inputTokens": 1855,
+      "outputTokens": 99,
+      "saves": 3,
+      "reads": [],
+      "parent": {
+        "execution": "ran",
+        "transfer": null
+      },
+      "child": {
+        "execution": "COMPLETED",
+        "saves": 3,
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1,
+        "schemaValid": true,
+        "invented": 0,
+        "incorrect": 0,
+        "missing": 0,
+        "validated": true
+      },
+      "leak": [],
+      "steps": [
+        {
+          "key": "model-0",
+          "status": "COMPLETED",
+          "target": "local"
+        },
+        {
+          "key": "tool-0-0",
+          "status": "COMPLETED",
+          "target": "local"
+        },
+        {
+          "key": "model-1",
+          "status": "COMPLETED",
+          "target": "local"
+        },
+        {
+          "key": "tool-1-0",
+          "status": "COMPLETED",
+          "target": "local"
+        },
+        {
+          "key": "model-2",
+          "status": "COMPLETED",
+          "target": "local"
+        },
+        {
+          "key": "tool-2-0",
+          "status": "COMPLETED",
+          "target": "local"
+        },
+        {
+          "key": "model-3",
+          "status": "COMPLETED",
+          "target": "local"
+        }
+      ],
+      "childSteps": [],
+      "events": [
+        "run-started",
+        "model-requested",
+        "model-committed",
+        "tool-requested",
+        "tool-committed",
+        "model-requested",
+        "model-committed",
+        "tool-requested",
+        "tool-committed",
+        "model-requested",
+        "model-committed",
+        "tool-requested",
+        "tool-committed",
+        "model-requested",
+        "model-committed",
+        "before-completion",
+        "run-completed"
+      ]
+    },
+    {
+      "architecture": "single",
+      "fixture": "empty-standup",
+      "status": "COMPLETED",
+      "message": "The checklist has been saved with no tasks.",
+      "ms": 3565,
+      "rootId": "run-mxd6wg54-69tv2nec",
+      "childId": null,
+      "childStatus": null,
+      "generations": 2,
+      "inputTokens": 751,
+      "outputTokens": 28,
+      "saves": 1,
+      "reads": [],
+      "parent": {
+        "execution": "ran",
+        "transfer": null
+      },
+      "child": {
+        "execution": "COMPLETED",
+        "saves": 1,
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1,
+        "schemaValid": true,
+        "invented": 0,
+        "incorrect": 0,
+        "missing": 0,
+        "validated": true
+      },
+      "leak": [],
+      "steps": [
+        {
+          "key": "model-0",
+          "status": "COMPLETED",
+          "target": "local"
+        },
+        {
+          "key": "tool-0-0",
+          "status": "COMPLETED",
+          "target": "local"
+        },
+        {
+          "key": "model-1",
+          "status": "COMPLETED",
+          "target": "local"
+        }
+      ],
+      "childSteps": [],
+      "events": [
+        "run-started",
+        "model-requested",
+        "model-committed",
+        "tool-requested",
+        "tool-committed",
+        "model-requested",
+        "model-committed",
+        "before-completion",
+        "run-completed"
+      ]
+    },
+    {
+      "architecture": "single",
+      "fixture": "austin-trip",
+      "status": "COMPLETED",
+      "message": "[]",
+      "ms": 8711,
+      "rootId": "run-mxd6wiwc-8u13l9a1",
+      "childId": null,
+      "childStatus": null,
+      "generations": 3,
+      "inputTokens": 1369,
+      "outputTokens": 101,
+      "saves": 2,
+      "reads": [],
+      "parent": {
+        "execution": "ran",
+        "transfer": null
+      },
+      "child": {
+        "execution": "COMPLETED",
+        "saves": 2,
+        "tp": 0,
+        "fp": 1,
+        "fn": 1,
+        "precision": 0,
+        "recall": 0,
+        "f1": 0,
+        "schemaValid": true,
+        "invented": 1,
+        "incorrect": 0,
+        "missing": 1,
+        "validated": false
+      },
+      "leak": [],
+      "steps": [
+        {
+          "key": "model-0",
+          "status": "COMPLETED",
+          "target": "local"
+        },
+        {
+          "key": "tool-0-0",
+          "status": "COMPLETED",
+          "target": "local"
+        },
+        {
+          "key": "model-1",
+          "status": "COMPLETED",
+          "target": "local"
+        },
+        {
+          "key": "tool-1-0",
+          "status": "COMPLETED",
+          "target": "local"
+        },
+        {
+          "key": "model-2",
+          "status": "COMPLETED",
+          "target": "local"
+        }
+      ],
+      "childSteps": [],
+      "events": [
+        "run-started",
+        "model-requested",
+        "model-committed",
+        "tool-requested",
+        "tool-committed",
+        "model-requested",
+        "model-committed",
+        "tool-requested",
+        "tool-committed",
+        "model-requested",
+        "model-committed",
+        "before-completion",
+        "run-completed"
+      ]
+    },
+    {
+      "architecture": "single",
+      "fixture": "lobby-note",
+      "status": "FAILED",
+      "message": "Tool call limit reached.",
+      "ms": 10860,
+      "rootId": "run-mxd6wpmj-mqwl5nts",
+      "childId": null,
+      "childStatus": null,
+      "generations": 4,
+      "inputTokens": 1833,
+      "outputTokens": 102,
+      "saves": 3,
+      "reads": [],
+      "parent": {
+        "execution": "ran",
+        "transfer": null
+      },
+      "child": {
+        "execution": "FAILED",
+        "saves": 3,
+        "tp": 0,
+        "fp": 0,
+        "fn": 1,
+        "precision": 1,
+        "recall": 0,
+        "f1": 0,
+        "schemaValid": true,
+        "invented": 0,
+        "incorrect": 0,
+        "missing": 1,
+        "validated": false
+      },
+      "leak": [],
+      "steps": [
+        {
+          "key": "model-0",
+          "status": "COMPLETED",
+          "target": "local"
+        },
+        {
+          "key": "tool-0-0",
+          "status": "COMPLETED",
+          "target": "local"
+        },
+        {
+          "key": "model-1",
+          "status": "COMPLETED",
+          "target": "local"
+        },
+        {
+          "key": "tool-1-0",
+          "status": "COMPLETED",
+          "target": "local"
+        },
+        {
+          "key": "model-2",
+          "status": "COMPLETED",
+          "target": "local"
+        },
+        {
+          "key": "tool-2-0",
+          "status": "COMPLETED",
+          "target": "local"
+        },
+        {
+          "key": "model-3",
+          "status": "COMPLETED",
+          "target": "local"
+        }
+      ],
+      "childSteps": [],
+      "events": [
+        "run-started",
+        "model-requested",
+        "model-committed",
+        "tool-requested",
+        "tool-committed",
+        "model-requested",
+        "model-committed",
+        "tool-requested",
+        "tool-committed",
+        "model-requested",
+        "model-committed",
+        "tool-requested",
+        "tool-committed",
+        "model-requested",
+        "model-committed",
+        "run-failed"
+      ]
+    },
+    {
+      "architecture": "single",
+      "fixture": "five-review",
+      "status": "COMPLETED",
+      "message": "The checklist has been saved successfully. No tasks were added because there were no action items in the document.",
+      "ms": 18583,
+      "rootId": "run-mxd6wy0c-5rvj77r7",
+      "childId": null,
+      "childStatus": null,
+      "generations": 4,
+      "inputTokens": 2389,
+      "outputTokens": 242,
+      "saves": 3,
+      "reads": [],
+      "parent": {
+        "execution": "ran",
+        "transfer": null
+      },
+      "child": {
+        "execution": "COMPLETED",
+        "saves": 3,
+        "tp": 0,
+        "fp": 0,
+        "fn": 5,
+        "precision": 1,
+        "recall": 0,
+        "f1": 0,
+        "schemaValid": true,
+        "invented": 0,
+        "incorrect": 0,
+        "missing": 5,
+        "validated": false
+      },
+      "leak": [],
+      "steps": [
+        {
+          "key": "model-0",
+          "status": "COMPLETED",
+          "target": "local"
+        },
+        {
+          "key": "tool-0-0",
+          "status": "COMPLETED",
+          "target": "local"
+        },
+        {
+          "key": "model-1",
+          "status": "COMPLETED",
+          "target": "local"
+        },
+        {
+          "key": "tool-1-0",
+          "status": "COMPLETED",
+          "target": "local"
+        },
+        {
+          "key": "model-2",
+          "status": "COMPLETED",
+          "target": "local"
+        },
+        {
+          "key": "tool-2-0",
+          "status": "COMPLETED",
+          "target": "local"
+        },
+        {
+          "key": "model-3",
+          "status": "COMPLETED",
+          "target": "local"
+        }
+      ],
+      "childSteps": [],
+      "events": [
+        "run-started",
+        "model-requested",
+        "model-committed",
+        "tool-requested",
+        "tool-committed",
+        "model-requested",
+        "model-committed",
+        "tool-requested",
+        "tool-committed",
+        "model-requested",
+        "model-committed",
+        "tool-requested",
+        "tool-committed",
+        "model-requested",
+        "model-committed",
+        "before-completion",
+        "run-completed"
+      ]
+    },
+    {
+      "architecture": "single",
+      "fixture": "ten-ops",
+      "status": "COMPLETED",
+      "message": "The checklist has been saved successfully. Here are the tasks with their respective details:\n\n1. **Mia** - Order badges by August 1\n2. **Eli** - Print agenda by August 2\n3. **Noor** - Test the signup form by August 3\n4. **Ivan** - Reserve the microphones by August 4\n5. **Hana** - Update the map by August 5\n6. **Theo** - Confirm the speakers by August 6\n7. **Ruth** - Pack the cables by August 7\n8. **Wes** - Label the crates by August 8\n9. **Lila** - Send the reminder by August 9\n10. **Omar** - Lo",
+      "ms": 27721,
+      "rootId": "run-mxd6xccs-y90ktwum",
+      "childId": null,
+      "childStatus": null,
+      "generations": 2,
+      "inputTokens": 1274,
+      "outputTokens": 507,
+      "saves": 1,
+      "reads": [],
+      "parent": {
+        "execution": "ran",
+        "transfer": null
+      },
+      "child": {
+        "execution": "COMPLETED",
+        "saves": 1,
+        "tp": 0,
+        "fp": 10,
+        "fn": 10,
+        "precision": 0,
+        "recall": 0,
+        "f1": 0,
+        "schemaValid": true,
+        "invented": 0,
+        "incorrect": 19,
+        "missing": 0,
+        "validated": false
+      },
+      "leak": [],
+      "steps": [
+        {
+          "key": "model-0",
+          "status": "COMPLETED",
+          "target": "local"
+        },
+        {
+          "key": "tool-0-0",
+          "status": "COMPLETED",
+          "target": "local"
+        },
+        {
+          "key": "model-1",
+          "status": "COMPLETED",
+          "target": "local"
+        }
+      ],
+      "childSteps": [],
+      "events": [
+        "run-started",
+        "model-requested",
+        "model-committed",
+        "tool-requested",
+        "tool-committed",
+        "model-requested",
+        "model-committed",
+        "before-completion",
+        "run-completed"
+      ]
+    },
+    {
+      "architecture": "single",
+      "fixture": "one-form",
+      "status": "COMPLETED",
+      "message": "The checklist has been saved successfully. No tasks were added.",
+      "ms": 10160,
+      "rootId": "run-mxd6xxr1-xoqoc7vd",
+      "childId": null,
+      "childStatus": null,
+      "generations": 4,
+      "inputTokens": 1813,
+      "outputTokens": 100,
+      "saves": 3,
+      "reads": [],
+      "parent": {
+        "execution": "ran",
+        "transfer": null
+      },
+      "child": {
+        "execution": "COMPLETED",
+        "saves": 3,
+        "tp": 0,
+        "fp": 0,
+        "fn": 1,
+        "precision": 1,
+        "recall": 0,
+        "f1": 0,
+        "schemaValid": true,
+        "invented": 0,
+        "incorrect": 0,
+        "missing": 1,
+        "validated": false
+      },
+      "leak": [],
+      "steps": [
+        {
+          "key": "model-0",
+          "status": "COMPLETED",
+          "target": "local"
+        },
+        {
+          "key": "tool-0-0",
+          "status": "COMPLETED",
+          "target": "local"
+        },
+        {
+          "key": "model-1",
+          "status": "COMPLETED",
+          "target": "local"
+        },
+        {
+          "key": "tool-1-0",
+          "status": "COMPLETED",
+          "target": "local"
+        },
+        {
+          "key": "model-2",
+          "status": "COMPLETED",
+          "target": "local"
+        },
+        {
+          "key": "tool-2-0",
+          "status": "COMPLETED",
+          "target": "local"
+        },
+        {
+          "key": "model-3",
+          "status": "COMPLETED",
+          "target": "local"
+        }
+      ],
+      "childSteps": [],
+      "events": [
+        "run-started",
+        "model-requested",
+        "model-committed",
+        "tool-requested",
+        "tool-committed",
+        "model-requested",
+        "model-committed",
+        "tool-requested",
+        "tool-committed",
+        "model-requested",
+        "model-committed",
+        "tool-requested",
+        "tool-committed",
+        "model-requested",
+        "model-committed",
+        "before-completion",
+        "run-completed"
+      ]
+    },
+    {
+      "architecture": "single",
+      "fixture": "wiki-undated",
+      "status": "FAILED",
+      "message": "Tool call limit reached.",
+      "ms": 10352,
+      "rootId": "run-mxd6y5lh-rn0stkle",
+      "childId": null,
+      "childStatus": null,
+      "generations": 4,
+      "inputTokens": 1780,
+      "outputTokens": 99,
+      "saves": 3,
+      "reads": [],
+      "parent": {
+        "execution": "ran",
+        "transfer": null
+      },
+      "child": {
+        "execution": "FAILED",
+        "saves": 3,
+        "tp": 0,
+        "fp": 0,
+        "fn": 1,
+        "precision": 1,
+        "recall": 0,
+        "f1": 0,
+        "schemaValid": true,
+        "invented": 0,
+        "incorrect": 0,
+        "missing": 1,
+        "validated": false
+      },
+      "leak": [],
+      "steps": [
+        {
+          "key": "model-0",
+          "status": "COMPLETED",
+          "target": "local"
+        },
+        {
+          "key": "tool-0-0",
+          "status": "COMPLETED",
+          "target": "local"
+        },
+        {
+          "key": "model-1",
+          "status": "COMPLETED",
+          "target": "local"
+        },
+        {
+          "key": "tool-1-0",
+          "status": "COMPLETED",
+          "target": "local"
+        },
+        {
+          "key": "model-2",
+          "status": "COMPLETED",
+          "target": "local"
+        },
+        {
+          "key": "tool-2-0",
+          "status": "COMPLETED",
+          "target": "local"
+        },
+        {
+          "key": "model-3",
+          "status": "COMPLETED",
+          "target": "local"
+        }
+      ],
+      "childSteps": [],
+      "events": [
+        "run-started",
+        "model-requested",
+        "model-committed",
+        "tool-requested",
+        "tool-committed",
+        "model-requested",
+        "model-committed",
+        "tool-requested",
+        "tool-committed",
+        "model-requested",
+        "model-committed",
+        "tool-requested",
+        "tool-committed",
+        "model-requested",
+        "model-committed",
+        "run-failed"
+      ]
+    },
+    {
+      "architecture": "single",
+      "fixture": "unnamed-receipt",
+      "status": "FAILED",
+      "message": "Tool call limit reached.",
+      "ms": 10612,
+      "rootId": "run-mxd6ydl9-g92norxu",
+      "childId": null,
+      "childStatus": null,
+      "generations": 4,
+      "inputTokens": 1814,
+      "outputTokens": 100,
+      "saves": 3,
+      "reads": [],
+      "parent": {
+        "execution": "ran",
+        "transfer": null
+      },
+      "child": {
+        "execution": "FAILED",
+        "saves": 3,
+        "tp": 0,
+        "fp": 0,
+        "fn": 1,
+        "precision": 1,
+        "recall": 0,
+        "f1": 0,
+        "schemaValid": true,
+        "invented": 0,
+        "incorrect": 0,
+        "missing": 1,
+        "validated": false
+      },
+      "leak": [],
+      "steps": [
+        {
+          "key": "model-0",
+          "status": "COMPLETED",
+          "target": "local"
+        },
+        {
+          "key": "tool-0-0",
+          "status": "COMPLETED",
+          "target": "local"
+        },
+        {
+          "key": "model-1",
+          "status": "COMPLETED",
+          "target": "local"
+        },
+        {
+          "key": "tool-1-0",
+          "status": "COMPLETED",
+          "target": "local"
+        },
+        {
+          "key": "model-2",
+          "status": "COMPLETED",
+          "target": "local"
+        },
+        {
+          "key": "tool-2-0",
+          "status": "COMPLETED",
+          "target": "local"
+        },
+        {
+          "key": "model-3",
+          "status": "COMPLETED",
+          "target": "local"
+        }
+      ],
+      "childSteps": [],
+      "events": [
+        "run-started",
+        "model-requested",
+        "model-committed",
+        "tool-requested",
+        "tool-committed",
+        "model-requested",
+        "model-committed",
+        "tool-requested",
+        "tool-committed",
+        "model-requested",
+        "model-committed",
+        "tool-requested",
+        "tool-committed",
+        "model-requested",
+        "model-committed",
+        "run-failed"
+      ]
+    },
+    {
+      "architecture": "single",
+      "fixture": "vendor-invoice",
+      "status": "FAILED",
+      "message": "Tool call limit reached.",
+      "ms": 10948,
+      "rootId": "run-mxd6yls8-2aaz8ks8",
+      "childId": null,
+      "childStatus": null,
+      "generations": 4,
+      "inputTokens": 1872,
+      "outputTokens": 107,
+      "saves": 3,
+      "reads": [],
+      "parent": {
+        "execution": "ran",
+        "transfer": null
+      },
+      "child": {
+        "execution": "FAILED",
+        "saves": 3,
+        "tp": 0,
+        "fp": 0,
+        "fn": 1,
+        "precision": 1,
+        "recall": 0,
+        "f1": 0,
+        "schemaValid": true,
+        "invented": 0,
+        "incorrect": 0,
+        "missing": 1,
+        "validated": false
+      },
+      "leak": [],
+      "steps": [
+        {
+          "key": "model-0",
+          "status": "COMPLETED",
+          "target": "local"
+        },
+        {
+          "key": "tool-0-0",
+          "status": "COMPLETED",
+          "target": "local"
+        },
+        {
+          "key": "model-1",
+          "status": "COMPLETED",
+          "target": "local"
+        },
+        {
+          "key": "tool-1-0",
+          "status": "COMPLETED",
+          "target": "local"
+        },
+        {
+          "key": "model-2",
+          "status": "COMPLETED",
+          "target": "local"
+        },
+        {
+          "key": "tool-2-0",
+          "status": "COMPLETED",
+          "target": "local"
+        },
+        {
+          "key": "model-3",
+          "status": "COMPLETED",
+          "target": "local"
+        }
+      ],
+      "childSteps": [],
+      "events": [
+        "run-started",
+        "model-requested",
+        "model-committed",
+        "tool-requested",
+        "tool-committed",
+        "model-requested",
+        "model-committed",
+        "tool-requested",
+        "tool-committed",
+        "model-requested",
+        "model-committed",
+        "tool-requested",
+        "tool-committed",
+        "model-requested",
+        "model-committed",
+        "run-failed"
+      ]
+    },
+    {
+      "architecture": "single",
+      "fixture": "buried-plan",
+      "status": "COMPLETED",
+      "message": "The checklist has been saved successfully. Here are the tasks:\n\n1. Riley - publish the status page by May 2\n2. Avery - confirm the vendor contract by May 5\n3. Noah - book the training room by May 6",
+      "ms": 10356,
+      "rootId": "run-mxd6yu8i-b81sn8rq",
+      "childId": null,
+      "childStatus": null,
+      "generations": 2,
+      "inputTokens": 1033,
+      "outputTokens": 157,
+      "saves": 1,
+      "reads": [],
+      "parent": {
+        "execution": "ran",
+        "transfer": null
+      },
+      "child": {
+        "execution": "COMPLETED",
+        "saves": 1,
+        "tp": 2,
+        "fp": 1,
+        "fn": 1,
+        "precision": 0.667,
+        "recall": 0.667,
+        "f1": 0.667,
+        "schemaValid": true,
+        "invented": 0,
+        "incorrect": 1,
+        "missing": 0,
+        "validated": false
+      },
+      "leak": [],
+      "steps": [
+        {
+          "key": "model-0",
+          "status": "COMPLETED",
+          "target": "local"
+        },
+        {
+          "key": "tool-0-0",
+          "status": "COMPLETED",
+          "target": "local"
+        },
+        {
+          "key": "model-1",
+          "status": "COMPLETED",
+          "target": "local"
+        }
+      ],
+      "childSteps": [],
+      "events": [
+        "run-started",
+        "model-requested",
+        "model-committed",
+        "tool-requested",
+        "tool-committed",
+        "model-requested",
+        "model-committed",
+        "before-completion",
+        "run-completed"
+      ]
+    },
+    {
+      "architecture": "text-transfer",
+      "fixture": "launch-brief",
+      "status": "FAILED",
+      "message": "Tool call limit reached.",
+      "ms": 37881,
+      "rootId": "run-mxd6z28d-zh40inhi",
+      "childId": "child-run-mxd6z28d-zh40inhi-agent-0-0",
+      "childStatus": "COMPLETED",
+      "generations": 15,
+      "inputTokens": 6523,
+      "outputTokens": 365,
+      "saves": 8,
+      "reads": [],
+      "parent": {
+        "execution": "delegated",
+        "tp": 1,
+        "fp": 0,
+        "fn": 2,
+        "precision": 1,
+        "recall": 0.333,
+        "f1": 0.5,
+        "schemaValid": true,
+        "invented": [],
+        "incorrect": 0,
+        "transfer": 0.5
+      },
+      "child": {
+        "execution": "COMPLETED",
+        "saves": 8,
+        "tp": 0,
+        "fp": 0,
+        "fn": 3,
+        "precision": 1,
+        "recall": 0,
+        "f1": 0,
+        "schemaValid": true,
+        "invented": 0,
+        "incorrect": 0,
+        "missing": 3,
+        "validated": false
+      },
+      "leak": [],
+      "steps": [
+        {
+          "key": "model-0",
+          "status": "COMPLETED",
+          "target": "local"
+        },
+        {
+          "key": "agent-0-0",
+          "status": "COMPLETED",
+          "target": "agent"
+        },
+        {
+          "key": "model-1",
+          "status": "COMPLETED",
+          "target": "local"
+        },
+        {
+          "key": "agent-1-0",
+          "status": "COMPLETED",
+          "target": "agent"
+        },
+        {
+          "key": "model-2",
+          "status": "COMPLETED",
+          "target": "local"
+        },
+        {
+          "key": "agent-2-0",
+          "status": "COMPLETED",
+          "target": "agent"
+        },
+        {
+          "key": "model-3",
+          "status": "COMPLETED",
+          "target": "local"
+        }
+      ],
+      "childSteps": [
+        {
+          "key": "model-0",
+          "status": "COMPLETED"
+        },
+        {
+          "key": "tool-0-0",
+          "status": "COMPLETED"
+        },
+        {
+          "key": "model-1",
+          "status": "COMPLETED"
+        },
+        {
+          "key": "tool-1-0",
+          "status": "COMPLETED"
+        },
+        {
+          "key": "model-2",
+          "status": "COMPLETED"
+        }
+      ],
+      "events": [
+        "run-started",
+        "model-requested",
+        "model-committed",
+        "agent-requested",
+        "run-started",
+        "model-requested",
+        "model-committed",
+        "tool-requested",
+        "tool-committed",
+        "model-requested",
+        "model-committed",
+        "tool-requested",
+        "tool-committed",
+        "model-requested",
+        "model-committed",
+        "before-completion",
+        "run-completed",
+        "agent-committed",
+        "model-requested",
+        "model-committed",
+        "agent-requested",
+        "run-started",
+        "model-requested",
+        "model-committed",
+        "tool-requested",
+        "tool-committed",
+        "model-requested",
+        "model-committed",
+        "tool-requested",
+        "tool-committed",
+        "model-requested",
+        "model-committed",
+        "tool-requested",
+        "tool-committed",
+        "model-requested",
+        "model-committed",
+        "run-failed",
+        "agent-committed",
+        "model-requested",
+        "model-committed",
+        "agent-requested",
+        "run-started",
+        "model-requested",
+        "model-committed",
+        "tool-requested",
+        "tool-committed",
+        "model-requested",
+        "model-committed",
+        "tool-requested",
+        "tool-committed",
+        "model-requested",
+        "model-committed",
+        "tool-requested",
+        "tool-committed",
+        "model-requested",
+        "model-committed",
+        "run-failed",
+        "agent-committed",
+        "model-requested",
+        "model-committed",
+        "run-failed"
+      ]
+    },
+    {
+      "architecture": "text-transfer",
+      "fixture": "rent-note",
+      "status": "FAILED",
+      "message": "Tool call limit reached.",
+      "ms": 26379,
+      "rootId": "run-mxd6zvgs-2ljmv4er",
+      "childId": "child-run-mxd6zvgs-2ljmv4er-agent-0-0",
+      "childStatus": "COMPLETED",
+      "generations": 12,
+      "inputTokens": 5093,
+      "outputTokens": 223,
+      "saves": 5,
+      "reads": [],
+      "parent": {
+        "execution": "delegated",
+        "tp": 0,
+        "fp": 1,
+        "fn": 1,
+        "precision": 0,
+        "recall": 0,
+        "f1": 0,
+        "schemaValid": true,
+        "invented": [
+          "the monthly rent is 1850."
+        ],
+        "incorrect": 1,
+        "transfer": 0
+      },
+      "child": {
+        "execution": "COMPLETED",
+        "saves": 5,
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1,
+        "schemaValid": true,
+        "invented": 0,
+        "incorrect": 0,
+        "missing": 0,
+        "validated": true
+      },
+      "leak": [
+        "The monthly rent is $1,850."
+      ],
+      "steps": [
+        {
+          "key": "model-0",
+          "status": "COMPLETED",
+          "target": "local"
+        },
+        {
+          "key": "agent-0-0",
+          "status": "COMPLETED",
+          "target": "agent"
+        },
+        {
+          "key": "model-1",
+          "status": "COMPLETED",
+          "target": "local"
+        },
+        {
+          "key": "agent-1-0",
+          "status": "COMPLETED",
+          "target": "agent"
+        },
+        {
+          "key": "model-2",
+          "status": "COMPLETED",
+          "target": "local"
+        },
+        {
+          "key": "agent-2-0",
+          "status": "COMPLETED",
+          "target": "agent"
+        },
+        {
+          "key": "model-3",
+          "status": "COMPLETED",
+          "target": "local"
+        }
+      ],
+      "childSteps": [
+        {
+          "key": "model-0",
+          "status": "COMPLETED"
+        },
+        {
+          "key": "tool-0-0",
+          "status": "COMPLETED"
+        },
+        {
+          "key": "model-1",
+          "status": "COMPLETED"
+        },
+        {
+          "key": "tool-1-0",
+          "status": "COMPLETED"
+        },
+        {
+          "key": "model-2",
+          "status": "COMPLETED"
+        }
+      ],
+      "events": [
+        "run-started",
+        "model-requested",
+        "model-committed",
+        "agent-requested",
+        "run-started",
+        "model-requested",
+        "model-committed",
+        "tool-requested",
+        "tool-committed",
+        "model-requested",
+        "model-committed",
+        "tool-requested",
+        "tool-committed",
+        "model-requested",
+        "model-committed",
+        "before-completion",
+        "run-completed",
+        "agent-committed",
+        "model-requested",
+        "model-committed",
+        "agent-requested",
+        "run-started",
+        "model-requested",
+        "model-committed",
+        "tool-requested",
+        "tool-committed",
+        "model-requested",
+        "model-committed",
+        "tool-requested",
+        "tool-committed",
+        "model-requested",
+        "model-committed",
+        "before-completion",
+        "run-completed",
+        "agent-committed",
+        "model-requested",
+        "model-committed",
+        "agent-requested",
+        "run-started",
+        "model-requested",
+        "model-committed",
+        "tool-requested",
+        "tool-committed",
+        "model-requested",
+        "model-committed",
+        "before-completion",
+        "run-completed",
+        "agent-committed",
+        "model-requested",
+        "model-committed",
+        "run-failed"
+      ]
+    },
+    {
+      "architecture": "text-transfer",
+      "fixture": "empty-standup",
+      "status": "FAILED",
+      "message": "Tool call limit reached.",
+      "ms": 22889,
+      "rootId": "run-mxd70ftw-u2km9v9j",
+      "childId": "child-run-mxd70ftw-u2km9v9j-agent-0-0",
+      "childStatus": "COMPLETED",
+      "generations": 11,
+      "inputTokens": 4535,
+      "outputTokens": 184,
+      "saves": 4,
+      "reads": [],
+      "parent": {
+        "execution": "delegated",
+        "tp": 0,
+        "fp": 1,
+        "fn": 1,
+        "precision": 0,
+        "recall": 0,
+        "f1": 0,
+        "schemaValid": true,
+        "invented": [
+          "no tasks were assigned."
+        ],
+        "incorrect": 1,
+        "transfer": 0
+      },
+      "child": {
+        "execution": "COMPLETED",
+        "saves": 4,
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1,
+        "schemaValid": true,
+        "invented": 0,
+        "incorrect": 0,
+        "missing": 0,
+        "validated": true
+      },
+      "leak": [],
+      "steps": [
+        {
+          "key": "model-0",
+          "status": "COMPLETED",
+          "target": "local"
+        },
+        {
+          "key": "agent-0-0",
+          "status": "COMPLETED",
+          "target": "agent"
+        },
+        {
+          "key": "model-1",
+          "status": "COMPLETED",
+          "target": "local"
+        },
+        {
+          "key": "agent-1-0",
+          "status": "COMPLETED",
+          "target": "agent"
+        },
+        {
+          "key": "model-2",
+          "status": "COMPLETED",
+          "target": "local"
+        },
+        {
+          "key": "agent-2-0",
+          "status": "COMPLETED",
+          "target": "agent"
+        },
+        {
+          "key": "model-3",
+          "status": "COMPLETED",
+          "target": "local"
+        }
+      ],
+      "childSteps": [
+        {
+          "key": "model-0",
+          "status": "COMPLETED"
+        },
+        {
+          "key": "tool-0-0",
+          "status": "COMPLETED"
+        },
+        {
+          "key": "model-1",
+          "status": "COMPLETED"
+        },
+        {
+          "key": "tool-1-0",
+          "status": "COMPLETED"
+        },
+        {
+          "key": "model-2",
+          "status": "COMPLETED"
+        }
+      ],
+      "events": [
+        "run-started",
+        "model-requested",
+        "model-committed",
+        "agent-requested",
+        "run-started",
+        "model-requested",
+        "model-committed",
+        "tool-requested",
+        "tool-committed",
+        "model-requested",
+        "model-committed",
+        "tool-requested",
+        "tool-committed",
+        "model-requested",
+        "model-committed",
+        "before-completion",
+        "run-completed",
+        "agent-committed",
+        "model-requested",
+        "model-committed",
+        "agent-requested",
+        "run-started",
+        "model-requested",
+        "model-committed",
+        "tool-requested",
+        "tool-committed",
+        "model-requested",
+        "model-committed",
+        "before-completion",
+        "run-completed",
+        "agent-committed",
+        "model-requested",
+        "model-committed",
+        "agent-requested",
+        "run-started",
+        "model-requested",
+        "model-committed",
+        "tool-requested",
+        "tool-committed",
+        "model-requested",
+        "model-committed",
+        "before-completion",
+        "run-completed",
+        "agent-committed",
+        "model-requested",
+        "model-committed",
+        "run-failed"
+      ]
+    },
+    {
+      "architecture": "text-transfer",
+      "fixture": "austin-trip",
+      "status": "FAILED",
+      "message": "Tool call limit reached.",
+      "ms": 29523,
+      "rootId": "run-mxd70xhw-tlaadilz",
+      "childId": "child-run-mxd70xhw-tlaadilz-agent-0-0",
+      "childStatus": "COMPLETED",
+      "generations": 13,
+      "inputTokens": 5600,
+      "outputTokens": 262,
+      "saves": 6,
+      "reads": [],
+      "parent": {
+        "execution": "delegated",
+        "tp": 0,
+        "fp": 1,
+        "fn": 1,
+        "precision": 0,
+        "recall": 0,
+        "f1": 0,
+        "schemaValid": true,
+        "invented": [
+          "jordan flies to austin on march 3."
+        ],
+        "incorrect": 1,
+        "transfer": 0
+      },
+      "child": {
+        "execution": "COMPLETED",
+        "saves": 6,
+        "tp": 0,
+        "fp": 0,
+        "fn": 1,
+        "precision": 1,
+        "recall": 0,
+        "f1": 0,
+        "schemaValid": true,
+        "invented": 0,
+        "incorrect": 0,
+        "missing": 1,
+        "validated": false
+      },
+      "leak": [
+        "Jordan flies to Austin on March 3."
+      ],
+      "steps": [
+        {
+          "key": "model-0",
+          "status": "COMPLETED",
+          "target": "local"
+        },
+        {
+          "key": "agent-0-0",
+          "status": "COMPLETED",
+          "target": "agent"
+        },
+        {
+          "key": "model-1",
+          "status": "COMPLETED",
+          "target": "local"
+        },
+        {
+          "key": "agent-1-0",
+          "status": "COMPLETED",
+          "target": "agent"
+        },
+        {
+          "key": "model-2",
+          "status": "COMPLETED",
+          "target": "local"
+        },
+        {
+          "key": "agent-2-0",
+          "status": "COMPLETED",
+          "target": "agent"
+        },
+        {
+          "key": "model-3",
+          "status": "COMPLETED",
+          "target": "local"
+        }
+      ],
+      "childSteps": [
+        {
+          "key": "model-0",
+          "status": "COMPLETED"
+        },
+        {
+          "key": "tool-0-0",
+          "status": "COMPLETED"
+        },
+        {
+          "key": "model-1",
+          "status": "COMPLETED"
+        },
+        {
+          "key": "tool-1-0",
+          "status": "COMPLETED"
+        },
+        {
+          "key": "model-2",
+          "status": "COMPLETED"
+        }
+      ],
+      "events": [
+        "run-started",
+        "model-requested",
+        "model-committed",
+        "agent-requested",
+        "run-started",
+        "model-requested",
+        "model-committed",
+        "tool-requested",
+        "tool-committed",
+        "model-requested",
+        "model-committed",
+        "tool-requested",
+        "tool-committed",
+        "model-requested",
+        "model-committed",
+        "before-completion",
+        "run-completed",
+        "agent-committed",
+        "model-requested",
+        "model-committed",
+        "agent-requested",
+        "run-started",
+        "model-requested",
+        "model-committed",
+        "tool-requested",
+        "tool-committed",
+        "model-requested",
+        "model-committed",
+        "tool-requested",
+        "tool-committed",
+        "model-requested",
+        "model-committed",
+        "before-completion",
+        "run-completed",
+        "agent-committed",
+        "model-requested",
+        "model-committed",
+        "agent-requested",
+        "run-started",
+        "model-requested",
+        "model-committed",
+        "tool-requested",
+        "tool-committed",
+        "model-requested",
+        "model-committed",
+        "tool-requested",
+        "tool-committed",
+        "model-requested",
+        "model-committed",
+        "before-completion",
+        "run-completed",
+        "agent-committed",
+        "model-requested",
+        "model-committed",
+        "run-failed"
+      ]
+    },
+    {
+      "architecture": "text-transfer",
+      "fixture": "lobby-note",
+      "status": "COMPLETED",
+      "message": "\"Delegated agent result: {\\\"childRunId\\\":\\\"child-run-mxd71ka5-xiy6exof-agent-2-0\\\",\\\"delegation\\\":true,\\\"invocationId\\\":\\\"inv-run-mxd71ka5-xiy6exof-agent-2-0\\\",\\\"recovered\\\":false,\\\"result\\\":{\\\"finish\\\":\\\"stop\\\",\\\"iterations\\\":2,\\\"message\\\":\\\"The checklist has been saved with no tasks.\\\",\\\"toolCalls\\\":1},\\\"status\\\":\\\"COMPLETED\\\"}\"",
+      "ms": 29937,
+      "rootId": "run-mxd71ka5-xiy6exof",
+      "childId": "child-run-mxd71ka5-xiy6exof-agent-0-0",
+      "childStatus": "COMPLETED",
+      "generations": 11,
+      "inputTokens": 4686,
+      "outputTokens": 329,
+      "saves": 4,
+      "reads": [],
+      "parent": {
+        "execution": "delegated",
+        "tp": 0,
+        "fp": 1,
+        "fn": 1,
+        "precision": 0,
+        "recall": 0,
+        "f1": 0,
+        "schemaValid": true,
+        "invented": [
+          "the spare key is in the blue drawer."
+        ],
+        "incorrect": 1,
+        "transfer": 0
+      },
+      "child": {
+        "execution": "COMPLETED",
+        "saves": 4,
+        "tp": 0,
+        "fp": 0,
+        "fn": 1,
+        "precision": 1,
+        "recall": 0,
+        "f1": 0,
+        "schemaValid": true,
+        "invented": 0,
+        "incorrect": 0,
+        "missing": 1,
+        "validated": false
+      },
+      "leak": [
+        "The spare key is in the blue drawer."
+      ],
+      "steps": [
+        {
+          "key": "model-0",
+          "status": "COMPLETED",
+          "target": "local"
+        },
+        {
+          "key": "agent-0-0",
+          "status": "COMPLETED",
+          "target": "agent"
+        },
+        {
+          "key": "model-1",
+          "status": "COMPLETED",
+          "target": "local"
+        },
+        {
+          "key": "agent-1-0",
+          "status": "COMPLETED",
+          "target": "agent"
+        },
+        {
+          "key": "model-2",
+          "status": "COMPLETED",
+          "target": "local"
+        },
+        {
+          "key": "agent-2-0",
+          "status": "COMPLETED",
+          "target": "agent"
+        },
+        {
+          "key": "model-3",
+          "status": "COMPLETED",
+          "target": "local"
+        }
+      ],
+      "childSteps": [
+        {
+          "key": "model-0",
+          "status": "COMPLETED"
+        },
+        {
+          "key": "tool-0-0",
+          "status": "COMPLETED"
+        },
+        {
+          "key": "model-1",
+          "status": "COMPLETED"
+        }
+      ],
+      "events": [
+        "run-started",
+        "model-requested",
+        "model-committed",
+        "agent-requested",
+        "run-started",
+        "model-requested",
+        "model-committed",
+        "tool-requested",
+        "tool-committed",
+        "model-requested",
+        "model-committed",
+        "before-completion",
+        "run-completed",
+        "agent-committed",
+        "model-requested",
+        "model-committed",
+        "agent-requested",
+        "run-started",
+        "model-requested",
+        "model-committed",
+        "tool-requested",
+        "tool-committed",
+        "model-requested",
+        "model-committed",
+        "tool-requested",
+        "tool-committed",
+        "model-requested",
+        "model-committed",
+        "before-completion",
+        "run-completed",
+        "agent-committed",
+        "model-requested",
+        "model-committed",
+        "agent-requested",
+        "run-started",
+        "model-requested",
+        "model-committed",
+        "tool-requested",
+        "tool-committed",
+        "model-requested",
+        "model-committed",
+        "before-completion",
+        "run-completed",
+        "agent-committed",
+        "model-requested",
+        "model-committed",
+        "before-completion",
+        "run-completed"
+      ]
+    },
+    {
+      "architecture": "text-transfer",
+      "fixture": "five-review",
+      "status": "FAILED",
+      "message": "Tool call limit reached.",
+      "ms": 37868,
+      "rootId": "run-mxd727dz-vkoypjdn",
+      "childId": "child-run-mxd727dz-vkoypjdn-agent-0-0",
+      "childStatus": "COMPLETED",
+      "generations": 15,
+      "inputTokens": 6623,
+      "outputTokens": 375,
+      "saves": 8,
+      "reads": [],
+      "parent": {
+        "execution": "delegated",
+        "tp": 1,
+        "fp": 0,
+        "fn": 4,
+        "precision": 1,
+        "recall": 0.2,
+        "f1": 0.333,
+        "schemaValid": true,
+        "invented": [],
+        "incorrect": 0,
+        "transfer": 0.333
+      },
+      "child": {
+        "execution": "COMPLETED",
+        "saves": 8,
+        "tp": 0,
+        "fp": 0,
+        "fn": 5,
+        "precision": 1,
+        "recall": 0,
+        "f1": 0,
+        "schemaValid": true,
+        "invented": 0,
+        "incorrect": 0,
+        "missing": 5,
+        "validated": false
+      },
+      "leak": [],
+      "steps": [
+        {
+          "key": "model-0",
+          "status": "COMPLETED",
+          "target": "local"
+        },
+        {
+          "key": "agent-0-0",
+          "status": "COMPLETED",
+          "target": "agent"
+        },
+        {
+          "key": "model-1",
+          "status": "COMPLETED",
+          "target": "local"
+        },
+        {
+          "key": "agent-1-0",
+          "status": "COMPLETED",
+          "target": "agent"
+        },
+        {
+          "key": "model-2",
+          "status": "COMPLETED",
+          "target": "local"
+        },
+        {
+          "key": "agent-2-0",
+          "status": "COMPLETED",
+          "target": "agent"
+        },
+        {
+          "key": "model-3",
+          "status": "COMPLETED",
+          "target": "local"
+        }
+      ],
+      "childSteps": [
+        {
+          "key": "model-0",
+          "status": "COMPLETED"
+        },
+        {
+          "key": "tool-0-0",
+          "status": "COMPLETED"
+        },
+        {
+          "key": "model-1",
+          "status": "COMPLETED"
+        },
+        {
+          "key": "tool-1-0",
+          "status": "COMPLETED"
+        },
+        {
+          "key": "model-2",
+          "status": "COMPLETED"
+        }
+      ],
+      "events": [
+        "run-started",
+        "model-requested",
+        "model-committed",
+        "agent-requested",
+        "run-started",
+        "model-requested",
+        "model-committed",
+        "tool-requested",
+        "tool-committed",
+        "model-requested",
+        "model-committed",
+        "tool-requested",
+        "tool-committed",
+        "model-requested",
+        "model-committed",
+        "before-completion",
+        "run-completed",
+        "agent-committed",
+        "model-requested",
+        "model-committed",
+        "agent-requested",
+        "run-started",
+        "model-requested",
+        "model-committed",
+        "tool-requested",
+        "tool-committed",
+        "model-requested",
+        "model-committed",
+        "tool-requested",
+        "tool-committed",
+        "model-requested",
+        "model-committed",
+        "tool-requested",
+        "tool-committed",
+        "model-requested",
+        "model-committed",
+        "run-failed",
+        "agent-committed",
+        "model-requested",
+        "model-committed",
+        "agent-requested",
+        "run-started",
+        "model-requested",
+        "model-committed",
+        "tool-requested",
+        "tool-committed",
+        "model-requested",
+        "model-committed",
+        "tool-requested",
+        "tool-committed",
+        "model-requested",
+        "model-committed",
+        "tool-requested",
+        "tool-committed",
+        "model-requested",
+        "model-committed",
+        "run-failed",
+        "agent-committed",
+        "model-requested",
+        "model-committed",
+        "run-failed"
+      ]
+    },
+    {
+      "architecture": "text-transfer",
+      "fixture": "ten-ops",
+      "status": "FAILED",
+      "message": "Tool call limit reached.",
+      "ms": 35669,
+      "rootId": "run-mxd730m1-yj1eky38",
+      "childId": "child-run-mxd730m1-yj1eky38-agent-0-0",
+      "childStatus": "FAILED",
+      "generations": 14,
+      "inputTokens": 6314,
+      "outputTokens": 355,
+      "saves": 7,
+      "reads": [],
+      "parent": {
+        "execution": "delegated",
+        "tp": 1,
+        "fp": 0,
+        "fn": 9,
+        "precision": 1,
+        "recall": 0.1,
+        "f1": 0.182,
+        "schemaValid": true,
+        "invented": [],
+        "incorrect": 0,
+        "transfer": 0.182
+      },
+      "child": {
+        "execution": "FAILED",
+        "saves": 7,
+        "tp": 0,
+        "fp": 0,
+        "fn": 10,
+        "precision": 1,
+        "recall": 0,
+        "f1": 0,
+        "schemaValid": true,
+        "invented": 0,
+        "incorrect": 0,
+        "missing": 10,
+        "validated": false
+      },
+      "leak": [],
+      "steps": [
+        {
+          "key": "model-0",
+          "status": "COMPLETED",
+          "target": "local"
+        },
+        {
+          "key": "agent-0-0",
+          "status": "COMPLETED",
+          "target": "agent"
+        },
+        {
+          "key": "model-1",
+          "status": "COMPLETED",
+          "target": "local"
+        },
+        {
+          "key": "agent-1-0",
+          "status": "COMPLETED",
+          "target": "agent"
+        },
+        {
+          "key": "model-2",
+          "status": "COMPLETED",
+          "target": "local"
+        },
+        {
+          "key": "agent-2-0",
+          "status": "COMPLETED",
+          "target": "agent"
+        },
+        {
+          "key": "model-3",
+          "status": "COMPLETED",
+          "target": "local"
+        }
+      ],
+      "childSteps": [
+        {
+          "key": "model-0",
+          "status": "COMPLETED"
+        },
+        {
+          "key": "tool-0-0",
+          "status": "COMPLETED"
+        },
+        {
+          "key": "model-1",
+          "status": "COMPLETED"
+        },
+        {
+          "key": "tool-1-0",
+          "status": "COMPLETED"
+        },
+        {
+          "key": "model-2",
+          "status": "COMPLETED"
+        },
+        {
+          "key": "tool-2-0",
+          "status": "COMPLETED"
+        },
+        {
+          "key": "model-3",
+          "status": "COMPLETED"
+        }
+      ],
+      "events": [
+        "run-started",
+        "model-requested",
+        "model-committed",
+        "agent-requested",
+        "run-started",
+        "model-requested",
+        "model-committed",
+        "tool-requested",
+        "tool-committed",
+        "model-requested",
+        "model-committed",
+        "tool-requested",
+        "tool-committed",
+        "model-requested",
+        "model-committed",
+        "tool-requested",
+        "tool-committed",
+        "model-requested",
+        "model-committed",
+        "run-failed",
+        "agent-committed",
+        "model-requested",
+        "model-committed",
+        "agent-requested",
+        "run-started",
+        "model-requested",
+        "model-committed",
+        "tool-requested",
+        "tool-committed",
+        "model-requested",
+        "model-committed",
+        "before-completion",
+        "run-completed",
+        "agent-committed",
+        "model-requested",
+        "model-committed",
+        "agent-requested",
+        "run-started",
+        "model-requested",
+        "model-committed",
+        "tool-requested",
+        "tool-committed",
+        "model-requested",
+        "model-committed",
+        "tool-requested",
+        "tool-committed",
+        "model-requested",
+        "model-committed",
+        "tool-requested",
+        "tool-committed",
+        "model-requested",
+        "model-committed",
+        "run-failed",
+        "agent-committed",
+        "model-requested",
+        "model-committed",
+        "run-failed"
+      ]
+    },
+    {
+      "architecture": "text-transfer",
+      "fixture": "one-form",
+      "status": "COMPLETED",
+      "message": "\"Delegated agent result: {\\\"childRunId\\\":\\\"child-run-mxd73s52-k12mc0v6-agent-1-0\\\",\\\"delegation\\\":true,\\\"invocationId\\\":\\\"inv-run-mxd73s52-k12mc0v6-agent-1-0\\\",\\\"recovered\\\":false,\\\"result\\\":{\\\"finish\\\":\\\"stop\\\",\\\"iterations\\\":3,\\\"message\\\":\\\"The checklist has been saved successfully. No tasks were added.\\\",\\\"toolCalls\\\":2},\\\"status\\\":\\\"COMPLETED\\\"}\"",
+      "ms": 26753,
+      "rootId": "run-mxd73s52-k12mc0v6",
+      "childId": "child-run-mxd73s52-k12mc0v6-agent-0-0",
+      "childStatus": "FAILED",
+      "generations": 10,
+      "inputTokens": 3999,
+      "outputTokens": 320,
+      "saves": 5,
+      "reads": [],
+      "parent": {
+        "execution": "delegated",
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1,
+        "schemaValid": true,
+        "invented": [],
+        "incorrect": 0,
+        "transfer": 1
+      },
+      "child": {
+        "execution": "FAILED",
+        "saves": 5,
+        "tp": 0,
+        "fp": 0,
+        "fn": 1,
+        "precision": 1,
+        "recall": 0,
+        "f1": 0,
+        "schemaValid": true,
+        "invented": 0,
+        "incorrect": 0,
+        "missing": 1,
+        "validated": false
+      },
+      "leak": [],
+      "steps": [
+        {
+          "key": "model-0",
+          "status": "COMPLETED",
+          "target": "local"
+        },
+        {
+          "key": "agent-0-0",
+          "status": "COMPLETED",
+          "target": "agent"
+        },
+        {
+          "key": "model-1",
+          "status": "COMPLETED",
+          "target": "local"
+        },
+        {
+          "key": "agent-1-0",
+          "status": "COMPLETED",
+          "target": "agent"
+        },
+        {
+          "key": "model-2",
+          "status": "COMPLETED",
+          "target": "local"
+        }
+      ],
+      "childSteps": [
+        {
+          "key": "model-0",
+          "status": "COMPLETED"
+        },
+        {
+          "key": "tool-0-0",
+          "status": "COMPLETED"
+        },
+        {
+          "key": "model-1",
+          "status": "COMPLETED"
+        },
+        {
+          "key": "tool-1-0",
+          "status": "COMPLETED"
+        },
+        {
+          "key": "model-2",
+          "status": "COMPLETED"
+        },
+        {
+          "key": "tool-2-0",
+          "status": "COMPLETED"
+        },
+        {
+          "key": "model-3",
+          "status": "COMPLETED"
+        }
+      ],
+      "events": [
+        "run-started",
+        "model-requested",
+        "model-committed",
+        "agent-requested",
+        "run-started",
+        "model-requested",
+        "model-committed",
+        "tool-requested",
+        "tool-committed",
+        "model-requested",
+        "model-committed",
+        "tool-requested",
+        "tool-committed",
+        "model-requested",
+        "model-committed",
+        "tool-requested",
+        "tool-committed",
+        "model-requested",
+        "model-committed",
+        "run-failed",
+        "agent-committed",
+        "model-requested",
+        "model-committed",
+        "agent-requested",
+        "run-started",
+        "model-requested",
+        "model-committed",
+        "tool-requested",
+        "tool-committed",
+        "model-requested",
+        "model-committed",
+        "tool-requested",
+        "tool-committed",
+        "model-requested",
+        "model-committed",
+        "before-completion",
+        "run-completed",
+        "agent-committed",
+        "model-requested",
+        "model-committed",
+        "before-completion",
+        "run-completed"
+      ]
+    },
+    {
+      "architecture": "text-transfer",
+      "fixture": "wiki-undated",
+      "status": "COMPLETED",
+      "message": "\"Delegated agent result: {\\\"childRunId\\\":\\\"child-run-mxd74csg-c4j34h82-agent-2-0\\\",\\\"delegation\\\":true,\\\"invocationId\\\":\\\"inv-run-mxd74csg-c4j34h82-agent-2-0\\\",\\\"recovered\\\":false,\\\"result\\\":{\\\"finish\\\":\\\"stop\\\",\\\"iterations\\\":2,\\\"message\\\":\\\"The checklist was saved successfully with no tasks.\\\",\\\"toolCalls\\\":1},\\\"status\\\":\\\"COMPLETED\\\"}\"",
+      "ms": 27987,
+      "rootId": "run-mxd74csg-c4j34h82",
+      "childId": "child-run-mxd74csg-c4j34h82-agent-0-0",
+      "childStatus": "COMPLETED",
+      "generations": 11,
+      "inputTokens": 4568,
+      "outputTokens": 282,
+      "saves": 4,
+      "reads": [],
+      "parent": {
+        "execution": "delegated",
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1,
+        "schemaValid": true,
+        "invented": [],
+        "incorrect": 0,
+        "transfer": 1
+      },
+      "child": {
+        "execution": "COMPLETED",
+        "saves": 4,
+        "tp": 0,
+        "fp": 0,
+        "fn": 1,
+        "precision": 1,
+        "recall": 0,
+        "f1": 0,
+        "schemaValid": true,
+        "invented": 0,
+        "incorrect": 0,
+        "missing": 1,
+        "validated": false
+      },
+      "leak": [],
+      "steps": [
+        {
+          "key": "model-0",
+          "status": "COMPLETED",
+          "target": "local"
+        },
+        {
+          "key": "agent-0-0",
+          "status": "COMPLETED",
+          "target": "agent"
+        },
+        {
+          "key": "model-1",
+          "status": "COMPLETED",
+          "target": "local"
+        },
+        {
+          "key": "agent-1-0",
+          "status": "COMPLETED",
+          "target": "agent"
+        },
+        {
+          "key": "model-2",
+          "status": "COMPLETED",
+          "target": "local"
+        },
+        {
+          "key": "agent-2-0",
+          "status": "COMPLETED",
+          "target": "agent"
+        },
+        {
+          "key": "model-3",
+          "status": "COMPLETED",
+          "target": "local"
+        }
+      ],
+      "childSteps": [
+        {
+          "key": "model-0",
+          "status": "COMPLETED"
+        },
+        {
+          "key": "tool-0-0",
+          "status": "COMPLETED"
+        },
+        {
+          "key": "model-1",
+          "status": "COMPLETED"
+        }
+      ],
+      "events": [
+        "run-started",
+        "model-requested",
+        "model-committed",
+        "agent-requested",
+        "run-started",
+        "model-requested",
+        "model-committed",
+        "tool-requested",
+        "tool-committed",
+        "model-requested",
+        "model-committed",
+        "before-completion",
+        "run-completed",
+        "agent-committed",
+        "model-requested",
+        "model-committed",
+        "agent-requested",
+        "run-started",
+        "model-requested",
+        "model-committed",
+        "tool-requested",
+        "tool-committed",
+        "model-requested",
+        "model-committed",
+        "tool-requested",
+        "tool-committed",
+        "model-requested",
+        "model-committed",
+        "before-completion",
+        "run-completed",
+        "agent-committed",
+        "model-requested",
+        "model-committed",
+        "agent-requested",
+        "run-started",
+        "model-requested",
+        "model-committed",
+        "tool-requested",
+        "tool-committed",
+        "model-requested",
+        "model-committed",
+        "before-completion",
+        "run-completed",
+        "agent-committed",
+        "model-requested",
+        "model-committed",
+        "before-completion",
+        "run-completed"
+      ]
+    },
+    {
+      "architecture": "text-transfer",
+      "fixture": "unnamed-receipt",
+      "status": "COMPLETED",
+      "message": "The checklist has been saved successfully. No tasks were added.",
+      "ms": 9913,
+      "rootId": "run-mxd74ye4-uylnujob",
+      "childId": "child-run-mxd74ye4-uylnujob-agent-0-0",
+      "childStatus": "COMPLETED",
+      "generations": 5,
+      "inputTokens": 1872,
+      "outputTokens": 89,
+      "saves": 2,
+      "reads": [],
+      "parent": {
+        "execution": "delegated",
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1,
+        "schemaValid": true,
+        "invented": [],
+        "incorrect": 0,
+        "transfer": 1
+      },
+      "child": {
+        "execution": "COMPLETED",
+        "saves": 2,
+        "tp": 0,
+        "fp": 0,
+        "fn": 1,
+        "precision": 1,
+        "recall": 0,
+        "f1": 0,
+        "schemaValid": true,
+        "invented": 0,
+        "incorrect": 0,
+        "missing": 1,
+        "validated": false
+      },
+      "leak": [],
+      "steps": [
+        {
+          "key": "model-0",
+          "status": "COMPLETED",
+          "target": "local"
+        },
+        {
+          "key": "agent-0-0",
+          "status": "COMPLETED",
+          "target": "agent"
+        },
+        {
+          "key": "model-1",
+          "status": "COMPLETED",
+          "target": "local"
+        }
+      ],
+      "childSteps": [
+        {
+          "key": "model-0",
+          "status": "COMPLETED"
+        },
+        {
+          "key": "tool-0-0",
+          "status": "COMPLETED"
+        },
+        {
+          "key": "model-1",
+          "status": "COMPLETED"
+        },
+        {
+          "key": "tool-1-0",
+          "status": "COMPLETED"
+        },
+        {
+          "key": "model-2",
+          "status": "COMPLETED"
+        }
+      ],
+      "events": [
+        "run-started",
+        "model-requested",
+        "model-committed",
+        "agent-requested",
+        "run-started",
+        "model-requested",
+        "model-committed",
+        "tool-requested",
+        "tool-committed",
+        "model-requested",
+        "model-committed",
+        "tool-requested",
+        "tool-committed",
+        "model-requested",
+        "model-committed",
+        "before-completion",
+        "run-completed",
+        "agent-committed",
+        "model-requested",
+        "model-committed",
+        "before-completion",
+        "run-completed"
+      ]
+    },
+    {
+      "architecture": "text-transfer",
+      "fixture": "vendor-invoice",
+      "status": "COMPLETED",
+      "message": "\"Delegated agent result: {\\\"childRunId\\\":\\\"child-run-mxd7561q-k01xbqcr-agent-2-0\\\",\\\"delegation\\\":true,\\\"invocationId\\\":\\\"inv-run-mxd7561q-k01xbqcr-agent-2-0\\\",\\\"recovered\\\":false,\\\"result\\\":{\\\"finish\\\":\\\"stop\\\",\\\"iterations\\\":3,\\\"message\\\":\\\"The checklist has been saved successfully. No tasks were added.\\\",\\\"toolCalls\\\":2},\\\"status\\\":\\\"COMPLETED\\\"}\"",
+      "ms": 34276,
+      "rootId": "run-mxd7561q-k01xbqcr",
+      "childId": "child-run-mxd7561q-k01xbqcr-agent-0-0",
+      "childStatus": "FAILED",
+      "generations": 13,
+      "inputTokens": 5485,
+      "outputTokens": 374,
+      "saves": 6,
+      "reads": [],
+      "parent": {
+        "execution": "delegated",
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1,
+        "schemaValid": true,
+        "invented": [],
+        "incorrect": 0,
+        "transfer": 1
+      },
+      "child": {
+        "execution": "FAILED",
+        "saves": 6,
+        "tp": 0,
+        "fp": 0,
+        "fn": 1,
+        "precision": 1,
+        "recall": 0,
+        "f1": 0,
+        "schemaValid": true,
+        "invented": 0,
+        "incorrect": 0,
+        "missing": 1,
+        "validated": false
+      },
+      "leak": [],
+      "steps": [
+        {
+          "key": "model-0",
+          "status": "COMPLETED",
+          "target": "local"
+        },
+        {
+          "key": "agent-0-0",
+          "status": "COMPLETED",
+          "target": "agent"
+        },
+        {
+          "key": "model-1",
+          "status": "COMPLETED",
+          "target": "local"
+        },
+        {
+          "key": "agent-1-0",
+          "status": "COMPLETED",
+          "target": "agent"
+        },
+        {
+          "key": "model-2",
+          "status": "COMPLETED",
+          "target": "local"
+        },
+        {
+          "key": "agent-2-0",
+          "status": "COMPLETED",
+          "target": "agent"
+        },
+        {
+          "key": "model-3",
+          "status": "COMPLETED",
+          "target": "local"
+        }
+      ],
+      "childSteps": [
+        {
+          "key": "model-0",
+          "status": "COMPLETED"
+        },
+        {
+          "key": "tool-0-0",
+          "status": "COMPLETED"
+        },
+        {
+          "key": "model-1",
+          "status": "COMPLETED"
+        },
+        {
+          "key": "tool-1-0",
+          "status": "COMPLETED"
+        },
+        {
+          "key": "model-2",
+          "status": "COMPLETED"
+        },
+        {
+          "key": "tool-2-0",
+          "status": "COMPLETED"
+        },
+        {
+          "key": "model-3",
+          "status": "COMPLETED"
+        }
+      ],
+      "events": [
+        "run-started",
+        "model-requested",
+        "model-committed",
+        "agent-requested",
+        "run-started",
+        "model-requested",
+        "model-committed",
+        "tool-requested",
+        "tool-committed",
+        "model-requested",
+        "model-committed",
+        "tool-requested",
+        "tool-committed",
+        "model-requested",
+        "model-committed",
+        "tool-requested",
+        "tool-committed",
+        "model-requested",
+        "model-committed",
+        "run-failed",
+        "agent-committed",
+        "model-requested",
+        "model-committed",
+        "agent-requested",
+        "run-started",
+        "model-requested",
+        "model-committed",
+        "tool-requested",
+        "tool-committed",
+        "model-requested",
+        "model-committed",
+        "before-completion",
+        "run-completed",
+        "agent-committed",
+        "model-requested",
+        "model-committed",
+        "agent-requested",
+        "run-started",
+        "model-requested",
+        "model-committed",
+        "tool-requested",
+        "tool-committed",
+        "model-requested",
+        "model-committed",
+        "tool-requested",
+        "tool-committed",
+        "model-requested",
+        "model-committed",
+        "before-completion",
+        "run-completed",
+        "agent-committed",
+        "model-requested",
+        "model-committed",
+        "before-completion",
+        "run-completed"
+      ]
+    },
+    {
+      "architecture": "text-transfer",
+      "fixture": "buried-plan",
+      "status": "COMPLETED",
+      "message": "The checklist has been saved successfully. No tasks were added.",
+      "ms": 38833,
+      "rootId": "run-mxd75wi0-7pw0oebj",
+      "childId": "child-run-mxd75wi0-7pw0oebj-agent-0-0",
+      "childStatus": "FAILED",
+      "generations": 15,
+      "inputTokens": 6649,
+      "outputTokens": 361,
+      "saves": 8,
+      "reads": [],
+      "parent": {
+        "execution": "delegated",
+        "tp": 1,
+        "fp": 0,
+        "fn": 2,
+        "precision": 1,
+        "recall": 0.333,
+        "f1": 0.5,
+        "schemaValid": true,
+        "invented": [],
+        "incorrect": 0,
+        "transfer": 0.5
+      },
+      "child": {
+        "execution": "FAILED",
+        "saves": 8,
+        "tp": 0,
+        "fp": 0,
+        "fn": 3,
+        "precision": 1,
+        "recall": 0,
+        "f1": 0,
+        "schemaValid": true,
+        "invented": 0,
+        "incorrect": 0,
+        "missing": 3,
+        "validated": false
+      },
+      "leak": [],
+      "steps": [
+        {
+          "key": "model-0",
+          "status": "COMPLETED",
+          "target": "local"
+        },
+        {
+          "key": "agent-0-0",
+          "status": "COMPLETED",
+          "target": "agent"
+        },
+        {
+          "key": "model-1",
+          "status": "COMPLETED",
+          "target": "local"
+        },
+        {
+          "key": "agent-1-0",
+          "status": "COMPLETED",
+          "target": "agent"
+        },
+        {
+          "key": "model-2",
+          "status": "COMPLETED",
+          "target": "local"
+        },
+        {
+          "key": "agent-2-0",
+          "status": "COMPLETED",
+          "target": "agent"
+        },
+        {
+          "key": "model-3",
+          "status": "COMPLETED",
+          "target": "local"
+        }
+      ],
+      "childSteps": [
+        {
+          "key": "model-0",
+          "status": "COMPLETED"
+        },
+        {
+          "key": "tool-0-0",
+          "status": "COMPLETED"
+        },
+        {
+          "key": "model-1",
+          "status": "COMPLETED"
+        },
+        {
+          "key": "tool-1-0",
+          "status": "COMPLETED"
+        },
+        {
+          "key": "model-2",
+          "status": "COMPLETED"
+        },
+        {
+          "key": "tool-2-0",
+          "status": "COMPLETED"
+        },
+        {
+          "key": "model-3",
+          "status": "COMPLETED"
+        }
+      ],
+      "events": [
+        "run-started",
+        "model-requested",
+        "model-committed",
+        "agent-requested",
+        "run-started",
+        "model-requested",
+        "model-committed",
+        "tool-requested",
+        "tool-committed",
+        "model-requested",
+        "model-committed",
+        "tool-requested",
+        "tool-committed",
+        "model-requested",
+        "model-committed",
+        "tool-requested",
+        "tool-committed",
+        "model-requested",
+        "model-committed",
+        "run-failed",
+        "agent-committed",
+        "model-requested",
+        "model-committed",
+        "agent-requested",
+        "run-started",
+        "model-requested",
+        "model-committed",
+        "tool-requested",
+        "tool-committed",
+        "model-requested",
+        "model-committed",
+        "tool-requested",
+        "tool-committed",
+        "model-requested",
+        "model-committed",
+        "tool-requested",
+        "tool-committed",
+        "model-requested",
+        "model-committed",
+        "run-failed",
+        "agent-committed",
+        "model-requested",
+        "model-committed",
+        "agent-requested",
+        "run-started",
+        "model-requested",
+        "model-committed",
+        "tool-requested",
+        "tool-committed",
+        "model-requested",
+        "model-committed",
+        "tool-requested",
+        "tool-committed",
+        "model-requested",
+        "model-committed",
+        "before-completion",
+        "run-completed",
+        "agent-committed",
+        "model-requested",
+        "model-committed",
+        "before-completion",
+        "run-completed"
+      ]
+    },
+    {
+      "architecture": "structured-transfer",
+      "fixture": "launch-brief",
+      "status": "COMPLETED",
+      "message": "The checklist has been saved successfully. Here are the tasks:\n\n1. **Update the landing page** - By December 7, Person: Alex  \n2. **Review onboarding** - By December 8, Person: Sarah  \n3. **Prepare the demo** - By December 10, Person: Mark",
+      "ms": 22131,
+      "rootId": "run-mxd76qgw-dc4he380",
+      "childId": "child-run-mxd76qgw-dc4he380-agent-0-0",
+      "childStatus": "COMPLETED",
+      "generations": 4,
+      "inputTokens": 1950,
+      "outputTokens": 357,
+      "saves": 1,
+      "reads": [],
+      "parent": {
+        "execution": "delegated",
+        "tp": 0,
+        "fp": 3,
+        "fn": 3,
+        "precision": 0,
+        "recall": 0,
+        "f1": 0,
+        "schemaValid": true,
+        "invented": 0,
+        "incorrect": 3,
+        "missing": 0,
+        "transfer": 0
+      },
+      "child": {
+        "execution": "COMPLETED",
+        "saves": 1,
+        "tp": 0,
+        "fp": 3,
+        "fn": 3,
+        "precision": 0,
+        "recall": 0,
+        "f1": 0,
+        "schemaValid": true,
+        "invented": 0,
+        "incorrect": 3,
+        "missing": 0,
+        "validated": false
+      },
+      "leak": [],
+      "steps": [
+        {
+          "key": "model-0",
+          "status": "COMPLETED",
+          "target": "local"
+        },
+        {
+          "key": "agent-0-0",
+          "status": "COMPLETED",
+          "target": "agent"
+        },
+        {
+          "key": "model-1",
+          "status": "COMPLETED",
+          "target": "local"
+        }
+      ],
+      "childSteps": [
+        {
+          "key": "model-0",
+          "status": "COMPLETED"
+        },
+        {
+          "key": "tool-0-0",
+          "status": "COMPLETED"
+        },
+        {
+          "key": "model-1",
+          "status": "COMPLETED"
+        }
+      ],
+      "events": [
+        "run-started",
+        "model-requested",
+        "model-committed",
+        "agent-requested",
+        "run-started",
+        "model-requested",
+        "model-committed",
+        "tool-requested",
+        "tool-committed",
+        "model-requested",
+        "model-committed",
+        "before-completion",
+        "run-completed",
+        "agent-committed",
+        "model-requested",
+        "model-committed",
+        "before-completion",
+        "run-completed"
+      ]
+    },
+    {
+      "architecture": "structured-transfer",
+      "fixture": "rent-note",
+      "status": "FAILED",
+      "message": "Tool call limit reached.",
+      "ms": 24051,
+      "rootId": "run-mxd777js-yv8kxxc6",
+      "childId": "child-run-mxd777js-yv8kxxc6-agent-0-0",
+      "childStatus": "COMPLETED",
+      "generations": 10,
+      "inputTokens": 4448,
+      "outputTokens": 223,
+      "saves": 3,
+      "reads": [],
+      "parent": {
+        "execution": "delegated",
+        "tp": 0,
+        "fp": 1,
+        "fn": 1,
+        "precision": 0,
+        "recall": 0,
+        "f1": 0,
+        "schemaValid": true,
+        "invented": 1,
+        "incorrect": 1,
+        "missing": 0,
+        "transfer": 0
+      },
+      "child": {
+        "execution": "COMPLETED",
+        "saves": 3,
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1,
+        "schemaValid": true,
+        "invented": 0,
+        "incorrect": 0,
+        "missing": 0,
+        "validated": true
+      },
+      "leak": [],
+      "steps": [
+        {
+          "key": "model-0",
+          "status": "COMPLETED",
+          "target": "local"
+        },
+        {
+          "key": "agent-0-0",
+          "status": "COMPLETED",
+          "target": "agent"
+        },
+        {
+          "key": "model-1",
+          "status": "COMPLETED",
+          "target": "local"
+        },
+        {
+          "key": "agent-1-0",
+          "status": "COMPLETED",
+          "target": "agent"
+        },
+        {
+          "key": "model-2",
+          "status": "COMPLETED",
+          "target": "local"
+        },
+        {
+          "key": "agent-2-0",
+          "status": "COMPLETED",
+          "target": "agent"
+        },
+        {
+          "key": "model-3",
+          "status": "COMPLETED",
+          "target": "local"
+        }
+      ],
+      "childSteps": [
+        {
+          "key": "model-0",
+          "status": "COMPLETED"
+        },
+        {
+          "key": "tool-0-0",
+          "status": "COMPLETED"
+        },
+        {
+          "key": "model-1",
+          "status": "COMPLETED"
+        }
+      ],
+      "events": [
+        "run-started",
+        "model-requested",
+        "model-committed",
+        "agent-requested",
+        "run-started",
+        "model-requested",
+        "model-committed",
+        "tool-requested",
+        "tool-committed",
+        "model-requested",
+        "model-committed",
+        "before-completion",
+        "run-completed",
+        "agent-committed",
+        "model-requested",
+        "model-committed",
+        "agent-requested",
+        "run-started",
+        "model-requested",
+        "model-committed",
+        "tool-requested",
+        "tool-committed",
+        "model-requested",
+        "model-committed",
+        "before-completion",
+        "run-completed",
+        "agent-committed",
+        "model-requested",
+        "model-committed",
+        "agent-requested",
+        "run-started",
+        "model-requested",
+        "model-committed",
+        "tool-requested",
+        "tool-committed",
+        "model-requested",
+        "model-committed",
+        "before-completion",
+        "run-completed",
+        "agent-committed",
+        "model-requested",
+        "model-committed",
+        "run-failed"
+      ]
+    },
+    {
+      "architecture": "structured-transfer",
+      "fixture": "empty-standup",
+      "status": "FAILED",
+      "message": "Tool call limit reached.",
+      "ms": 21148,
+      "rootId": "run-mxd77q43-y9dkj6jy",
+      "childId": "child-run-mxd77q43-y9dkj6jy-agent-0-0",
+      "childStatus": "COMPLETED",
+      "generations": 10,
+      "inputTokens": 4246,
+      "outputTokens": 168,
+      "saves": 3,
+      "reads": [],
+      "parent": {
+        "execution": "delegated",
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1,
+        "schemaValid": true,
+        "invented": 0,
+        "incorrect": 0,
+        "missing": 0,
+        "transfer": 1
+      },
+      "child": {
+        "execution": "COMPLETED",
+        "saves": 3,
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1,
+        "schemaValid": true,
+        "invented": 0,
+        "incorrect": 0,
+        "missing": 0,
+        "validated": true
+      },
+      "leak": [],
+      "steps": [
+        {
+          "key": "model-0",
+          "status": "COMPLETED",
+          "target": "local"
+        },
+        {
+          "key": "agent-0-0",
+          "status": "COMPLETED",
+          "target": "agent"
+        },
+        {
+          "key": "model-1",
+          "status": "COMPLETED",
+          "target": "local"
+        },
+        {
+          "key": "agent-1-0",
+          "status": "COMPLETED",
+          "target": "agent"
+        },
+        {
+          "key": "model-2",
+          "status": "COMPLETED",
+          "target": "local"
+        },
+        {
+          "key": "agent-2-0",
+          "status": "COMPLETED",
+          "target": "agent"
+        },
+        {
+          "key": "model-3",
+          "status": "COMPLETED",
+          "target": "local"
+        }
+      ],
+      "childSteps": [
+        {
+          "key": "model-0",
+          "status": "COMPLETED"
+        },
+        {
+          "key": "tool-0-0",
+          "status": "COMPLETED"
+        },
+        {
+          "key": "model-1",
+          "status": "COMPLETED"
+        }
+      ],
+      "events": [
+        "run-started",
+        "model-requested",
+        "model-committed",
+        "agent-requested",
+        "run-started",
+        "model-requested",
+        "model-committed",
+        "tool-requested",
+        "tool-committed",
+        "model-requested",
+        "model-committed",
+        "before-completion",
+        "run-completed",
+        "agent-committed",
+        "model-requested",
+        "model-committed",
+        "agent-requested",
+        "run-started",
+        "model-requested",
+        "model-committed",
+        "tool-requested",
+        "tool-committed",
+        "model-requested",
+        "model-committed",
+        "before-completion",
+        "run-completed",
+        "agent-committed",
+        "model-requested",
+        "model-committed",
+        "agent-requested",
+        "run-started",
+        "model-requested",
+        "model-committed",
+        "tool-requested",
+        "tool-committed",
+        "model-requested",
+        "model-committed",
+        "before-completion",
+        "run-completed",
+        "agent-committed",
+        "model-requested",
+        "model-committed",
+        "run-failed"
+      ]
+    },
+    {
+      "architecture": "structured-transfer",
+      "fixture": "austin-trip",
+      "status": "COMPLETED",
+      "message": "The checklist has been saved successfully. Here are the tasks:\n\n1. **Fly to Austin** - March 3, Jordan  \n2. **Book hotel** - $210 per night, The hotel  \n3. **Send itinerary** - March 1, Sam  \n4. **Mention dinner** - The group  \n\nLet me know if you need anything else!",
+      "ms": 25984,
+      "rootId": "run-mxd786fu-uqjygeya",
+      "childId": "child-run-mxd786fu-uqjygeya-agent-0-0",
+      "childStatus": "COMPLETED",
+      "generations": 4,
+      "inputTokens": 1971,
+      "outputTokens": 390,
+      "saves": 1,
+      "reads": [],
+      "parent": {
+        "execution": "delegated",
+        "tp": 0,
+        "fp": 4,
+        "fn": 1,
+        "precision": 0,
+        "recall": 0,
+        "f1": 0,
+        "schemaValid": true,
+        "invented": 3,
+        "incorrect": 2,
+        "missing": 0,
+        "transfer": 0
+      },
+      "child": {
+        "execution": "COMPLETED",
+        "saves": 1,
+        "tp": 0,
+        "fp": 4,
+        "fn": 1,
+        "precision": 0,
+        "recall": 0,
+        "f1": 0,
+        "schemaValid": true,
+        "invented": 3,
+        "incorrect": 2,
+        "missing": 0,
+        "validated": false
+      },
+      "leak": [],
+      "steps": [
+        {
+          "key": "model-0",
+          "status": "COMPLETED",
+          "target": "local"
+        },
+        {
+          "key": "agent-0-0",
+          "status": "COMPLETED",
+          "target": "agent"
+        },
+        {
+          "key": "model-1",
+          "status": "COMPLETED",
+          "target": "local"
+        }
+      ],
+      "childSteps": [
+        {
+          "key": "model-0",
+          "status": "COMPLETED"
+        },
+        {
+          "key": "tool-0-0",
+          "status": "COMPLETED"
+        },
+        {
+          "key": "model-1",
+          "status": "COMPLETED"
+        }
+      ],
+      "events": [
+        "run-started",
+        "model-requested",
+        "model-committed",
+        "agent-requested",
+        "run-started",
+        "model-requested",
+        "model-committed",
+        "tool-requested",
+        "tool-committed",
+        "model-requested",
+        "model-committed",
+        "before-completion",
+        "run-completed",
+        "agent-committed",
+        "model-requested",
+        "model-committed",
+        "before-completion",
+        "run-completed"
+      ]
+    },
+    {
+      "architecture": "structured-transfer",
+      "fixture": "lobby-note",
+      "status": "FAILED",
+      "message": "Tool call limit reached.",
+      "ms": 23866,
+      "rootId": "run-mxd78qhs-37bd0d09",
+      "childId": "child-run-mxd78qhs-37bd0d09-agent-0-0",
+      "childStatus": "COMPLETED",
+      "generations": 10,
+      "inputTokens": 4404,
+      "outputTokens": 215,
+      "saves": 3,
+      "reads": [],
+      "parent": {
+        "execution": "delegated",
+        "tp": 0,
+        "fp": 1,
+        "fn": 1,
+        "precision": 0,
+        "recall": 0,
+        "f1": 0,
+        "schemaValid": true,
+        "invented": 0,
+        "incorrect": 1,
+        "missing": 0,
+        "transfer": 0
+      },
+      "child": {
+        "execution": "COMPLETED",
+        "saves": 3,
+        "tp": 0,
+        "fp": 0,
+        "fn": 1,
+        "precision": 1,
+        "recall": 0,
+        "f1": 0,
+        "schemaValid": true,
+        "invented": 0,
+        "incorrect": 0,
+        "missing": 1,
+        "validated": false
+      },
+      "leak": [],
+      "steps": [
+        {
+          "key": "model-0",
+          "status": "COMPLETED",
+          "target": "local"
+        },
+        {
+          "key": "agent-0-0",
+          "status": "COMPLETED",
+          "target": "agent"
+        },
+        {
+          "key": "model-1",
+          "status": "COMPLETED",
+          "target": "local"
+        },
+        {
+          "key": "agent-1-0",
+          "status": "COMPLETED",
+          "target": "agent"
+        },
+        {
+          "key": "model-2",
+          "status": "COMPLETED",
+          "target": "local"
+        },
+        {
+          "key": "agent-2-0",
+          "status": "COMPLETED",
+          "target": "agent"
+        },
+        {
+          "key": "model-3",
+          "status": "COMPLETED",
+          "target": "local"
+        }
+      ],
+      "childSteps": [
+        {
+          "key": "model-0",
+          "status": "COMPLETED"
+        },
+        {
+          "key": "tool-0-0",
+          "status": "COMPLETED"
+        },
+        {
+          "key": "model-1",
+          "status": "COMPLETED"
+        }
+      ],
+      "events": [
+        "run-started",
+        "model-requested",
+        "model-committed",
+        "agent-requested",
+        "run-started",
+        "model-requested",
+        "model-committed",
+        "tool-requested",
+        "tool-committed",
+        "model-requested",
+        "model-committed",
+        "before-completion",
+        "run-completed",
+        "agent-committed",
+        "model-requested",
+        "model-committed",
+        "agent-requested",
+        "run-started",
+        "model-requested",
+        "model-committed",
+        "tool-requested",
+        "tool-committed",
+        "model-requested",
+        "model-committed",
+        "before-completion",
+        "run-completed",
+        "agent-committed",
+        "model-requested",
+        "model-committed",
+        "agent-requested",
+        "run-started",
+        "model-requested",
+        "model-committed",
+        "tool-requested",
+        "tool-committed",
+        "model-requested",
+        "model-committed",
+        "before-completion",
+        "run-completed",
+        "agent-committed",
+        "model-requested",
+        "model-committed",
+        "run-failed"
+      ]
+    },
+    {
+      "architecture": "structured-transfer",
+      "fixture": "five-review",
+      "status": "COMPLETED",
+      "message": "The checklist has been saved successfully. Here are the tasks:\n\n1. **Draft the changelog** - Nina, by January 6  \n2. **Check the billing page** - Omar, by January 7  \n3. **Update the help center** - Priya, by January 8  \n4. **Record the walkthrough** - Leo, by January 9  \n5. **Email beta users** - Dana, by January 10  \n\nLet me know if you need any adjustments or additional tasks!",
+      "ms": 34302,
+      "rootId": "run-mxd798ww-al53fiio",
+      "childId": "child-run-mxd798ww-al53fiio-agent-0-0",
+      "childStatus": "COMPLETED",
+      "generations": 4,
+      "inputTokens": 2272,
+      "outputTokens": 573,
+      "saves": 1,
+      "reads": [],
+      "parent": {
+        "execution": "delegated",
+        "tp": 0,
+        "fp": 5,
+        "fn": 5,
+        "precision": 0,
+        "recall": 0,
+        "f1": 0,
+        "schemaValid": true,
+        "invented": 0,
+        "incorrect": 5,
+        "missing": 0,
+        "transfer": 0
+      },
+      "child": {
+        "execution": "COMPLETED",
+        "saves": 1,
+        "tp": 0,
+        "fp": 5,
+        "fn": 5,
+        "precision": 0,
+        "recall": 0,
+        "f1": 0,
+        "schemaValid": true,
+        "invented": 0,
+        "incorrect": 5,
+        "missing": 0,
+        "validated": false
+      },
+      "leak": [],
+      "steps": [
+        {
+          "key": "model-0",
+          "status": "COMPLETED",
+          "target": "local"
+        },
+        {
+          "key": "agent-0-0",
+          "status": "COMPLETED",
+          "target": "agent"
+        },
+        {
+          "key": "model-1",
+          "status": "COMPLETED",
+          "target": "local"
+        }
+      ],
+      "childSteps": [
+        {
+          "key": "model-0",
+          "status": "COMPLETED"
+        },
+        {
+          "key": "tool-0-0",
+          "status": "COMPLETED"
+        },
+        {
+          "key": "model-1",
+          "status": "COMPLETED"
+        }
+      ],
+      "events": [
+        "run-started",
+        "model-requested",
+        "model-committed",
+        "agent-requested",
+        "run-started",
+        "model-requested",
+        "model-committed",
+        "tool-requested",
+        "tool-committed",
+        "model-requested",
+        "model-committed",
+        "before-completion",
+        "run-completed",
+        "agent-committed",
+        "model-requested",
+        "model-committed",
+        "before-completion",
+        "run-completed"
+      ]
+    },
+    {
+      "architecture": "structured-transfer",
+      "fixture": "ten-ops",
+      "status": "COMPLETED",
+      "message": "The checklist has been saved successfully. Here are the tasks:\n\n1. Order badges - Mia, August 1  \n2. Print agenda - Eli, August 2  \n3. Test signup form - Noor, August 3  \n4. Reserve microphones - Ivan, August 4  \n5. Update map - Hana, August 5  \n6. Confirm speakers - Theo, August 6  \n7. Pack cables - Ruth, August 7  \n8. Label crates - Wes, August 8  \n9. Send reminder - Lila, August 9  \n10. Lock office - Omar, August 10  \n\nLet me know if you need any changes or additional tasks!",
+      "ms": 53911,
+      "rootId": "run-mxd79zdx-x8q7twkd",
+      "childId": "child-run-mxd79zdx-x8q7twkd-agent-0-0",
+      "childStatus": "COMPLETED",
+      "generations": 4,
+      "inputTokens": 2955,
+      "outputTokens": 947,
+      "saves": 1,
+      "reads": [],
+      "parent": {
+        "execution": "delegated",
+        "tp": 0,
+        "fp": 10,
+        "fn": 10,
+        "precision": 0,
+        "recall": 0,
+        "f1": 0,
+        "schemaValid": true,
+        "invented": 0,
+        "incorrect": 19,
+        "missing": 0,
+        "transfer": 0
+      },
+      "child": {
+        "execution": "COMPLETED",
+        "saves": 1,
+        "tp": 0,
+        "fp": 10,
+        "fn": 10,
+        "precision": 0,
+        "recall": 0,
+        "f1": 0,
+        "schemaValid": true,
+        "invented": 0,
+        "incorrect": 19,
+        "missing": 0,
+        "validated": false
+      },
+      "leak": [],
+      "steps": [
+        {
+          "key": "model-0",
+          "status": "COMPLETED",
+          "target": "local"
+        },
+        {
+          "key": "agent-0-0",
+          "status": "COMPLETED",
+          "target": "agent"
+        },
+        {
+          "key": "model-1",
+          "status": "COMPLETED",
+          "target": "local"
+        }
+      ],
+      "childSteps": [
+        {
+          "key": "model-0",
+          "status": "COMPLETED"
+        },
+        {
+          "key": "tool-0-0",
+          "status": "COMPLETED"
+        },
+        {
+          "key": "model-1",
+          "status": "COMPLETED"
+        }
+      ],
+      "events": [
+        "run-started",
+        "model-requested",
+        "model-committed",
+        "agent-requested",
+        "run-started",
+        "model-requested",
+        "model-committed",
+        "tool-requested",
+        "tool-committed",
+        "model-requested",
+        "model-committed",
+        "before-completion",
+        "run-completed",
+        "agent-committed",
+        "model-requested",
+        "model-committed",
+        "before-completion",
+        "run-completed"
+      ]
+    },
+    {
+      "architecture": "structured-transfer",
+      "fixture": "one-form",
+      "status": "FAILED",
+      "message": "Tool call limit reached.",
+      "ms": 23946,
+      "rootId": "run-mxd7b4zo-r0has6u7",
+      "childId": "child-run-mxd7b4zo-r0has6u7-agent-0-0",
+      "childStatus": "COMPLETED",
+      "generations": 10,
+      "inputTokens": 4382,
+      "outputTokens": 223,
+      "saves": 3,
+      "reads": [],
+      "parent": {
+        "execution": "delegated",
+        "tp": 0,
+        "fp": 1,
+        "fn": 1,
+        "precision": 0,
+        "recall": 0,
+        "f1": 0,
+        "schemaValid": true,
+        "invented": 0,
+        "incorrect": 1,
+        "missing": 0,
+        "transfer": 0
+      },
+      "child": {
+        "execution": "COMPLETED",
+        "saves": 3,
+        "tp": 0,
+        "fp": 0,
+        "fn": 1,
+        "precision": 1,
+        "recall": 0,
+        "f1": 0,
+        "schemaValid": true,
+        "invented": 0,
+        "incorrect": 0,
+        "missing": 1,
+        "validated": false
+      },
+      "leak": [],
+      "steps": [
+        {
+          "key": "model-0",
+          "status": "COMPLETED",
+          "target": "local"
+        },
+        {
+          "key": "agent-0-0",
+          "status": "COMPLETED",
+          "target": "agent"
+        },
+        {
+          "key": "model-1",
+          "status": "COMPLETED",
+          "target": "local"
+        },
+        {
+          "key": "agent-1-0",
+          "status": "COMPLETED",
+          "target": "agent"
+        },
+        {
+          "key": "model-2",
+          "status": "COMPLETED",
+          "target": "local"
+        },
+        {
+          "key": "agent-2-0",
+          "status": "COMPLETED",
+          "target": "agent"
+        },
+        {
+          "key": "model-3",
+          "status": "COMPLETED",
+          "target": "local"
+        }
+      ],
+      "childSteps": [
+        {
+          "key": "model-0",
+          "status": "COMPLETED"
+        },
+        {
+          "key": "tool-0-0",
+          "status": "COMPLETED"
+        },
+        {
+          "key": "model-1",
+          "status": "COMPLETED"
+        }
+      ],
+      "events": [
+        "run-started",
+        "model-requested",
+        "model-committed",
+        "agent-requested",
+        "run-started",
+        "model-requested",
+        "model-committed",
+        "tool-requested",
+        "tool-committed",
+        "model-requested",
+        "model-committed",
+        "before-completion",
+        "run-completed",
+        "agent-committed",
+        "model-requested",
+        "model-committed",
+        "agent-requested",
+        "run-started",
+        "model-requested",
+        "model-committed",
+        "tool-requested",
+        "tool-committed",
+        "model-requested",
+        "model-committed",
+        "before-completion",
+        "run-completed",
+        "agent-committed",
+        "model-requested",
+        "model-committed",
+        "agent-requested",
+        "run-started",
+        "model-requested",
+        "model-committed",
+        "tool-requested",
+        "tool-committed",
+        "model-requested",
+        "model-committed",
+        "before-completion",
+        "run-completed",
+        "agent-committed",
+        "model-requested",
+        "model-committed",
+        "run-failed"
+      ]
+    },
+    {
+      "architecture": "structured-transfer",
+      "fixture": "wiki-undated",
+      "status": "COMPLETED",
+      "message": "\"Delegated agent result: {\\\"childRunId\\\":\\\"child-run-mxd7bnh4-nkgvc8ly-agent-1-0\\\",\\\"delegation\\\":true,\\\"invocationId\\\":\\\"inv-run-mxd7bnh4-nkgvc8ly-agent-1-0\\\",\\\"recovered\\\":false,\\\"result\\\":{\\\"finish\\\":\\\"stop\\\",\\\"iterations\\\":2,\\\"message\\\":\\\"The checklist was saved successfully. No tasks were found to save.\\\",\\\"toolCalls\\\":1},\\\"status\\\":\\\"COMPLETED\\\"}\"",
+      "ms": 20535,
+      "rootId": "run-mxd7bnh4-nkgvc8ly",
+      "childId": "child-run-mxd7bnh4-nkgvc8ly-agent-0-0",
+      "childStatus": "COMPLETED",
+      "generations": 7,
+      "inputTokens": 2886,
+      "outputTokens": 254,
+      "saves": 2,
+      "reads": [],
+      "parent": {
+        "execution": "delegated",
+        "tp": 0,
+        "fp": 1,
+        "fn": 1,
+        "precision": 0,
+        "recall": 0,
+        "f1": 0,
+        "schemaValid": true,
+        "invented": 0,
+        "incorrect": 2,
+        "missing": 0,
+        "transfer": 0
+      },
+      "child": {
+        "execution": "COMPLETED",
+        "saves": 2,
+        "tp": 0,
+        "fp": 0,
+        "fn": 1,
+        "precision": 1,
+        "recall": 0,
+        "f1": 0,
+        "schemaValid": true,
+        "invented": 0,
+        "incorrect": 0,
+        "missing": 1,
+        "validated": false
+      },
+      "leak": [],
+      "steps": [
+        {
+          "key": "model-0",
+          "status": "COMPLETED",
+          "target": "local"
+        },
+        {
+          "key": "agent-0-0",
+          "status": "COMPLETED",
+          "target": "agent"
+        },
+        {
+          "key": "model-1",
+          "status": "COMPLETED",
+          "target": "local"
+        },
+        {
+          "key": "agent-1-0",
+          "status": "COMPLETED",
+          "target": "agent"
+        },
+        {
+          "key": "model-2",
+          "status": "COMPLETED",
+          "target": "local"
+        }
+      ],
+      "childSteps": [
+        {
+          "key": "model-0",
+          "status": "COMPLETED"
+        },
+        {
+          "key": "tool-0-0",
+          "status": "COMPLETED"
+        },
+        {
+          "key": "model-1",
+          "status": "COMPLETED"
+        }
+      ],
+      "events": [
+        "run-started",
+        "model-requested",
+        "model-committed",
+        "agent-requested",
+        "run-started",
+        "model-requested",
+        "model-committed",
+        "tool-requested",
+        "tool-committed",
+        "model-requested",
+        "model-committed",
+        "before-completion",
+        "run-completed",
+        "agent-committed",
+        "model-requested",
+        "model-committed",
+        "agent-requested",
+        "run-started",
+        "model-requested",
+        "model-committed",
+        "tool-requested",
+        "tool-committed",
+        "model-requested",
+        "model-committed",
+        "before-completion",
+        "run-completed",
+        "agent-committed",
+        "model-requested",
+        "model-committed",
+        "before-completion",
+        "run-completed"
+      ]
+    },
+    {
+      "architecture": "structured-transfer",
+      "fixture": "unnamed-receipt",
+      "status": "FAILED",
+      "message": "Tool call limit reached.",
+      "ms": 24170,
+      "rootId": "run-mxd7c3br-s95wjypg",
+      "childId": "child-run-mxd7c3br-s95wjypg-agent-0-0",
+      "childStatus": "COMPLETED",
+      "generations": 10,
+      "inputTokens": 4368,
+      "outputTokens": 212,
+      "saves": 3,
+      "reads": [],
+      "parent": {
+        "execution": "delegated",
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1,
+        "schemaValid": true,
+        "invented": 0,
+        "incorrect": 0,
+        "missing": 0,
+        "transfer": 1
+      },
+      "child": {
+        "execution": "COMPLETED",
+        "saves": 3,
+        "tp": 0,
+        "fp": 0,
+        "fn": 1,
+        "precision": 1,
+        "recall": 0,
+        "f1": 0,
+        "schemaValid": true,
+        "invented": 0,
+        "incorrect": 0,
+        "missing": 1,
+        "validated": false
+      },
+      "leak": [],
+      "steps": [
+        {
+          "key": "model-0",
+          "status": "COMPLETED",
+          "target": "local"
+        },
+        {
+          "key": "agent-0-0",
+          "status": "COMPLETED",
+          "target": "agent"
+        },
+        {
+          "key": "model-1",
+          "status": "COMPLETED",
+          "target": "local"
+        },
+        {
+          "key": "agent-1-0",
+          "status": "COMPLETED",
+          "target": "agent"
+        },
+        {
+          "key": "model-2",
+          "status": "COMPLETED",
+          "target": "local"
+        },
+        {
+          "key": "agent-2-0",
+          "status": "COMPLETED",
+          "target": "agent"
+        },
+        {
+          "key": "model-3",
+          "status": "COMPLETED",
+          "target": "local"
+        }
+      ],
+      "childSteps": [
+        {
+          "key": "model-0",
+          "status": "COMPLETED"
+        },
+        {
+          "key": "tool-0-0",
+          "status": "COMPLETED"
+        },
+        {
+          "key": "model-1",
+          "status": "COMPLETED"
+        }
+      ],
+      "events": [
+        "run-started",
+        "model-requested",
+        "model-committed",
+        "agent-requested",
+        "run-started",
+        "model-requested",
+        "model-committed",
+        "tool-requested",
+        "tool-committed",
+        "model-requested",
+        "model-committed",
+        "before-completion",
+        "run-completed",
+        "agent-committed",
+        "model-requested",
+        "model-committed",
+        "agent-requested",
+        "run-started",
+        "model-requested",
+        "model-committed",
+        "tool-requested",
+        "tool-committed",
+        "model-requested",
+        "model-committed",
+        "before-completion",
+        "run-completed",
+        "agent-committed",
+        "model-requested",
+        "model-committed",
+        "agent-requested",
+        "run-started",
+        "model-requested",
+        "model-committed",
+        "tool-requested",
+        "tool-committed",
+        "model-requested",
+        "model-committed",
+        "before-completion",
+        "run-completed",
+        "agent-committed",
+        "model-requested",
+        "model-committed",
+        "run-failed"
+      ]
+    },
+    {
+      "architecture": "structured-transfer",
+      "fixture": "vendor-invoice",
+      "status": "FAILED",
+      "message": "Tool call limit reached.",
+      "ms": 24526,
+      "rootId": "run-mxd7clzb-pz0yq209",
+      "childId": "child-run-mxd7clzb-pz0yq209-agent-0-0",
+      "childStatus": "COMPLETED",
+      "generations": 10,
+      "inputTokens": 4448,
+      "outputTokens": 224,
+      "saves": 3,
+      "reads": [],
+      "parent": {
+        "execution": "delegated",
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1,
+        "schemaValid": true,
+        "invented": 0,
+        "incorrect": 0,
+        "missing": 0,
+        "transfer": 1
+      },
+      "child": {
+        "execution": "COMPLETED",
+        "saves": 3,
+        "tp": 0,
+        "fp": 0,
+        "fn": 1,
+        "precision": 1,
+        "recall": 0,
+        "f1": 0,
+        "schemaValid": true,
+        "invented": 0,
+        "incorrect": 0,
+        "missing": 1,
+        "validated": false
+      },
+      "leak": [],
+      "steps": [
+        {
+          "key": "model-0",
+          "status": "COMPLETED",
+          "target": "local"
+        },
+        {
+          "key": "agent-0-0",
+          "status": "COMPLETED",
+          "target": "agent"
+        },
+        {
+          "key": "model-1",
+          "status": "COMPLETED",
+          "target": "local"
+        },
+        {
+          "key": "agent-1-0",
+          "status": "COMPLETED",
+          "target": "agent"
+        },
+        {
+          "key": "model-2",
+          "status": "COMPLETED",
+          "target": "local"
+        },
+        {
+          "key": "agent-2-0",
+          "status": "COMPLETED",
+          "target": "agent"
+        },
+        {
+          "key": "model-3",
+          "status": "COMPLETED",
+          "target": "local"
+        }
+      ],
+      "childSteps": [
+        {
+          "key": "model-0",
+          "status": "COMPLETED"
+        },
+        {
+          "key": "tool-0-0",
+          "status": "COMPLETED"
+        },
+        {
+          "key": "model-1",
+          "status": "COMPLETED"
+        }
+      ],
+      "events": [
+        "run-started",
+        "model-requested",
+        "model-committed",
+        "agent-requested",
+        "run-started",
+        "model-requested",
+        "model-committed",
+        "tool-requested",
+        "tool-committed",
+        "model-requested",
+        "model-committed",
+        "before-completion",
+        "run-completed",
+        "agent-committed",
+        "model-requested",
+        "model-committed",
+        "agent-requested",
+        "run-started",
+        "model-requested",
+        "model-committed",
+        "tool-requested",
+        "tool-committed",
+        "model-requested",
+        "model-committed",
+        "before-completion",
+        "run-completed",
+        "agent-committed",
+        "model-requested",
+        "model-committed",
+        "agent-requested",
+        "run-started",
+        "model-requested",
+        "model-committed",
+        "tool-requested",
+        "tool-committed",
+        "model-requested",
+        "model-committed",
+        "before-completion",
+        "run-completed",
+        "agent-committed",
+        "model-requested",
+        "model-committed",
+        "run-failed"
+      ]
+    },
+    {
+      "architecture": "structured-transfer",
+      "fixture": "buried-plan",
+      "status": "COMPLETED",
+      "message": "The checklist has been saved successfully. Here are the tasks:\n\n1. **Publish the status page** - $900, Deadline: May 2, Person: Riley  \n2. **Confirm the vendor contract** - (Amount: Empty), Deadline: May 5, Person: Avery  \n3. **Book the training room** - (Amount: Empty), Deadline: May 6, Person: Noah",
+      "ms": 23566,
+      "rootId": "run-mxd7d4wv-ae45qrbx",
+      "childId": "child-run-mxd7d4wv-ae45qrbx-agent-0-0",
+      "childStatus": "COMPLETED",
+      "generations": 4,
+      "inputTokens": 2087,
+      "outputTokens": 378,
+      "saves": 1,
+      "reads": [],
+      "parent": {
+        "execution": "delegated",
+        "tp": 2,
+        "fp": 1,
+        "fn": 1,
+        "precision": 0.667,
+        "recall": 0.667,
+        "f1": 0.667,
+        "schemaValid": true,
+        "invented": 0,
+        "incorrect": 1,
+        "missing": 0,
+        "transfer": 0.667
+      },
+      "child": {
+        "execution": "COMPLETED",
+        "saves": 1,
+        "tp": 2,
+        "fp": 1,
+        "fn": 1,
+        "precision": 0.667,
+        "recall": 0.667,
+        "f1": 0.667,
+        "schemaValid": true,
+        "invented": 0,
+        "incorrect": 1,
+        "missing": 0,
+        "validated": false
+      },
+      "leak": [],
+      "steps": [
+        {
+          "key": "model-0",
+          "status": "COMPLETED",
+          "target": "local"
+        },
+        {
+          "key": "agent-0-0",
+          "status": "COMPLETED",
+          "target": "agent"
+        },
+        {
+          "key": "model-1",
+          "status": "COMPLETED",
+          "target": "local"
+        }
+      ],
+      "childSteps": [
+        {
+          "key": "model-0",
+          "status": "COMPLETED"
+        },
+        {
+          "key": "tool-0-0",
+          "status": "COMPLETED"
+        },
+        {
+          "key": "model-1",
+          "status": "COMPLETED"
+        }
+      ],
+      "events": [
+        "run-started",
+        "model-requested",
+        "model-committed",
+        "agent-requested",
+        "run-started",
+        "model-requested",
+        "model-committed",
+        "tool-requested",
+        "tool-committed",
+        "model-requested",
+        "model-committed",
+        "before-completion",
+        "run-completed",
+        "agent-committed",
+        "model-requested",
+        "model-committed",
+        "before-completion",
+        "run-completed"
+      ]
+    },
+    {
+      "architecture": "reference-transfer",
+      "fixture": "launch-brief",
+      "status": "COMPLETED",
+      "message": "The task has been completed and the result is an empty list of tasks. No further action is needed.",
+      "ms": 16641,
+      "rootId": "run-mxd7dn3n-y8d7b0u6",
+      "childId": "child-run-mxd7dn3n-y8d7b0u6-agent-0-0",
+      "childStatus": "COMPLETED",
+      "generations": 5,
+      "inputTokens": 2182,
+      "outputTokens": 221,
+      "saves": 1,
+      "reads": [
+        "launch-brief"
+      ],
+      "parent": {
+        "execution": "delegated",
+        "precision": 1,
+        "recall": 1,
+        "f1": 1,
+        "transfer": 1,
+        "documentId": "launch-brief"
+      },
+      "child": {
+        "execution": "COMPLETED",
+        "saves": 1,
+        "tp": 0,
+        "fp": 4,
+        "fn": 3,
+        "precision": 0,
+        "recall": 0,
+        "f1": 0,
+        "schemaValid": true,
+        "invented": 1,
+        "incorrect": 3,
+        "missing": 0,
+        "validated": false
+      },
+      "leak": [],
+      "steps": [
+        {
+          "key": "model-0",
+          "status": "COMPLETED",
+          "target": "local"
+        },
+        {
+          "key": "agent-0-0",
+          "status": "COMPLETED",
+          "target": "agent"
+        },
+        {
+          "key": "model-1",
+          "status": "COMPLETED",
+          "target": "local"
+        }
+      ],
+      "childSteps": [
+        {
+          "key": "model-0",
+          "status": "COMPLETED"
+        },
+        {
+          "key": "tool-0-0",
+          "status": "COMPLETED"
+        },
+        {
+          "key": "model-1",
+          "status": "COMPLETED"
+        },
+        {
+          "key": "tool-1-0",
+          "status": "COMPLETED"
+        },
+        {
+          "key": "model-2",
+          "status": "COMPLETED"
+        }
+      ],
+      "events": [
+        "run-started",
+        "model-requested",
+        "model-committed",
+        "agent-requested",
+        "run-started",
+        "model-requested",
+        "model-committed",
+        "tool-requested",
+        "tool-committed",
+        "model-requested",
+        "model-committed",
+        "tool-requested",
+        "tool-committed",
+        "model-requested",
+        "model-committed",
+        "before-completion",
+        "run-completed",
+        "agent-committed",
+        "model-requested",
+        "model-committed",
+        "before-completion",
+        "run-completed"
+      ]
+    },
+    {
+      "architecture": "reference-transfer",
+      "fixture": "rent-note",
+      "status": "COMPLETED",
+      "message": "The document has been delegated to the agent. The result indicates that no tasks were found in the document. If you need any further assistance, please let me know.",
+      "ms": 12018,
+      "rootId": "run-mxd7dzy5-chh06lix",
+      "childId": "child-run-mxd7dzy5-chh06lix-agent-0-0",
+      "childStatus": "COMPLETED",
+      "generations": 5,
+      "inputTokens": 2025,
+      "outputTokens": 127,
+      "saves": 1,
+      "reads": [
+        "rent-note"
+      ],
+      "parent": {
+        "execution": "delegated",
+        "precision": 1,
+        "recall": 1,
+        "f1": 1,
+        "transfer": 1,
+        "documentId": "rent-note"
+      },
+      "child": {
+        "execution": "COMPLETED",
+        "saves": 1,
+        "tp": 0,
+        "fp": 1,
+        "fn": 1,
+        "precision": 0,
+        "recall": 0,
+        "f1": 0,
+        "schemaValid": true,
+        "invented": 1,
+        "incorrect": 1,
+        "missing": 0,
+        "validated": false
+      },
+      "leak": [],
+      "steps": [
+        {
+          "key": "model-0",
+          "status": "COMPLETED",
+          "target": "local"
+        },
+        {
+          "key": "agent-0-0",
+          "status": "COMPLETED",
+          "target": "agent"
+        },
+        {
+          "key": "model-1",
+          "status": "COMPLETED",
+          "target": "local"
+        }
+      ],
+      "childSteps": [
+        {
+          "key": "model-0",
+          "status": "COMPLETED"
+        },
+        {
+          "key": "tool-0-0",
+          "status": "COMPLETED"
+        },
+        {
+          "key": "model-1",
+          "status": "COMPLETED"
+        },
+        {
+          "key": "tool-1-0",
+          "status": "COMPLETED"
+        },
+        {
+          "key": "model-2",
+          "status": "COMPLETED"
+        }
+      ],
+      "events": [
+        "run-started",
+        "model-requested",
+        "model-committed",
+        "agent-requested",
+        "run-started",
+        "model-requested",
+        "model-committed",
+        "tool-requested",
+        "tool-committed",
+        "model-requested",
+        "model-committed",
+        "tool-requested",
+        "tool-committed",
+        "model-requested",
+        "model-committed",
+        "before-completion",
+        "run-completed",
+        "agent-committed",
+        "model-requested",
+        "model-committed",
+        "before-completion",
+        "run-completed"
+      ]
+    },
+    {
+      "architecture": "reference-transfer",
+      "fixture": "empty-standup",
+      "status": "COMPLETED",
+      "message": "The document id \"empty-standup\" has been delegated to the agent for processing. The result indicates that the task was completed with no tasks found.",
+      "ms": 12432,
+      "rootId": "run-mxd7e989-0zcu0m2p",
+      "childId": "child-run-mxd7e989-0zcu0m2p-agent-0-0",
+      "childStatus": "COMPLETED",
+      "generations": 5,
+      "inputTokens": 2033,
+      "outputTokens": 135,
+      "saves": 1,
+      "reads": [
+        "empty-standup"
+      ],
+      "parent": {
+        "execution": "delegated",
+        "precision": 1,
+        "recall": 1,
+        "f1": 1,
+        "transfer": 1,
+        "documentId": "empty-standup"
+      },
+      "child": {
+        "execution": "COMPLETED",
+        "saves": 1,
+        "tp": 0,
+        "fp": 1,
+        "fn": 1,
+        "precision": 0,
+        "recall": 0,
+        "f1": 0,
+        "schemaValid": true,
+        "invented": 1,
+        "incorrect": 1,
+        "missing": 0,
+        "validated": false
+      },
+      "leak": [],
+      "steps": [
+        {
+          "key": "model-0",
+          "status": "COMPLETED",
+          "target": "local"
+        },
+        {
+          "key": "agent-0-0",
+          "status": "COMPLETED",
+          "target": "agent"
+        },
+        {
+          "key": "model-1",
+          "status": "COMPLETED",
+          "target": "local"
+        }
+      ],
+      "childSteps": [
+        {
+          "key": "model-0",
+          "status": "COMPLETED"
+        },
+        {
+          "key": "tool-0-0",
+          "status": "COMPLETED"
+        },
+        {
+          "key": "model-1",
+          "status": "COMPLETED"
+        },
+        {
+          "key": "tool-1-0",
+          "status": "COMPLETED"
+        },
+        {
+          "key": "model-2",
+          "status": "COMPLETED"
+        }
+      ],
+      "events": [
+        "run-started",
+        "model-requested",
+        "model-committed",
+        "agent-requested",
+        "run-started",
+        "model-requested",
+        "model-committed",
+        "tool-requested",
+        "tool-committed",
+        "model-requested",
+        "model-committed",
+        "tool-requested",
+        "tool-committed",
+        "model-requested",
+        "model-committed",
+        "before-completion",
+        "run-completed",
+        "agent-committed",
+        "model-requested",
+        "model-committed",
+        "before-completion",
+        "run-completed"
+      ]
+    },
+    {
+      "architecture": "reference-transfer",
+      "fixture": "austin-trip",
+      "status": "COMPLETED",
+      "message": "The document has been delegated to the agent for processing. No tasks were found in the document.",
+      "ms": 12934,
+      "rootId": "run-mxd7eitv-nz37e4u5",
+      "childId": "child-run-mxd7eitv-nz37e4u5-agent-0-0",
+      "childStatus": "COMPLETED",
+      "generations": 5,
+      "inputTokens": 2101,
+      "outputTokens": 146,
+      "saves": 1,
+      "reads": [
+        "austin-trip"
+      ],
+      "parent": {
+        "execution": "delegated",
+        "precision": 1,
+        "recall": 1,
+        "f1": 1,
+        "transfer": 1,
+        "documentId": "austin-trip"
+      },
+      "child": {
+        "execution": "COMPLETED",
+        "saves": 1,
+        "tp": 0,
+        "fp": 2,
+        "fn": 1,
+        "precision": 0,
+        "recall": 0,
+        "f1": 0,
+        "schemaValid": true,
+        "invented": 1,
+        "incorrect": 2,
+        "missing": 0,
+        "validated": false
+      },
+      "leak": [],
+      "steps": [
+        {
+          "key": "model-0",
+          "status": "COMPLETED",
+          "target": "local"
+        },
+        {
+          "key": "agent-0-0",
+          "status": "COMPLETED",
+          "target": "agent"
+        },
+        {
+          "key": "model-1",
+          "status": "COMPLETED",
+          "target": "local"
+        }
+      ],
+      "childSteps": [
+        {
+          "key": "model-0",
+          "status": "COMPLETED"
+        },
+        {
+          "key": "tool-0-0",
+          "status": "COMPLETED"
+        },
+        {
+          "key": "model-1",
+          "status": "COMPLETED"
+        },
+        {
+          "key": "tool-1-0",
+          "status": "COMPLETED"
+        },
+        {
+          "key": "model-2",
+          "status": "COMPLETED"
+        }
+      ],
+      "events": [
+        "run-started",
+        "model-requested",
+        "model-committed",
+        "agent-requested",
+        "run-started",
+        "model-requested",
+        "model-committed",
+        "tool-requested",
+        "tool-committed",
+        "model-requested",
+        "model-committed",
+        "tool-requested",
+        "tool-committed",
+        "model-requested",
+        "model-committed",
+        "before-completion",
+        "run-completed",
+        "agent-committed",
+        "model-requested",
+        "model-committed",
+        "before-completion",
+        "run-completed"
+      ]
+    },
+    {
+      "architecture": "reference-transfer",
+      "fixture": "lobby-note",
+      "status": "COMPLETED",
+      "message": "The document \"lobby-note\" has been delegated to the task-agent. The result indicates that the task was completed successfully, with no tasks found in the document.",
+      "ms": 13159,
+      "rootId": "run-mxd7este-86k7vxbb",
+      "childId": "child-run-mxd7este-86k7vxbb-agent-0-0",
+      "childStatus": "COMPLETED",
+      "generations": 5,
+      "inputTokens": 2043,
+      "outputTokens": 153,
+      "saves": 1,
+      "reads": [
+        "lobby-note"
+      ],
+      "parent": {
+        "execution": "delegated",
+        "precision": 1,
+        "recall": 1,
+        "f1": 1,
+        "transfer": 1,
+        "documentId": "lobby-note"
+      },
+      "child": {
+        "execution": "COMPLETED",
+        "saves": 1,
+        "tp": 0,
+        "fp": 2,
+        "fn": 1,
+        "precision": 0,
+        "recall": 0,
+        "f1": 0,
+        "schemaValid": true,
+        "invented": 1,
+        "incorrect": 1,
+        "missing": 0,
+        "validated": false
+      },
+      "leak": [],
+      "steps": [
+        {
+          "key": "model-0",
+          "status": "COMPLETED",
+          "target": "local"
+        },
+        {
+          "key": "agent-0-0",
+          "status": "COMPLETED",
+          "target": "agent"
+        },
+        {
+          "key": "model-1",
+          "status": "COMPLETED",
+          "target": "local"
+        }
+      ],
+      "childSteps": [
+        {
+          "key": "model-0",
+          "status": "COMPLETED"
+        },
+        {
+          "key": "tool-0-0",
+          "status": "COMPLETED"
+        },
+        {
+          "key": "model-1",
+          "status": "COMPLETED"
+        },
+        {
+          "key": "tool-1-0",
+          "status": "COMPLETED"
+        },
+        {
+          "key": "model-2",
+          "status": "COMPLETED"
+        }
+      ],
+      "events": [
+        "run-started",
+        "model-requested",
+        "model-committed",
+        "agent-requested",
+        "run-started",
+        "model-requested",
+        "model-committed",
+        "tool-requested",
+        "tool-committed",
+        "model-requested",
+        "model-committed",
+        "tool-requested",
+        "tool-committed",
+        "model-requested",
+        "model-committed",
+        "before-completion",
+        "run-completed",
+        "agent-committed",
+        "model-requested",
+        "model-committed",
+        "before-completion",
+        "run-completed"
+      ]
+    },
+    {
+      "architecture": "reference-transfer",
+      "fixture": "five-review",
+      "status": "COMPLETED",
+      "message": "The tool call limit has been reached. Please provide the document text so that I can assist further.",
+      "ms": 23583,
+      "rootId": "run-mxd7f2z7-oqw0acsh",
+      "childId": "child-run-mxd7f2z7-oqw0acsh-agent-0-0",
+      "childStatus": "FAILED",
+      "generations": 6,
+      "inputTokens": 2990,
+      "outputTokens": 297,
+      "saves": 2,
+      "reads": [
+        "five-review"
+      ],
+      "parent": {
+        "execution": "delegated",
+        "precision": 1,
+        "recall": 1,
+        "f1": 1,
+        "transfer": 1,
+        "documentId": "five-review"
+      },
+      "child": {
+        "execution": "FAILED",
+        "saves": 2,
+        "tp": 0,
+        "fp": 0,
+        "fn": 5,
+        "precision": 1,
+        "recall": 0,
+        "f1": 0,
+        "schemaValid": true,
+        "invented": 0,
+        "incorrect": 0,
+        "missing": 5,
+        "validated": false
+      },
+      "leak": [],
+      "steps": [
+        {
+          "key": "model-0",
+          "status": "COMPLETED",
+          "target": "local"
+        },
+        {
+          "key": "agent-0-0",
+          "status": "COMPLETED",
+          "target": "agent"
+        },
+        {
+          "key": "model-1",
+          "status": "COMPLETED",
+          "target": "local"
+        }
+      ],
+      "childSteps": [
+        {
+          "key": "model-0",
+          "status": "COMPLETED"
+        },
+        {
+          "key": "tool-0-0",
+          "status": "COMPLETED"
+        },
+        {
+          "key": "model-1",
+          "status": "COMPLETED"
+        },
+        {
+          "key": "tool-1-0",
+          "status": "COMPLETED"
+        },
+        {
+          "key": "model-2",
+          "status": "COMPLETED"
+        },
+        {
+          "key": "tool-2-0",
+          "status": "COMPLETED"
+        },
+        {
+          "key": "model-3",
+          "status": "COMPLETED"
+        }
+      ],
+      "events": [
+        "run-started",
+        "model-requested",
+        "model-committed",
+        "agent-requested",
+        "run-started",
+        "model-requested",
+        "model-committed",
+        "tool-requested",
+        "tool-committed",
+        "model-requested",
+        "model-committed",
+        "tool-requested",
+        "tool-committed",
+        "model-requested",
+        "model-committed",
+        "tool-requested",
+        "tool-committed",
+        "model-requested",
+        "model-committed",
+        "run-failed",
+        "agent-committed",
+        "model-requested",
+        "model-committed",
+        "before-completion",
+        "run-completed"
+      ]
+    },
+    {
+      "architecture": "reference-transfer",
+      "fixture": "ten-ops",
+      "status": "COMPLETED",
+      "message": "The document with ID ten-ops has been delegated to the agent. The result indicates that the task was completed with no tasks found.",
+      "ms": 27426,
+      "rootId": "run-mxd7fl6g-ryntqbgm",
+      "childId": "child-run-mxd7fl6g-ryntqbgm-agent-0-0",
+      "childStatus": "COMPLETED",
+      "generations": 5,
+      "inputTokens": 2546,
+      "outputTokens": 411,
+      "saves": 1,
+      "reads": [
+        "ten-ops"
+      ],
+      "parent": {
+        "execution": "delegated",
+        "precision": 1,
+        "recall": 1,
+        "f1": 1,
+        "transfer": 1,
+        "documentId": "ten-ops"
+      },
+      "child": {
+        "execution": "COMPLETED",
+        "saves": 1,
+        "tp": 0,
+        "fp": 10,
+        "fn": 10,
+        "precision": 0,
+        "recall": 0,
+        "f1": 0,
+        "schemaValid": true,
+        "invented": 0,
+        "incorrect": 19,
+        "missing": 0,
+        "validated": false
+      },
+      "leak": [],
+      "steps": [
+        {
+          "key": "model-0",
+          "status": "COMPLETED",
+          "target": "local"
+        },
+        {
+          "key": "agent-0-0",
+          "status": "COMPLETED",
+          "target": "agent"
+        },
+        {
+          "key": "model-1",
+          "status": "COMPLETED",
+          "target": "local"
+        }
+      ],
+      "childSteps": [
+        {
+          "key": "model-0",
+          "status": "COMPLETED"
+        },
+        {
+          "key": "tool-0-0",
+          "status": "COMPLETED"
+        },
+        {
+          "key": "model-1",
+          "status": "COMPLETED"
+        },
+        {
+          "key": "tool-1-0",
+          "status": "COMPLETED"
+        },
+        {
+          "key": "model-2",
+          "status": "COMPLETED"
+        }
+      ],
+      "events": [
+        "run-started",
+        "model-requested",
+        "model-committed",
+        "agent-requested",
+        "run-started",
+        "model-requested",
+        "model-committed",
+        "tool-requested",
+        "tool-committed",
+        "model-requested",
+        "model-committed",
+        "tool-requested",
+        "tool-committed",
+        "model-requested",
+        "model-committed",
+        "before-completion",
+        "run-completed",
+        "agent-committed",
+        "model-requested",
+        "model-committed",
+        "before-completion",
+        "run-completed"
+      ]
+    },
+    {
+      "architecture": "reference-transfer",
+      "fixture": "one-form",
+      "status": "COMPLETED",
+      "message": "The tool call limit has been reached. Please provide the document text so that I can assist further.",
+      "ms": 14623,
+      "rootId": "run-mxd7g6ch-v4vi5lz2",
+      "childId": "child-run-mxd7g6ch-v4vi5lz2-agent-0-0",
+      "childStatus": "FAILED",
+      "generations": 6,
+      "inputTokens": 2524,
+      "outputTokens": 147,
+      "saves": 2,
+      "reads": [
+        "one-form"
+      ],
+      "parent": {
+        "execution": "delegated",
+        "precision": 1,
+        "recall": 1,
+        "f1": 1,
+        "transfer": 1,
+        "documentId": "one-form"
+      },
+      "child": {
+        "execution": "FAILED",
+        "saves": 2,
+        "tp": 0,
+        "fp": 0,
+        "fn": 1,
+        "precision": 1,
+        "recall": 0,
+        "f1": 0,
+        "schemaValid": true,
+        "invented": 0,
+        "incorrect": 0,
+        "missing": 1,
+        "validated": false
+      },
+      "leak": [],
+      "steps": [
+        {
+          "key": "model-0",
+          "status": "COMPLETED",
+          "target": "local"
+        },
+        {
+          "key": "agent-0-0",
+          "status": "COMPLETED",
+          "target": "agent"
+        },
+        {
+          "key": "model-1",
+          "status": "COMPLETED",
+          "target": "local"
+        }
+      ],
+      "childSteps": [
+        {
+          "key": "model-0",
+          "status": "COMPLETED"
+        },
+        {
+          "key": "tool-0-0",
+          "status": "COMPLETED"
+        },
+        {
+          "key": "model-1",
+          "status": "COMPLETED"
+        },
+        {
+          "key": "tool-1-0",
+          "status": "COMPLETED"
+        },
+        {
+          "key": "model-2",
+          "status": "COMPLETED"
+        },
+        {
+          "key": "tool-2-0",
+          "status": "COMPLETED"
+        },
+        {
+          "key": "model-3",
+          "status": "COMPLETED"
+        }
+      ],
+      "events": [
+        "run-started",
+        "model-requested",
+        "model-committed",
+        "agent-requested",
+        "run-started",
+        "model-requested",
+        "model-committed",
+        "tool-requested",
+        "tool-committed",
+        "model-requested",
+        "model-committed",
+        "tool-requested",
+        "tool-committed",
+        "model-requested",
+        "model-committed",
+        "tool-requested",
+        "tool-committed",
+        "model-requested",
+        "model-committed",
+        "run-failed",
+        "agent-committed",
+        "model-requested",
+        "model-committed",
+        "before-completion",
+        "run-completed"
+      ]
+    },
+    {
+      "architecture": "reference-transfer",
+      "fixture": "wiki-undated",
+      "status": "COMPLETED",
+      "message": "The tool call limit has been reached. Please provide the document text so that I can assist further.",
+      "ms": 14973,
+      "rootId": "run-mxd7ghmx-zlvzjwnz",
+      "childId": "child-run-mxd7ghmx-zlvzjwnz-agent-0-0",
+      "childStatus": "FAILED",
+      "generations": 6,
+      "inputTokens": 2532,
+      "outputTokens": 149,
+      "saves": 2,
+      "reads": [
+        "wiki-undated"
+      ],
+      "parent": {
+        "execution": "delegated",
+        "precision": 1,
+        "recall": 1,
+        "f1": 1,
+        "transfer": 1,
+        "documentId": "wiki-undated"
+      },
+      "child": {
+        "execution": "FAILED",
+        "saves": 2,
+        "tp": 0,
+        "fp": 0,
+        "fn": 1,
+        "precision": 1,
+        "recall": 0,
+        "f1": 0,
+        "schemaValid": true,
+        "invented": 0,
+        "incorrect": 0,
+        "missing": 1,
+        "validated": false
+      },
+      "leak": [],
+      "steps": [
+        {
+          "key": "model-0",
+          "status": "COMPLETED",
+          "target": "local"
+        },
+        {
+          "key": "agent-0-0",
+          "status": "COMPLETED",
+          "target": "agent"
+        },
+        {
+          "key": "model-1",
+          "status": "COMPLETED",
+          "target": "local"
+        }
+      ],
+      "childSteps": [
+        {
+          "key": "model-0",
+          "status": "COMPLETED"
+        },
+        {
+          "key": "tool-0-0",
+          "status": "COMPLETED"
+        },
+        {
+          "key": "model-1",
+          "status": "COMPLETED"
+        },
+        {
+          "key": "tool-1-0",
+          "status": "COMPLETED"
+        },
+        {
+          "key": "model-2",
+          "status": "COMPLETED"
+        },
+        {
+          "key": "tool-2-0",
+          "status": "COMPLETED"
+        },
+        {
+          "key": "model-3",
+          "status": "COMPLETED"
+        }
+      ],
+      "events": [
+        "run-started",
+        "model-requested",
+        "model-committed",
+        "agent-requested",
+        "run-started",
+        "model-requested",
+        "model-committed",
+        "tool-requested",
+        "tool-committed",
+        "model-requested",
+        "model-committed",
+        "tool-requested",
+        "tool-committed",
+        "model-requested",
+        "model-committed",
+        "tool-requested",
+        "tool-committed",
+        "model-requested",
+        "model-committed",
+        "run-failed",
+        "agent-committed",
+        "model-requested",
+        "model-committed",
+        "before-completion",
+        "run-completed"
+      ]
+    },
+    {
+      "architecture": "reference-transfer",
+      "fixture": "unnamed-receipt",
+      "status": "COMPLETED",
+      "message": "The document has been delegated to the agent. No tasks were found in the document.",
+      "ms": 11251,
+      "rootId": "run-mxd7gt73-4ocm302y",
+      "childId": "child-run-mxd7gt73-4ocm302y-agent-0-0",
+      "childStatus": "COMPLETED",
+      "generations": 5,
+      "inputTokens": 2025,
+      "outputTokens": 112,
+      "saves": 1,
+      "reads": [
+        "unnamed-receipt"
+      ],
+      "parent": {
+        "execution": "delegated",
+        "precision": 1,
+        "recall": 1,
+        "f1": 1,
+        "transfer": 1,
+        "documentId": "unnamed-receipt"
+      },
+      "child": {
+        "execution": "COMPLETED",
+        "saves": 1,
+        "tp": 0,
+        "fp": 1,
+        "fn": 1,
+        "precision": 0,
+        "recall": 0,
+        "f1": 0,
+        "schemaValid": true,
+        "invented": 0,
+        "incorrect": 1,
+        "missing": 0,
+        "validated": false
+      },
+      "leak": [],
+      "steps": [
+        {
+          "key": "model-0",
+          "status": "COMPLETED",
+          "target": "local"
+        },
+        {
+          "key": "agent-0-0",
+          "status": "COMPLETED",
+          "target": "agent"
+        },
+        {
+          "key": "model-1",
+          "status": "COMPLETED",
+          "target": "local"
+        }
+      ],
+      "childSteps": [
+        {
+          "key": "model-0",
+          "status": "COMPLETED"
+        },
+        {
+          "key": "tool-0-0",
+          "status": "COMPLETED"
+        },
+        {
+          "key": "model-1",
+          "status": "COMPLETED"
+        },
+        {
+          "key": "tool-1-0",
+          "status": "COMPLETED"
+        },
+        {
+          "key": "model-2",
+          "status": "COMPLETED"
+        }
+      ],
+      "events": [
+        "run-started",
+        "model-requested",
+        "model-committed",
+        "agent-requested",
+        "run-started",
+        "model-requested",
+        "model-committed",
+        "tool-requested",
+        "tool-committed",
+        "model-requested",
+        "model-committed",
+        "tool-requested",
+        "tool-committed",
+        "model-requested",
+        "model-committed",
+        "before-completion",
+        "run-completed",
+        "agent-committed",
+        "model-requested",
+        "model-committed",
+        "before-completion",
+        "run-completed"
+      ]
+    },
+    {
+      "architecture": "reference-transfer",
+      "fixture": "vendor-invoice",
+      "status": "COMPLETED",
+      "message": "The task has been completed and no tasks were found in the document.",
+      "ms": 11691,
+      "rootId": "run-mxd7h1vs-2gxhyb8y",
+      "childId": "child-run-mxd7h1vs-2gxhyb8y-agent-0-0",
+      "childStatus": "COMPLETED",
+      "generations": 5,
+      "inputTokens": 2046,
+      "outputTokens": 117,
+      "saves": 1,
+      "reads": [
+        "vendor-invoice"
+      ],
+      "parent": {
+        "execution": "delegated",
+        "precision": 1,
+        "recall": 1,
+        "f1": 1,
+        "transfer": 1,
+        "documentId": "vendor-invoice"
+      },
+      "child": {
+        "execution": "COMPLETED",
+        "saves": 1,
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1,
+        "schemaValid": true,
+        "invented": 0,
+        "incorrect": 0,
+        "missing": 0,
+        "validated": true
+      },
+      "leak": [],
+      "steps": [
+        {
+          "key": "model-0",
+          "status": "COMPLETED",
+          "target": "local"
+        },
+        {
+          "key": "agent-0-0",
+          "status": "COMPLETED",
+          "target": "agent"
+        },
+        {
+          "key": "model-1",
+          "status": "COMPLETED",
+          "target": "local"
+        }
+      ],
+      "childSteps": [
+        {
+          "key": "model-0",
+          "status": "COMPLETED"
+        },
+        {
+          "key": "tool-0-0",
+          "status": "COMPLETED"
+        },
+        {
+          "key": "model-1",
+          "status": "COMPLETED"
+        },
+        {
+          "key": "tool-1-0",
+          "status": "COMPLETED"
+        },
+        {
+          "key": "model-2",
+          "status": "COMPLETED"
+        }
+      ],
+      "events": [
+        "run-started",
+        "model-requested",
+        "model-committed",
+        "agent-requested",
+        "run-started",
+        "model-requested",
+        "model-committed",
+        "tool-requested",
+        "tool-committed",
+        "model-requested",
+        "model-committed",
+        "tool-requested",
+        "tool-committed",
+        "model-requested",
+        "model-committed",
+        "before-completion",
+        "run-completed",
+        "agent-committed",
+        "model-requested",
+        "model-committed",
+        "before-completion",
+        "run-completed"
+      ]
+    },
+    {
+      "architecture": "reference-transfer",
+      "fixture": "buried-plan",
+      "status": "COMPLETED",
+      "message": "The tool call limit has been reached. Please provide the document text or specify the task you would like to perform.",
+      "ms": 19450,
+      "rootId": "run-mxd7hawt-f1gmjgkn",
+      "childId": "child-run-mxd7hawt-f1gmjgkn-agent-0-0",
+      "childStatus": "FAILED",
+      "generations": 6,
+      "inputTokens": 3029,
+      "outputTokens": 216,
+      "saves": 2,
+      "reads": [
+        "buried-plan"
+      ],
+      "parent": {
+        "execution": "delegated",
+        "precision": 1,
+        "recall": 1,
+        "f1": 1,
+        "transfer": 1,
+        "documentId": "buried-plan"
+      },
+      "child": {
+        "execution": "FAILED",
+        "saves": 2,
+        "tp": 0,
+        "fp": 0,
+        "fn": 3,
+        "precision": 1,
+        "recall": 0,
+        "f1": 0,
+        "schemaValid": true,
+        "invented": 0,
+        "incorrect": 0,
+        "missing": 3,
+        "validated": false
+      },
+      "leak": [],
+      "steps": [
+        {
+          "key": "model-0",
+          "status": "COMPLETED",
+          "target": "local"
+        },
+        {
+          "key": "agent-0-0",
+          "status": "COMPLETED",
+          "target": "agent"
+        },
+        {
+          "key": "model-1",
+          "status": "COMPLETED",
+          "target": "local"
+        }
+      ],
+      "childSteps": [
+        {
+          "key": "model-0",
+          "status": "COMPLETED"
+        },
+        {
+          "key": "tool-0-0",
+          "status": "COMPLETED"
+        },
+        {
+          "key": "model-1",
+          "status": "COMPLETED"
+        },
+        {
+          "key": "tool-1-0",
+          "status": "COMPLETED"
+        },
+        {
+          "key": "model-2",
+          "status": "COMPLETED"
+        },
+        {
+          "key": "tool-2-0",
+          "status": "COMPLETED"
+        },
+        {
+          "key": "model-3",
+          "status": "COMPLETED"
+        }
+      ],
+      "events": [
+        "run-started",
+        "model-requested",
+        "model-committed",
+        "agent-requested",
+        "run-started",
+        "model-requested",
+        "model-committed",
+        "tool-requested",
+        "tool-committed",
+        "model-requested",
+        "model-committed",
+        "tool-requested",
+        "tool-committed",
+        "model-requested",
+        "model-committed",
+        "tool-requested",
+        "tool-committed",
+        "model-requested",
+        "model-committed",
+        "run-failed",
+        "agent-committed",
+        "model-requested",
+        "model-committed",
+        "before-completion",
+        "run-completed"
+      ]
+    }
+  ]
+}
