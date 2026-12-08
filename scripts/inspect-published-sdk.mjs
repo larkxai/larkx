@@ -4,8 +4,9 @@
  * app can resolve it. This does not compile an iOS or Android application,
  * and it does not execute a run on a device.
  *
- * The pin is the launch package. It must match packages/react-native/package.json.
- * Do not point this at an unpublished version.
+ * Default to the last explicitly verified registry release. With --local,
+ * inspect the actual release candidate packed from a built workspace instead.
+ * Keeping these checks separate avoids requiring publication before CI passes.
  */
 import { execFileSync } from "node:child_process";
 import { mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync, existsSync } from "node:fs";
@@ -13,17 +14,15 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 
 const PUBLISHED_VERSION = "0.4.1";
+const local = process.argv.includes("--local");
 const root = join(import.meta.dirname, "..");
 const compileAndroid = process.argv.includes("--android");
 
 const packageJson = JSON.parse(
   readFileSync(join(root, "packages/react-native/package.json"), "utf8"),
 );
-if (packageJson.version !== PUBLISHED_VERSION) {
-  throw new Error(
-    `packages/react-native is ${packageJson.version}. This check installs the published ${PUBLISHED_VERSION} tarball. Publish first, then update the pin.`,
-  );
-}
+const version = local ? packageJson.version : PUBLISHED_VERSION;
+const label = local ? "Release candidate" : "Published";
 
 const required = [
   "package/LICENSE",
@@ -53,11 +52,19 @@ const required = [
 
 const directory = mkdtempSync(join(tmpdir(), "larkx-published-"));
 try {
-  execFileSync("npm", ["pack", `@larkxai/react-native@${PUBLISHED_VERSION}`, "--json"], {
-    cwd: directory,
-    stdio: ["ignore", "pipe", "inherit"],
-  });
-  const tarball = join(directory, `larkxai-react-native-${PUBLISHED_VERSION}.tgz`);
+  execFileSync(
+    "npm",
+    [
+      "pack",
+      local ? join(root, "packages/react-native") : `@larkxai/react-native@${version}`,
+      "--json",
+    ],
+    {
+      cwd: directory,
+      stdio: ["ignore", "pipe", "inherit"],
+    },
+  );
+  const tarball = join(directory, `larkxai-react-native-${version}.tgz`);
   execFileSync("tar", ["-xzf", tarball, "-C", directory], { stdio: "inherit" });
   const packedRoot = join(directory, "package");
   const names = listFiles(packedRoot).map((path) => path.slice(directory.length + 1));
@@ -77,7 +84,7 @@ try {
   }
 
   const published = JSON.parse(readFileSync(join(packedRoot, "package.json"), "utf8"));
-  if (published.version !== PUBLISHED_VERSION)
+  if (published.version !== version)
     throw new Error(`Tarball version is ${published.version}`);
   if (published.license !== "Apache-2.0")
     throw new Error(`Tarball license is ${published.license}`);
@@ -114,6 +121,9 @@ try {
     "remoteAgent",
   ]) {
     if (!declarations.includes(name)) throw new Error(`Published declarations are missing ${name}`);
+  }
+  if (local && !declarations.includes("localAgent")) {
+    throw new Error("Release candidate declarations are missing localAgent");
   }
   if (!readFileSync(join(packedRoot, "dist/cactus.d.ts"), "utf8").includes("cactusModel")) {
     throw new Error("Published cactus declarations are missing cactusModel");
@@ -154,7 +164,7 @@ try {
   );
   writeFileSync(
     join(fixture, "check.ts"),
-    `import { createRuntime, defineTool, larkxCloud, remoteAgent, scriptedModel, sqlite } from "@larkxai/react-native";
+    `import { createRuntime, defineTool, larkxCloud, remoteAgent, scriptedModel, sqlite${local ? ", localAgent" : ""} } from "@larkxai/react-native";
 import { cactusModel } from "@larkxai/react-native/cactus";
 
 void createRuntime;
@@ -164,7 +174,7 @@ void remoteAgent;
 void scriptedModel;
 void sqlite;
 void cactusModel;
-`,
+${local ? "void localAgent;\n" : ""}`,
   );
   writeFileSync(
     join(fixture, "tsconfig.json"),
@@ -186,7 +196,7 @@ void cactusModel;
   execFileSync("npm", ["install", "--no-audit", "--no-fund"], { cwd: fixture, stdio: "inherit" });
   const installed = join(fixture, "node_modules", "@larkxai", "react-native");
   const installedPackage = JSON.parse(readFileSync(join(installed, "package.json"), "utf8"));
-  if (installedPackage.version !== PUBLISHED_VERSION) {
+  if (installedPackage.version !== version) {
     throw new Error(`Installed version is ${installedPackage.version}`);
   }
   if (installed.startsWith(root))
@@ -232,12 +242,12 @@ void cactusModel;
     );
     execFileSync("cmake", ["--build", build], { stdio: "inherit" });
     console.log(
-      "Compiled the published Android native library. This is not an application build and not a device run.",
+      "Compiled the packaged Android native library. This is not an application build and not a device run.",
     );
   }
 
   console.log(
-    `Published @larkxai/react-native@${PUBLISHED_VERSION} unpacked, installed outside the workspace, and typechecked. ${names.length} tarball entries.`,
+    `${label} @larkxai/react-native@${version} unpacked, installed outside the workspace, and typechecked. ${names.length} tarball entries.`,
   );
 } finally {
   rmSync(directory, { recursive: true, force: true });
