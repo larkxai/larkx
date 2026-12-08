@@ -42,8 +42,18 @@ jobs:
           node-version: 22
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      # changesets/action resets its branch to github.sha. On workflow_run
+      # that is the default-branch tip from queue time, not this checkout.
+      # Skip unless the checkout, that SHA, and origin/main are still the CI commit.
+      - name: Require the CI commit to still be main
+        id: release-commit
+        env:
+          TRIGGER_SHA: ${{ github.event.workflow_run.head_sha }}
+          WORKFLOW_SHA: ${{ github.sha }}
+        run: node scripts/release-commit.mjs
       - name: Create a version pull request or publish
         id: changesets
+        if: steps.release-commit.outputs.proceed == 'true'
         uses: changesets/action@v1
         with:
           publish: pnpm release
