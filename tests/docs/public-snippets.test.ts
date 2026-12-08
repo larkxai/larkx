@@ -240,7 +240,12 @@ describe("public documentation snippets", () => {
     ];
     for (const page of pages) {
       const source = readFileSync(page, "utf8");
-      expect(source, page).not.toContain(packageJson.version);
+      // A fixed feature-introduction version is historical, not the current SDK version.
+      const withoutFeatureGate = source.replaceAll(
+        "`localAgent` requires `@larkxai/react-native` 0.5.0 or later.",
+        "",
+      );
+      expect(withoutFeatureGate, page).not.toContain(packageJson.version);
       for (const name of forbidden) {
         expect(source.includes(`"${name}"`) || source.includes(`'${name}'`), page).toBe(false);
       }
