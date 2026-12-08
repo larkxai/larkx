@@ -52,18 +52,11 @@ const required = [
 
 const directory = mkdtempSync(join(tmpdir(), "larkx-published-"));
 try {
-  execFileSync(
-    "npm",
-    [
-      "pack",
-      local ? join(root, "packages/react-native") : `@larkxai/react-native@${version}`,
-      "--json",
-    ],
-    {
-      cwd: directory,
-      stdio: ["ignore", "pipe", "inherit"],
-    },
-  );
+  const packageSpec = local ? join(root, "packages/react-native") : `@larkxai/react-native@${version}`;
+  execFileSync("npm", ["pack", packageSpec, "--json"], {
+    cwd: directory,
+    stdio: ["ignore", "pipe", "inherit"],
+  });
   const tarball = join(directory, `larkxai-react-native-${version}.tgz`);
   execFileSync("tar", ["-xzf", tarball, "-C", directory], { stdio: "inherit" });
   const packedRoot = join(directory, "package");
@@ -84,8 +77,7 @@ try {
   }
 
   const published = JSON.parse(readFileSync(join(packedRoot, "package.json"), "utf8"));
-  if (published.version !== version)
-    throw new Error(`Tarball version is ${published.version}`);
+  if (published.version !== version) throw new Error(`Tarball version is ${published.version}`);
   if (published.license !== "Apache-2.0")
     throw new Error(`Tarball license is ${published.license}`);
   const serialized = JSON.stringify(published);
