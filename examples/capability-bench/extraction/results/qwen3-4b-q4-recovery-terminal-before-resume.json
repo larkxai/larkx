@@ -1,0 +1,176 @@
+{
+  "label": "qwen3-4b-q4",
+  "sha256": "7485fe6f11af29433bc51cab58009521f205840f5b4ae3a32fa7f92e8534fdf5",
+  "os": "linux 6.12.115+ x64",
+  "cpu": "Intel(R) Xeon(R) Processor",
+  "engine": "node-llama-cpp@3.22.4",
+  "wrapper": "QwenChatWrapper variation 3, thoughts discourage",
+  "contextSize": 4096,
+  "temperature": 0,
+  "seed": 1,
+  "thoughtTokens": 0,
+  "maxTokens": 1024,
+  "rows": [
+    {
+      "policy": "terminal",
+      "schema": "required",
+      "fixture": "one-form",
+      "status": "COMPLETED",
+      "message": "The committed checklist is the terminal result.",
+      "ms": 12,
+      "runId": "run-mxdfdfpx-61ugmb47",
+      "generations": 0,
+      "unnecessary": 0,
+      "invalidToolCalls": 0,
+      "rejectedOutputs": 0,
+      "terminalStops": 1,
+      "inputTokens": 0,
+      "outputTokens": 0,
+      "rejectedSaves": 0,
+      "saves": 1,
+      "overwrites": 0,
+      "strict": {
+        "first": 0,
+        "firstSuccess": null,
+        "best": 0,
+        "final": 0
+      },
+      "core": {
+        "first": true,
+        "firstSuccess": true,
+        "best": true,
+        "final": true
+      },
+      "amounts": {
+        "absent": 0,
+        "invented": 1,
+        "present": 0,
+        "wrong": 0,
+        "omitted": 0,
+        "unmatched": 0,
+        "extra": 0
+      },
+      "bestAmounts": {
+        "absent": 0,
+        "invented": 1,
+        "present": 0,
+        "wrong": 0,
+        "omitted": 0,
+        "unmatched": 0,
+        "extra": 0
+      },
+      "series": [
+        0
+      ],
+      "finalTasks": [
+        {
+          "person": "Chris",
+          "action": "file the signed form",
+          "deadline": "April 4",
+          "amount": "1"
+        }
+      ],
+      "bestTasks": [
+        {
+          "person": "Chris",
+          "action": "file the signed form",
+          "deadline": "April 4",
+          "amount": "1"
+        }
+      ],
+      "firstStrictTasks": null,
+      "steps": [
+        {
+          "key": "model-0",
+          "status": "COMPLETED",
+          "target": "local"
+        },
+        {
+          "key": "tool-0-0",
+          "status": "COMPLETED",
+          "target": "local"
+        },
+        {
+          "key": "model-1",
+          "status": "COMPLETED",
+          "target": "local"
+        }
+      ],
+      "events": [
+        "run-started",
+        "retry",
+        "tool-requested",
+        "tool-committed",
+        "model-requested",
+        "model-committed",
+        "before-completion",
+        "run-completed"
+      ],
+      "peakKb": 5196128,
+      "before": {
+        "runs": [
+          {
+            "run_id": "run-mxdfdfpx-61ugmb47",
+            "workflow_name": "document-agent",
+            "status": "RUNNING",
+            "updated_at": 1796657318428
+          }
+        ],
+        "steps": [
+          {
+            "runId": "run-mxdfdfpx-61ugmb47",
+            "key": "model-0",
+            "status": "COMPLETED",
+            "updatedAt": 1796657318427,
+            "outputSha256": "299e3a8f477cefa9eb8eb87497bc5f39ddadc4b273b1cc6a8b2fdbb94d623b08",
+            "saved": false
+          },
+          {
+            "runId": "run-mxdfdfpx-61ugmb47",
+            "key": "tool-0-0",
+            "status": "RUNNING",
+            "updatedAt": 1796657318428,
+            "outputSha256": null,
+            "saved": false
+          }
+        ]
+      },
+      "after": {
+        "runs": [
+          {
+            "run_id": "run-mxdfdfpx-61ugmb47",
+            "workflow_name": "document-agent",
+            "status": "COMPLETED",
+            "updated_at": 1796657322455
+          }
+        ],
+        "steps": [
+          {
+            "runId": "run-mxdfdfpx-61ugmb47",
+            "key": "model-0",
+            "status": "COMPLETED",
+            "updatedAt": 1796657318427,
+            "outputSha256": "299e3a8f477cefa9eb8eb87497bc5f39ddadc4b273b1cc6a8b2fdbb94d623b08",
+            "saved": false
+          },
+          {
+            "runId": "run-mxdfdfpx-61ugmb47",
+            "key": "tool-0-0",
+            "status": "COMPLETED",
+            "updatedAt": 1796657322452,
+            "outputSha256": "d5051af621dcf8ccb31c58ce20493890c841090ffea670f6a9c5881d77cc385c",
+            "saved": true
+          },
+          {
+            "runId": "run-mxdfdfpx-61ugmb47",
+            "key": "model-1",
+            "status": "COMPLETED",
+            "updatedAt": 1796657322454,
+            "outputSha256": "5bcbf23d60c335349ae41ba67b7feb9f3afbbc9e7924904b37e4f4229bafb5f8",
+            "saved": false
+          }
+        ]
+      }
+    }
+  ]
+}

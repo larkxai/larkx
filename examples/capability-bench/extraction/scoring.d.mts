@@ -28,6 +28,32 @@ export function textHit(expected: unknown, actual: unknown): boolean;
 export function scoreAnswer(question: Question, text: string): Score;
 export function scoreJsonAnswer(question: Question, text: string): Score;
 export function scoreLines(expectedLines: readonly string[], actualLines: readonly string[]): Score;
+export function coreComplete(
+  expectedTasks: readonly {
+    readonly person: string;
+    readonly action: string;
+    readonly deadline: string;
+    readonly amount?: string;
+  }[],
+  actualTasks: readonly object[],
+): boolean;
+export function amountFindings(
+  expectedTasks: readonly {
+    readonly person: string;
+    readonly action: string;
+    readonly deadline: string;
+    readonly amount?: string;
+  }[],
+  actualTasks: readonly object[],
+): {
+  readonly absent: number;
+  readonly invented: number;
+  readonly present: number;
+  readonly wrong: number;
+  readonly omitted: number;
+  readonly unmatched: number;
+  readonly extra: number;
+};
 export function scoreTasks(
   expectedTasks: readonly {
     readonly person: string;

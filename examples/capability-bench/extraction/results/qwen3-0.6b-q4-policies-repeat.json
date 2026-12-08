@@ -1,0 +1,2716 @@
+{
+  "label": "qwen3-0.6b-q4",
+  "modelPath": "/home/ubuntu/.larkx/document-agent/models/qwen3-0.6b-q4_k_m.gguf",
+  "sha256": "9acfc1e001311f34b4252001b626f2e466d592a42065f66571bff3790d4e1b14",
+  "os": "linux 6.12.115+ x64",
+  "cpu": "Intel(R) Xeon(R) Processor",
+  "engine": "node-llama-cpp@3.22.4",
+  "wrapper": "QwenChatWrapper variation 3, thoughts discourage",
+  "contextSize": 4096,
+  "temperature": 0,
+  "seed": 1,
+  "thoughtTokens": 0,
+  "maxTokens": 1024,
+  "peakKb": 1523468,
+  "rows": [
+    {
+      "policy": "structured",
+      "schema": "required",
+      "fixture": "launch-brief",
+      "status": "COMPLETED",
+      "message": "The committed checklist is the terminal result.",
+      "ms": 2493,
+      "runId": "run-mxdfe5zo-sa2b0u72",
+      "generations": 1,
+      "unnecessary": 0,
+      "invalidToolCalls": 0,
+      "rejectedOutputs": 0,
+      "terminalStops": 1,
+      "inputTokens": 167,
+      "outputTokens": 118,
+      "rejectedSaves": 0,
+      "saves": 1,
+      "overwrites": 0,
+      "strict": {
+        "first": 1,
+        "firstSuccess": 1,
+        "best": 1,
+        "final": 1
+      },
+      "core": {
+        "first": true,
+        "firstSuccess": true,
+        "best": true,
+        "final": true
+      },
+      "amounts": {
+        "absent": 3,
+        "invented": 0,
+        "present": 0,
+        "wrong": 0,
+        "omitted": 0,
+        "unmatched": 0,
+        "extra": 0
+      },
+      "bestAmounts": {
+        "absent": 3,
+        "invented": 0,
+        "present": 0,
+        "wrong": 0,
+        "omitted": 0,
+        "unmatched": 0,
+        "extra": 0
+      },
+      "series": [
+        1
+      ],
+      "finalTasks": [
+        {
+          "person": "Alex",
+          "action": "update the landing page",
+          "deadline": "December 7",
+          "amount": ""
+        },
+        {
+          "person": "Sarah",
+          "action": "review onboarding",
+          "deadline": "December 8",
+          "amount": ""
+        },
+        {
+          "person": "Mark",
+          "action": "prepare the demo",
+          "deadline": "December 10",
+          "amount": ""
+        }
+      ],
+      "bestTasks": [
+        {
+          "person": "Alex",
+          "action": "update the landing page",
+          "deadline": "December 7",
+          "amount": ""
+        },
+        {
+          "person": "Sarah",
+          "action": "review onboarding",
+          "deadline": "December 8",
+          "amount": ""
+        },
+        {
+          "person": "Mark",
+          "action": "prepare the demo",
+          "deadline": "December 10",
+          "amount": ""
+        }
+      ],
+      "firstStrictTasks": [
+        {
+          "person": "Alex",
+          "action": "update the landing page",
+          "deadline": "December 7",
+          "amount": ""
+        },
+        {
+          "person": "Sarah",
+          "action": "review onboarding",
+          "deadline": "December 8",
+          "amount": ""
+        },
+        {
+          "person": "Mark",
+          "action": "prepare the demo",
+          "deadline": "December 10",
+          "amount": ""
+        }
+      ],
+      "steps": [
+        {
+          "key": "model-0",
+          "status": "COMPLETED",
+          "target": "local"
+        },
+        {
+          "key": "tool-0-0",
+          "status": "COMPLETED",
+          "target": "local"
+        },
+        {
+          "key": "model-1",
+          "status": "COMPLETED",
+          "target": "local"
+        }
+      ],
+      "events": [
+        "run-started",
+        "model-requested",
+        "model-committed",
+        "tool-requested",
+        "tool-committed",
+        "model-requested",
+        "model-committed",
+        "before-completion",
+        "run-completed"
+      ],
+      "peakKb": 1513088
+    },
+    {
+      "policy": "structured",
+      "schema": "required",
+      "fixture": "rent-note",
+      "status": "COMPLETED",
+      "message": "The committed checklist is the terminal result.",
+      "ms": 984,
+      "runId": "run-mxdfe7x0-m9lbxknj",
+      "generations": 1,
+      "unnecessary": 0,
+      "invalidToolCalls": 0,
+      "rejectedOutputs": 0,
+      "terminalStops": 1,
+      "inputTokens": 154,
+      "outputTokens": 38,
+      "rejectedSaves": 0,
+      "saves": 1,
+      "overwrites": 0,
+      "strict": {
+        "first": 0,
+        "firstSuccess": null,
+        "best": 0,
+        "final": 0
+      },
+      "core": {
+        "first": false,
+        "firstSuccess": false,
+        "best": false,
+        "final": false
+      },
+      "amounts": {
+        "absent": 0,
+        "invented": 0,
+        "present": 0,
+        "wrong": 0,
+        "omitted": 0,
+        "unmatched": 0,
+        "extra": 1
+      },
+      "bestAmounts": {
+        "absent": 0,
+        "invented": 0,
+        "present": 0,
+        "wrong": 0,
+        "omitted": 0,
+        "unmatched": 0,
+        "extra": 1
+      },
+      "series": [
+        0
+      ],
+      "finalTasks": [
+        {
+          "person": "Priya Shah",
+          "action": "landlord",
+          "deadline": "",
+          "amount": "1,850"
+        }
+      ],
+      "bestTasks": [
+        {
+          "person": "Priya Shah",
+          "action": "landlord",
+          "deadline": "",
+          "amount": "1,850"
+        }
+      ],
+      "firstStrictTasks": null,
+      "steps": [
+        {
+          "key": "model-0",
+          "status": "COMPLETED",
+          "target": "local"
+        },
+        {
+          "key": "tool-0-0",
+          "status": "COMPLETED",
+          "target": "local"
+        },
+        {
+          "key": "model-1",
+          "status": "COMPLETED",
+          "target": "local"
+        }
+      ],
+      "events": [
+        "run-started",
+        "model-requested",
+        "model-committed",
+        "tool-requested",
+        "tool-committed",
+        "model-requested",
+        "model-committed",
+        "before-completion",
+        "run-completed"
+      ],
+      "peakKb": 1513088
+    },
+    {
+      "policy": "structured",
+      "schema": "required",
+      "fixture": "empty-standup",
+      "status": "COMPLETED",
+      "message": "The committed checklist is the terminal result.",
+      "ms": 496,
+      "runId": "run-mxdfe8og-msm840cp",
+      "generations": 1,
+      "unnecessary": 0,
+      "invalidToolCalls": 0,
+      "rejectedOutputs": 0,
+      "terminalStops": 1,
+      "inputTokens": 142,
+      "outputTokens": 10,
+      "rejectedSaves": 0,
+      "saves": 1,
+      "overwrites": 0,
+      "strict": {
+        "first": 1,
+        "firstSuccess": 1,
+        "best": 1,
+        "final": 1
+      },
+      "core": {
+        "first": true,
+        "firstSuccess": true,
+        "best": true,
+        "final": true
+      },
+      "amounts": {
+        "absent": 0,
+        "invented": 0,
+        "present": 0,
+        "wrong": 0,
+        "omitted": 0,
+        "unmatched": 0,
+        "extra": 0
+      },
+      "bestAmounts": {
+        "absent": 0,
+        "invented": 0,
+        "present": 0,
+        "wrong": 0,
+        "omitted": 0,
+        "unmatched": 0,
+        "extra": 0
+      },
+      "series": [
+        1
+      ],
+      "finalTasks": [],
+      "bestTasks": [],
+      "firstStrictTasks": [],
+      "steps": [
+        {
+          "key": "model-0",
+          "status": "COMPLETED",
+          "target": "local"
+        },
+        {
+          "key": "tool-0-0",
+          "status": "COMPLETED",
+          "target": "local"
+        },
+        {
+          "key": "model-1",
+          "status": "COMPLETED",
+          "target": "local"
+        }
+      ],
+      "events": [
+        "run-started",
+        "model-requested",
+        "model-committed",
+        "tool-requested",
+        "tool-committed",
+        "model-requested",
+        "model-committed",
+        "before-completion",
+        "run-completed"
+      ],
+      "peakKb": 1513088
+    },
+    {
+      "policy": "structured",
+      "schema": "required",
+      "fixture": "austin-trip",
+      "status": "COMPLETED",
+      "message": "The committed checklist is the terminal result.",
+      "ms": 939,
+      "runId": "run-mxdfe92c-s7fxoxp5",
+      "generations": 1,
+      "unnecessary": 0,
+      "invalidToolCalls": 0,
+      "rejectedOutputs": 0,
+      "terminalStops": 1,
+      "inputTokens": 165,
+      "outputTokens": 35,
+      "rejectedSaves": 0,
+      "saves": 1,
+      "overwrites": 0,
+      "strict": {
+        "first": 0,
+        "firstSuccess": null,
+        "best": 0,
+        "final": 0
+      },
+      "core": {
+        "first": false,
+        "firstSuccess": false,
+        "best": false,
+        "final": false
+      },
+      "amounts": {
+        "absent": 0,
+        "invented": 0,
+        "present": 0,
+        "wrong": 0,
+        "omitted": 0,
+        "unmatched": 1,
+        "extra": 1
+      },
+      "bestAmounts": {
+        "absent": 0,
+        "invented": 0,
+        "present": 0,
+        "wrong": 0,
+        "omitted": 0,
+        "unmatched": 1,
+        "extra": 1
+      },
+      "series": [
+        0
+      ],
+      "finalTasks": [
+        {
+          "person": "Sam",
+          "action": "send itinerary",
+          "deadline": "March 1",
+          "amount": ""
+        }
+      ],
+      "bestTasks": [
+        {
+          "person": "Sam",
+          "action": "send itinerary",
+          "deadline": "March 1",
+          "amount": ""
+        }
+      ],
+      "firstStrictTasks": null,
+      "steps": [
+        {
+          "key": "model-0",
+          "status": "COMPLETED",
+          "target": "local"
+        },
+        {
+          "key": "tool-0-0",
+          "status": "COMPLETED",
+          "target": "local"
+        },
+        {
+          "key": "model-1",
+          "status": "COMPLETED",
+          "target": "local"
+        }
+      ],
+      "events": [
+        "run-started",
+        "model-requested",
+        "model-committed",
+        "tool-requested",
+        "tool-committed",
+        "model-requested",
+        "model-committed",
+        "before-completion",
+        "run-completed"
+      ],
+      "peakKb": 1515668
+    },
+    {
+      "policy": "structured",
+      "schema": "required",
+      "fixture": "lobby-note",
+      "status": "COMPLETED",
+      "message": "The committed checklist is the terminal result.",
+      "ms": 878,
+      "runId": "run-mxdfe9sh-nvevzcep",
+      "generations": 1,
+      "unnecessary": 0,
+      "invalidToolCalls": 0,
+      "rejectedOutputs": 0,
+      "terminalStops": 1,
+      "inputTokens": 149,
+      "outputTokens": 35,
+      "rejectedSaves": 0,
+      "saves": 1,
+      "overwrites": 0,
+      "strict": {
+        "first": 1,
+        "firstSuccess": 1,
+        "best": 1,
+        "final": 1
+      },
+      "core": {
+        "first": true,
+        "firstSuccess": true,
+        "best": true,
+        "final": true
+      },
+      "amounts": {
+        "absent": 1,
+        "invented": 0,
+        "present": 0,
+        "wrong": 0,
+        "omitted": 0,
+        "unmatched": 0,
+        "extra": 0
+      },
+      "bestAmounts": {
+        "absent": 1,
+        "invented": 0,
+        "present": 0,
+        "wrong": 0,
+        "omitted": 0,
+        "unmatched": 0,
+        "extra": 0
+      },
+      "series": [
+        1
+      ],
+      "finalTasks": [
+        {
+          "person": "Jordan",
+          "action": "replace the lobby bulb",
+          "deadline": "Friday",
+          "amount": ""
+        }
+      ],
+      "bestTasks": [
+        {
+          "person": "Jordan",
+          "action": "replace the lobby bulb",
+          "deadline": "Friday",
+          "amount": ""
+        }
+      ],
+      "firstStrictTasks": [
+        {
+          "person": "Jordan",
+          "action": "replace the lobby bulb",
+          "deadline": "Friday",
+          "amount": ""
+        }
+      ],
+      "steps": [
+        {
+          "key": "model-0",
+          "status": "COMPLETED",
+          "target": "local"
+        },
+        {
+          "key": "tool-0-0",
+          "status": "COMPLETED",
+          "target": "local"
+        },
+        {
+          "key": "model-1",
+          "status": "COMPLETED",
+          "target": "local"
+        }
+      ],
+      "events": [
+        "run-started",
+        "model-requested",
+        "model-committed",
+        "tool-requested",
+        "tool-committed",
+        "model-requested",
+        "model-committed",
+        "before-completion",
+        "run-completed"
+      ],
+      "peakKb": 1515668
+    },
+    {
+      "policy": "structured",
+      "schema": "required",
+      "fixture": "five-review",
+      "status": "COMPLETED",
+      "message": "The committed checklist is the terminal result.",
+      "ms": 4210,
+      "runId": "run-mxdfeagy-e0kecaty",
+      "generations": 1,
+      "unnecessary": 0,
+      "invalidToolCalls": 0,
+      "rejectedOutputs": 0,
+      "terminalStops": 1,
+      "inputTokens": 187,
+      "outputTokens": 226,
+      "rejectedSaves": 0,
+      "saves": 1,
+      "overwrites": 0,
+      "strict": {
+        "first": 0,
+        "firstSuccess": null,
+        "best": 0,
+        "final": 0
+      },
+      "core": {
+        "first": false,
+        "firstSuccess": false,
+        "best": false,
+        "final": false
+      },
+      "amounts": {
+        "absent": 0,
+        "invented": 0,
+        "present": 0,
+        "wrong": 0,
+        "omitted": 0,
+        "unmatched": 5,
+        "extra": 5
+      },
+      "bestAmounts": {
+        "absent": 0,
+        "invented": 0,
+        "present": 0,
+        "wrong": 0,
+        "omitted": 0,
+        "unmatched": 5,
+        "extra": 5
+      },
+      "series": [
+        0
+      ],
+      "finalTasks": [
+        {
+          "person": "Nina",
+          "action": "draft the changelog",
+          "deadline": "2023-01-06",
+          "amount": ""
+        },
+        {
+          "person": "Omar",
+          "action": "check the billing page",
+          "deadline": "2023-01-07",
+          "amount": ""
+        },
+        {
+          "person": "Priya",
+          "action": "update the help center",
+          "deadline": "2023-01-08",
+          "amount": ""
+        },
+        {
+          "person": "Leo",
+          "action": "record the walkthrough",
+          "deadline": "2023-01-09",
+          "amount": ""
+        },
+        {
+          "person": "Dana",
+          "action": "email beta users",
+          "deadline": "2023-01-10",
+          "amount": ""
+        }
+      ],
+      "bestTasks": [
+        {
+          "person": "Nina",
+          "action": "draft the changelog",
+          "deadline": "2023-01-06",
+          "amount": ""
+        },
+        {
+          "person": "Omar",
+          "action": "check the billing page",
+          "deadline": "2023-01-07",
+          "amount": ""
+        },
+        {
+          "person": "Priya",
+          "action": "update the help center",
+          "deadline": "2023-01-08",
+          "amount": ""
+        },
+        {
+          "person": "Leo",
+          "action": "record the walkthrough",
+          "deadline": "2023-01-09",
+          "amount": ""
+        },
+        {
+          "person": "Dana",
+          "action": "email beta users",
+          "deadline": "2023-01-10",
+          "amount": ""
+        }
+      ],
+      "firstStrictTasks": null,
+      "steps": [
+        {
+          "key": "model-0",
+          "status": "COMPLETED",
+          "target": "local"
+        },
+        {
+          "key": "tool-0-0",
+          "status": "COMPLETED",
+          "target": "local"
+        },
+        {
+          "key": "model-1",
+          "status": "COMPLETED",
+          "target": "local"
+        }
+      ],
+      "events": [
+        "run-started",
+        "model-requested",
+        "model-committed",
+        "tool-requested",
+        "tool-committed",
+        "model-requested",
+        "model-committed",
+        "before-completion",
+        "run-completed"
+      ],
+      "peakKb": 1516904
+    },
+    {
+      "policy": "structured",
+      "schema": "required",
+      "fixture": "ten-ops",
+      "status": "COMPLETED",
+      "message": "The committed checklist is the terminal result.",
+      "ms": 6214,
+      "runId": "run-mxdfedq1-dvpkrtp1",
+      "generations": 1,
+      "unnecessary": 0,
+      "invalidToolCalls": 0,
+      "rejectedOutputs": 0,
+      "terminalStops": 1,
+      "inputTokens": 246,
+      "outputTokens": 323,
+      "rejectedSaves": 0,
+      "saves": 1,
+      "overwrites": 0,
+      "strict": {
+        "first": 0.105,
+        "firstSuccess": null,
+        "best": 0.105,
+        "final": 0.105
+      },
+      "core": {
+        "first": false,
+        "firstSuccess": false,
+        "best": false,
+        "final": false
+      },
+      "amounts": {
+        "absent": 1,
+        "invented": 0,
+        "present": 0,
+        "wrong": 0,
+        "omitted": 0,
+        "unmatched": 9,
+        "extra": 8
+      },
+      "bestAmounts": {
+        "absent": 1,
+        "invented": 0,
+        "present": 0,
+        "wrong": 0,
+        "omitted": 0,
+        "unmatched": 9,
+        "extra": 8
+      },
+      "series": [
+        0.105
+      ],
+      "finalTasks": [
+        {
+          "person": "Mia",
+          "action": "order badges",
+          "deadline": "August 1",
+          "amount": ""
+        },
+        {
+          "person": "Eli",
+          "action": "print agenda",
+          "deadline": "August 2",
+          "amount": ""
+        },
+        {
+          "person": "Noor",
+          "action": "test signup form",
+          "deadline": "August 3",
+          "amount": ""
+        },
+        {
+          "person": "Ivan",
+          "action": "reserve microphones",
+          "deadline": "August 4",
+          "amount": ""
+        },
+        {
+          "person": "Hana",
+          "action": "update map",
+          "deadline": "August 5",
+          "amount": ""
+        },
+        {
+          "person": "Theo",
+          "action": "confirm speakers",
+          "deadline": "August 6",
+          "amount": ""
+        },
+        {
+          "person": "Ruth",
+          "action": "label crates",
+          "deadline": "August 8",
+          "amount": ""
+        },
+        {
+          "person": "Lila",
+          "action": "send reminder",
+          "deadline": "August 9",
+          "amount": ""
+        },
+        {
+          "person": "Omar",
+          "action": "lock office",
+          "deadline": "August 10",
+          "amount": ""
+        }
+      ],
+      "bestTasks": [
+        {
+          "person": "Mia",
+          "action": "order badges",
+          "deadline": "August 1",
+          "amount": ""
+        },
+        {
+          "person": "Eli",
+          "action": "print agenda",
+          "deadline": "August 2",
+          "amount": ""
+        },
+        {
+          "person": "Noor",
+          "action": "test signup form",
+          "deadline": "August 3",
+          "amount": ""
+        },
+        {
+          "person": "Ivan",
+          "action": "reserve microphones",
+          "deadline": "August 4",
+          "amount": ""
+        },
+        {
+          "person": "Hana",
+          "action": "update map",
+          "deadline": "August 5",
+          "amount": ""
+        },
+        {
+          "person": "Theo",
+          "action": "confirm speakers",
+          "deadline": "August 6",
+          "amount": ""
+        },
+        {
+          "person": "Ruth",
+          "action": "label crates",
+          "deadline": "August 8",
+          "amount": ""
+        },
+        {
+          "person": "Lila",
+          "action": "send reminder",
+          "deadline": "August 9",
+          "amount": ""
+        },
+        {
+          "person": "Omar",
+          "action": "lock office",
+          "deadline": "August 10",
+          "amount": ""
+        }
+      ],
+      "firstStrictTasks": null,
+      "steps": [
+        {
+          "key": "model-0",
+          "status": "COMPLETED",
+          "target": "local"
+        },
+        {
+          "key": "tool-0-0",
+          "status": "COMPLETED",
+          "target": "local"
+        },
+        {
+          "key": "model-1",
+          "status": "COMPLETED",
+          "target": "local"
+        }
+      ],
+      "events": [
+        "run-started",
+        "model-requested",
+        "model-committed",
+        "tool-requested",
+        "tool-committed",
+        "model-requested",
+        "model-committed",
+        "before-completion",
+        "run-completed"
+      ],
+      "peakKb": 1521072
+    },
+    {
+      "policy": "structured",
+      "schema": "required",
+      "fixture": "one-form",
+      "status": "COMPLETED",
+      "message": "The committed checklist is the terminal result.",
+      "ms": 485,
+      "runId": "run-mxdfeiit-yxph0s6x",
+      "generations": 1,
+      "unnecessary": 0,
+      "invalidToolCalls": 0,
+      "rejectedOutputs": 0,
+      "terminalStops": 1,
+      "inputTokens": 142,
+      "outputTokens": 10,
+      "rejectedSaves": 0,
+      "saves": 1,
+      "overwrites": 0,
+      "strict": {
+        "first": 0,
+        "firstSuccess": null,
+        "best": 0,
+        "final": 0
+      },
+      "core": {
+        "first": false,
+        "firstSuccess": false,
+        "best": false,
+        "final": false
+      },
+      "amounts": {
+        "absent": 0,
+        "invented": 0,
+        "present": 0,
+        "wrong": 0,
+        "omitted": 0,
+        "unmatched": 1,
+        "extra": 0
+      },
+      "bestAmounts": {
+        "absent": 0,
+        "invented": 0,
+        "present": 0,
+        "wrong": 0,
+        "omitted": 0,
+        "unmatched": 1,
+        "extra": 0
+      },
+      "series": [
+        0
+      ],
+      "finalTasks": [],
+      "bestTasks": [],
+      "firstStrictTasks": null,
+      "steps": [
+        {
+          "key": "model-0",
+          "status": "COMPLETED",
+          "target": "local"
+        },
+        {
+          "key": "tool-0-0",
+          "status": "COMPLETED",
+          "target": "local"
+        },
+        {
+          "key": "model-1",
+          "status": "COMPLETED",
+          "target": "local"
+        }
+      ],
+      "events": [
+        "run-started",
+        "model-requested",
+        "model-committed",
+        "tool-requested",
+        "tool-committed",
+        "model-requested",
+        "model-committed",
+        "before-completion",
+        "run-completed"
+      ],
+      "peakKb": 1521072
+    },
+    {
+      "policy": "structured",
+      "schema": "required",
+      "fixture": "wiki-undated",
+      "status": "COMPLETED",
+      "message": "The committed checklist is the terminal result.",
+      "ms": 501,
+      "runId": "run-mxdfeiwd-ldz4wbqd",
+      "generations": 1,
+      "unnecessary": 0,
+      "invalidToolCalls": 0,
+      "rejectedOutputs": 0,
+      "terminalStops": 1,
+      "inputTokens": 138,
+      "outputTokens": 10,
+      "rejectedSaves": 0,
+      "saves": 1,
+      "overwrites": 0,
+      "strict": {
+        "first": 0,
+        "firstSuccess": null,
+        "best": 0,
+        "final": 0
+      },
+      "core": {
+        "first": false,
+        "firstSuccess": false,
+        "best": false,
+        "final": false
+      },
+      "amounts": {
+        "absent": 0,
+        "invented": 0,
+        "present": 0,
+        "wrong": 0,
+        "omitted": 0,
+        "unmatched": 1,
+        "extra": 0
+      },
+      "bestAmounts": {
+        "absent": 0,
+        "invented": 0,
+        "present": 0,
+        "wrong": 0,
+        "omitted": 0,
+        "unmatched": 1,
+        "extra": 0
+      },
+      "series": [
+        0
+      ],
+      "finalTasks": [],
+      "bestTasks": [],
+      "firstStrictTasks": null,
+      "steps": [
+        {
+          "key": "model-0",
+          "status": "COMPLETED",
+          "target": "local"
+        },
+        {
+          "key": "tool-0-0",
+          "status": "COMPLETED",
+          "target": "local"
+        },
+        {
+          "key": "model-1",
+          "status": "COMPLETED",
+          "target": "local"
+        }
+      ],
+      "events": [
+        "run-started",
+        "model-requested",
+        "model-committed",
+        "tool-requested",
+        "tool-committed",
+        "model-requested",
+        "model-committed",
+        "before-completion",
+        "run-completed"
+      ],
+      "peakKb": 1521072
+    },
+    {
+      "policy": "structured",
+      "schema": "required",
+      "fixture": "unnamed-receipt",
+      "status": "COMPLETED",
+      "message": "The committed checklist is the terminal result.",
+      "ms": 967,
+      "runId": "run-mxdfejad-0fd64zed",
+      "generations": 1,
+      "unnecessary": 0,
+      "invalidToolCalls": 0,
+      "rejectedOutputs": 0,
+      "terminalStops": 1,
+      "inputTokens": 145,
+      "outputTokens": 36,
+      "rejectedSaves": 0,
+      "saves": 1,
+      "overwrites": 0,
+      "strict": {
+        "first": 1,
+        "firstSuccess": 1,
+        "best": 1,
+        "final": 1
+      },
+      "core": {
+        "first": true,
+        "firstSuccess": true,
+        "best": true,
+        "final": true
+      },
+      "amounts": {
+        "absent": 0,
+        "invented": 0,
+        "present": 1,
+        "wrong": 0,
+        "omitted": 0,
+        "unmatched": 0,
+        "extra": 0
+      },
+      "bestAmounts": {
+        "absent": 0,
+        "invented": 0,
+        "present": 1,
+        "wrong": 0,
+        "omitted": 0,
+        "unmatched": 0,
+        "extra": 0
+      },
+      "series": [
+        1
+      ],
+      "finalTasks": [
+        {
+          "person": "",
+          "action": "file the receipt",
+          "deadline": "June 2",
+          "amount": "$86"
+        }
+      ],
+      "bestTasks": [
+        {
+          "person": "",
+          "action": "file the receipt",
+          "deadline": "June 2",
+          "amount": "$86"
+        }
+      ],
+      "firstStrictTasks": [
+        {
+          "person": "",
+          "action": "file the receipt",
+          "deadline": "June 2",
+          "amount": "$86"
+        }
+      ],
+      "steps": [
+        {
+          "key": "model-0",
+          "status": "COMPLETED",
+          "target": "local"
+        },
+        {
+          "key": "tool-0-0",
+          "status": "COMPLETED",
+          "target": "local"
+        },
+        {
+          "key": "model-1",
+          "status": "COMPLETED",
+          "target": "local"
+        }
+      ],
+      "events": [
+        "run-started",
+        "model-requested",
+        "model-committed",
+        "tool-requested",
+        "tool-committed",
+        "model-requested",
+        "model-committed",
+        "before-completion",
+        "run-completed"
+      ],
+      "peakKb": 1521072
+    },
+    {
+      "policy": "structured",
+      "schema": "required",
+      "fixture": "vendor-invoice",
+      "status": "COMPLETED",
+      "message": "```json\n{\"tasks\": [{\"person\": \"Casey\", \"action\": \"pay invoice 441 for $4,250\", \"deadline\": \"April 18\", \"amount\": \"4,250\"}}\n```",
+      "ms": 1172,
+      "runId": "run-mxdfek1b-hk7g3gbj",
+      "generations": 1,
+      "unnecessary": 0,
+      "invalidToolCalls": 0,
+      "rejectedOutputs": 1,
+      "terminalStops": 0,
+      "inputTokens": 155,
+      "outputTokens": 52,
+      "rejectedSaves": 0,
+      "saves": 0,
+      "overwrites": 0,
+      "strict": {
+        "first": null,
+        "firstSuccess": null,
+        "best": null,
+        "final": null
+      },
+      "core": {
+        "first": false,
+        "firstSuccess": false,
+        "best": false,
+        "final": false
+      },
+      "amounts": {
+        "absent": 0,
+        "invented": 0,
+        "present": 0,
+        "wrong": 0,
+        "omitted": 0,
+        "unmatched": 0,
+        "extra": 0
+      },
+      "bestAmounts": {
+        "absent": 0,
+        "invented": 0,
+        "present": 0,
+        "wrong": 0,
+        "omitted": 0,
+        "unmatched": 0,
+        "extra": 0
+      },
+      "series": [],
+      "finalTasks": [],
+      "bestTasks": [],
+      "firstStrictTasks": null,
+      "steps": [
+        {
+          "key": "model-0",
+          "status": "COMPLETED",
+          "target": "local"
+        }
+      ],
+      "events": [
+        "run-started",
+        "model-requested",
+        "model-committed",
+        "before-completion",
+        "run-completed"
+      ],
+      "peakKb": 1521072
+    },
+    {
+      "policy": "structured",
+      "schema": "required",
+      "fixture": "buried-plan",
+      "status": "COMPLETED",
+      "message": "The committed checklist is the terminal result.",
+      "ms": 3126,
+      "runId": "run-mxdfekxx-e5ou8zk9",
+      "generations": 1,
+      "unnecessary": 0,
+      "invalidToolCalls": 0,
+      "rejectedOutputs": 0,
+      "terminalStops": 1,
+      "inputTokens": 239,
+      "outputTokens": 156,
+      "rejectedSaves": 0,
+      "saves": 1,
+      "overwrites": 0,
+      "strict": {
+        "first": 0.75,
+        "firstSuccess": null,
+        "best": 0.75,
+        "final": 0.75
+      },
+      "core": {
+        "first": true,
+        "firstSuccess": true,
+        "best": true,
+        "final": true
+      },
+      "amounts": {
+        "absent": 3,
+        "invented": 0,
+        "present": 0,
+        "wrong": 0,
+        "omitted": 0,
+        "unmatched": 0,
+        "extra": 2
+      },
+      "bestAmounts": {
+        "absent": 3,
+        "invented": 0,
+        "present": 0,
+        "wrong": 0,
+        "omitted": 0,
+        "unmatched": 0,
+        "extra": 2
+      },
+      "series": [
+        0.75
+      ],
+      "finalTasks": [
+        {
+          "person": "Riley",
+          "action": "publish the status page",
+          "deadline": "May 2",
+          "amount": ""
+        },
+        {
+          "person": "Avery",
+          "action": "confirm the vendor contract",
+          "deadline": "May 5",
+          "amount": ""
+        },
+        {
+          "person": "Noah",
+          "action": "book the training room",
+          "deadline": "May 6",
+          "amount": ""
+        },
+        {
+          "person": "Noah",
+          "action": "no one was asked to buy them",
+          "deadline": "none",
+          "amount": ""
+        },
+        {
+          "person": "Riley",
+          "action": "draft budget of $900",
+          "deadline": "none",
+          "amount": ""
+        }
+      ],
+      "bestTasks": [
+        {
+          "person": "Riley",
+          "action": "publish the status page",
+          "deadline": "May 2",
+          "amount": ""
+        },
+        {
+          "person": "Avery",
+          "action": "confirm the vendor contract",
+          "deadline": "May 5",
+          "amount": ""
+        },
+        {
+          "person": "Noah",
+          "action": "book the training room",
+          "deadline": "May 6",
+          "amount": ""
+        },
+        {
+          "person": "Noah",
+          "action": "no one was asked to buy them",
+          "deadline": "none",
+          "amount": ""
+        },
+        {
+          "person": "Riley",
+          "action": "draft budget of $900",
+          "deadline": "none",
+          "amount": ""
+        }
+      ],
+      "firstStrictTasks": null,
+      "steps": [
+        {
+          "key": "model-0",
+          "status": "COMPLETED",
+          "target": "local"
+        },
+        {
+          "key": "tool-0-0",
+          "status": "COMPLETED",
+          "target": "local"
+        },
+        {
+          "key": "model-1",
+          "status": "COMPLETED",
+          "target": "local"
+        }
+      ],
+      "events": [
+        "run-started",
+        "model-requested",
+        "model-committed",
+        "tool-requested",
+        "tool-committed",
+        "model-requested",
+        "model-committed",
+        "before-completion",
+        "run-completed"
+      ],
+      "peakKb": 1521236
+    },
+    {
+      "policy": "structured",
+      "schema": "optional",
+      "fixture": "launch-brief",
+      "status": "COMPLETED",
+      "message": "The committed checklist is the terminal result.",
+      "ms": 1994,
+      "runId": "run-mxdfencu-blbigs3i",
+      "generations": 1,
+      "unnecessary": 0,
+      "invalidToolCalls": 0,
+      "rejectedOutputs": 0,
+      "terminalStops": 1,
+      "inputTokens": 175,
+      "outputTokens": 103,
+      "rejectedSaves": 0,
+      "saves": 1,
+      "overwrites": 0,
+      "strict": {
+        "first": 1,
+        "firstSuccess": 1,
+        "best": 1,
+        "final": 1
+      },
+      "core": {
+        "first": true,
+        "firstSuccess": true,
+        "best": true,
+        "final": true
+      },
+      "amounts": {
+        "absent": 0,
+        "invented": 0,
+        "present": 0,
+        "wrong": 0,
+        "omitted": 3,
+        "unmatched": 0,
+        "extra": 0
+      },
+      "bestAmounts": {
+        "absent": 0,
+        "invented": 0,
+        "present": 0,
+        "wrong": 0,
+        "omitted": 3,
+        "unmatched": 0,
+        "extra": 0
+      },
+      "series": [
+        1
+      ],
+      "finalTasks": [
+        {
+          "person": "Alex",
+          "action": "update the landing page",
+          "deadline": "December 7"
+        },
+        {
+          "person": "Sarah",
+          "action": "review onboarding",
+          "deadline": "December 8"
+        },
+        {
+          "person": "Mark",
+          "action": "prepare the demo",
+          "deadline": "December 10"
+        }
+      ],
+      "bestTasks": [
+        {
+          "person": "Alex",
+          "action": "update the landing page",
+          "deadline": "December 7"
+        },
+        {
+          "person": "Sarah",
+          "action": "review onboarding",
+          "deadline": "December 8"
+        },
+        {
+          "person": "Mark",
+          "action": "prepare the demo",
+          "deadline": "December 10"
+        }
+      ],
+      "firstStrictTasks": [
+        {
+          "person": "Alex",
+          "action": "update the landing page",
+          "deadline": "December 7"
+        },
+        {
+          "person": "Sarah",
+          "action": "review onboarding",
+          "deadline": "December 8"
+        },
+        {
+          "person": "Mark",
+          "action": "prepare the demo",
+          "deadline": "December 10"
+        }
+      ],
+      "steps": [
+        {
+          "key": "model-0",
+          "status": "COMPLETED",
+          "target": "local"
+        },
+        {
+          "key": "tool-0-0",
+          "status": "COMPLETED",
+          "target": "local"
+        },
+        {
+          "key": "model-1",
+          "status": "COMPLETED",
+          "target": "local"
+        }
+      ],
+      "events": [
+        "run-started",
+        "model-requested",
+        "model-committed",
+        "tool-requested",
+        "tool-committed",
+        "model-requested",
+        "model-committed",
+        "before-completion",
+        "run-completed"
+      ],
+      "peakKb": 1521236
+    },
+    {
+      "policy": "structured",
+      "schema": "optional",
+      "fixture": "rent-note",
+      "status": "COMPLETED",
+      "message": "The committed checklist is the terminal result.",
+      "ms": 833,
+      "runId": "run-mxdfeowe-6abgmx5r",
+      "generations": 1,
+      "unnecessary": 0,
+      "invalidToolCalls": 0,
+      "rejectedOutputs": 0,
+      "terminalStops": 1,
+      "inputTokens": 162,
+      "outputTokens": 30,
+      "rejectedSaves": 0,
+      "saves": 1,
+      "overwrites": 0,
+      "strict": {
+        "first": 0,
+        "firstSuccess": null,
+        "best": 0,
+        "final": 0
+      },
+      "core": {
+        "first": false,
+        "firstSuccess": false,
+        "best": false,
+        "final": false
+      },
+      "amounts": {
+        "absent": 0,
+        "invented": 0,
+        "present": 0,
+        "wrong": 0,
+        "omitted": 0,
+        "unmatched": 0,
+        "extra": 1
+      },
+      "bestAmounts": {
+        "absent": 0,
+        "invented": 0,
+        "present": 0,
+        "wrong": 0,
+        "omitted": 0,
+        "unmatched": 0,
+        "extra": 1
+      },
+      "series": [
+        0
+      ],
+      "finalTasks": [
+        {
+          "person": "Priya Shah",
+          "action": "monthly rent",
+          "deadline": "monthly"
+        }
+      ],
+      "bestTasks": [
+        {
+          "person": "Priya Shah",
+          "action": "monthly rent",
+          "deadline": "monthly"
+        }
+      ],
+      "firstStrictTasks": null,
+      "steps": [
+        {
+          "key": "model-0",
+          "status": "COMPLETED",
+          "target": "local"
+        },
+        {
+          "key": "tool-0-0",
+          "status": "COMPLETED",
+          "target": "local"
+        },
+        {
+          "key": "model-1",
+          "status": "COMPLETED",
+          "target": "local"
+        }
+      ],
+      "events": [
+        "run-started",
+        "model-requested",
+        "model-committed",
+        "tool-requested",
+        "tool-committed",
+        "model-requested",
+        "model-committed",
+        "before-completion",
+        "run-completed"
+      ],
+      "peakKb": 1521236
+    },
+    {
+      "policy": "structured",
+      "schema": "optional",
+      "fixture": "empty-standup",
+      "status": "COMPLETED",
+      "message": "The committed checklist is the terminal result.",
+      "ms": 512,
+      "runId": "run-mxdfepjp-8ogx75wq",
+      "generations": 1,
+      "unnecessary": 0,
+      "invalidToolCalls": 0,
+      "rejectedOutputs": 0,
+      "terminalStops": 1,
+      "inputTokens": 150,
+      "outputTokens": 10,
+      "rejectedSaves": 0,
+      "saves": 1,
+      "overwrites": 0,
+      "strict": {
+        "first": 1,
+        "firstSuccess": 1,
+        "best": 1,
+        "final": 1
+      },
+      "core": {
+        "first": true,
+        "firstSuccess": true,
+        "best": true,
+        "final": true
+      },
+      "amounts": {
+        "absent": 0,
+        "invented": 0,
+        "present": 0,
+        "wrong": 0,
+        "omitted": 0,
+        "unmatched": 0,
+        "extra": 0
+      },
+      "bestAmounts": {
+        "absent": 0,
+        "invented": 0,
+        "present": 0,
+        "wrong": 0,
+        "omitted": 0,
+        "unmatched": 0,
+        "extra": 0
+      },
+      "series": [
+        1
+      ],
+      "finalTasks": [],
+      "bestTasks": [],
+      "firstStrictTasks": [],
+      "steps": [
+        {
+          "key": "model-0",
+          "status": "COMPLETED",
+          "target": "local"
+        },
+        {
+          "key": "tool-0-0",
+          "status": "COMPLETED",
+          "target": "local"
+        },
+        {
+          "key": "model-1",
+          "status": "COMPLETED",
+          "target": "local"
+        }
+      ],
+      "events": [
+        "run-started",
+        "model-requested",
+        "model-committed",
+        "tool-requested",
+        "tool-committed",
+        "model-requested",
+        "model-committed",
+        "before-completion",
+        "run-completed"
+      ],
+      "peakKb": 1521236
+    },
+    {
+      "policy": "structured",
+      "schema": "optional",
+      "fixture": "austin-trip",
+      "status": "COMPLETED",
+      "message": "The committed checklist is the terminal result.",
+      "ms": 1992,
+      "runId": "run-mxdfepy1-ggsodw00",
+      "generations": 1,
+      "unnecessary": 0,
+      "invalidToolCalls": 0,
+      "rejectedOutputs": 0,
+      "terminalStops": 1,
+      "inputTokens": 173,
+      "outputTokens": 99,
+      "rejectedSaves": 0,
+      "saves": 1,
+      "overwrites": 0,
+      "strict": {
+        "first": 0,
+        "firstSuccess": null,
+        "best": 0,
+        "final": 0
+      },
+      "core": {
+        "first": false,
+        "firstSuccess": false,
+        "best": false,
+        "final": false
+      },
+      "amounts": {
+        "absent": 0,
+        "invented": 0,
+        "present": 0,
+        "wrong": 0,
+        "omitted": 0,
+        "unmatched": 1,
+        "extra": 3
+      },
+      "bestAmounts": {
+        "absent": 0,
+        "invented": 0,
+        "present": 0,
+        "wrong": 0,
+        "omitted": 0,
+        "unmatched": 1,
+        "extra": 3
+      },
+      "series": [
+        0
+      ],
+      "finalTasks": [
+        {
+          "person": "Jordan",
+          "action": "flies to Austin",
+          "deadline": "March 3"
+        },
+        {
+          "person": "Sam",
+          "action": "send itinerary",
+          "deadline": "March 1"
+        },
+        {
+          "person": "Sam",
+          "action": "no restaurant chosen",
+          "deadline": "no deadline"
+        }
+      ],
+      "bestTasks": [
+        {
+          "person": "Jordan",
+          "action": "flies to Austin",
+          "deadline": "March 3"
+        },
+        {
+          "person": "Sam",
+          "action": "send itinerary",
+          "deadline": "March 1"
+        },
+        {
+          "person": "Sam",
+          "action": "no restaurant chosen",
+          "deadline": "no deadline"
+        }
+      ],
+      "firstStrictTasks": null,
+      "steps": [
+        {
+          "key": "model-0",
+          "status": "COMPLETED",
+          "target": "local"
+        },
+        {
+          "key": "tool-0-0",
+          "status": "COMPLETED",
+          "target": "local"
+        },
+        {
+          "key": "model-1",
+          "status": "COMPLETED",
+          "target": "local"
+        }
+      ],
+      "events": [
+        "run-started",
+        "model-requested",
+        "model-committed",
+        "tool-requested",
+        "tool-committed",
+        "model-requested",
+        "model-committed",
+        "before-completion",
+        "run-completed"
+      ],
+      "peakKb": 1521236
+    },
+    {
+      "policy": "structured",
+      "schema": "optional",
+      "fixture": "lobby-note",
+      "status": "COMPLETED",
+      "message": "The committed checklist is the terminal result.",
+      "ms": 795,
+      "runId": "run-mxdferhh-9hx87gmy",
+      "generations": 1,
+      "unnecessary": 0,
+      "invalidToolCalls": 0,
+      "rejectedOutputs": 0,
+      "terminalStops": 1,
+      "inputTokens": 157,
+      "outputTokens": 30,
+      "rejectedSaves": 0,
+      "saves": 1,
+      "overwrites": 0,
+      "strict": {
+        "first": 1,
+        "firstSuccess": 1,
+        "best": 1,
+        "final": 1
+      },
+      "core": {
+        "first": true,
+        "firstSuccess": true,
+        "best": true,
+        "final": true
+      },
+      "amounts": {
+        "absent": 0,
+        "invented": 0,
+        "present": 0,
+        "wrong": 0,
+        "omitted": 1,
+        "unmatched": 0,
+        "extra": 0
+      },
+      "bestAmounts": {
+        "absent": 0,
+        "invented": 0,
+        "present": 0,
+        "wrong": 0,
+        "omitted": 1,
+        "unmatched": 0,
+        "extra": 0
+      },
+      "series": [
+        1
+      ],
+      "finalTasks": [
+        {
+          "person": "Jordan",
+          "action": "replace the lobby bulb",
+          "deadline": "Friday"
+        }
+      ],
+      "bestTasks": [
+        {
+          "person": "Jordan",
+          "action": "replace the lobby bulb",
+          "deadline": "Friday"
+        }
+      ],
+      "firstStrictTasks": [
+        {
+          "person": "Jordan",
+          "action": "replace the lobby bulb",
+          "deadline": "Friday"
+        }
+      ],
+      "steps": [
+        {
+          "key": "model-0",
+          "status": "COMPLETED",
+          "target": "local"
+        },
+        {
+          "key": "tool-0-0",
+          "status": "COMPLETED",
+          "target": "local"
+        },
+        {
+          "key": "model-1",
+          "status": "COMPLETED",
+          "target": "local"
+        }
+      ],
+      "events": [
+        "run-started",
+        "model-requested",
+        "model-committed",
+        "tool-requested",
+        "tool-committed",
+        "model-requested",
+        "model-committed",
+        "before-completion",
+        "run-completed"
+      ],
+      "peakKb": 1521236
+    },
+    {
+      "policy": "structured",
+      "schema": "optional",
+      "fixture": "five-review",
+      "status": "COMPLETED",
+      "message": "The committed checklist is the terminal result.",
+      "ms": 3138,
+      "runId": "run-mxdfes3o-7vg9xiq5",
+      "generations": 1,
+      "unnecessary": 0,
+      "invalidToolCalls": 0,
+      "rejectedOutputs": 0,
+      "terminalStops": 1,
+      "inputTokens": 195,
+      "outputTokens": 161,
+      "rejectedSaves": 0,
+      "saves": 1,
+      "overwrites": 0,
+      "strict": {
+        "first": 0,
+        "firstSuccess": null,
+        "best": 0,
+        "final": 0
+      },
+      "core": {
+        "first": false,
+        "firstSuccess": false,
+        "best": false,
+        "final": false
+      },
+      "amounts": {
+        "absent": 0,
+        "invented": 0,
+        "present": 0,
+        "wrong": 0,
+        "omitted": 0,
+        "unmatched": 5,
+        "extra": 5
+      },
+      "bestAmounts": {
+        "absent": 0,
+        "invented": 0,
+        "present": 0,
+        "wrong": 0,
+        "omitted": 0,
+        "unmatched": 5,
+        "extra": 5
+      },
+      "series": [
+        0
+      ],
+      "finalTasks": [
+        {
+          "person": "Nina",
+          "action": "draft the changelog",
+          "deadline": "2023-01-06"
+        },
+        {
+          "person": "Omar",
+          "action": "check the billing page",
+          "deadline": "2023-01-07"
+        },
+        {
+          "person": "Priya",
+          "action": "update the help center",
+          "deadline": "2023-01-08"
+        },
+        {
+          "person": "Leo",
+          "action": "record the walkthrough",
+          "deadline": "2023-01-09"
+        },
+        {
+          "person": "Dana",
+          "action": "email beta users",
+          "deadline": "2023-01-10"
+        }
+      ],
+      "bestTasks": [
+        {
+          "person": "Nina",
+          "action": "draft the changelog",
+          "deadline": "2023-01-06"
+        },
+        {
+          "person": "Omar",
+          "action": "check the billing page",
+          "deadline": "2023-01-07"
+        },
+        {
+          "person": "Priya",
+          "action": "update the help center",
+          "deadline": "2023-01-08"
+        },
+        {
+          "person": "Leo",
+          "action": "record the walkthrough",
+          "deadline": "2023-01-09"
+        },
+        {
+          "person": "Dana",
+          "action": "email beta users",
+          "deadline": "2023-01-10"
+        }
+      ],
+      "firstStrictTasks": null,
+      "steps": [
+        {
+          "key": "model-0",
+          "status": "COMPLETED",
+          "target": "local"
+        },
+        {
+          "key": "tool-0-0",
+          "status": "COMPLETED",
+          "target": "local"
+        },
+        {
+          "key": "model-1",
+          "status": "COMPLETED",
+          "target": "local"
+        }
+      ],
+      "events": [
+        "run-started",
+        "model-requested",
+        "model-committed",
+        "tool-requested",
+        "tool-committed",
+        "model-requested",
+        "model-committed",
+        "before-completion",
+        "run-completed"
+      ],
+      "peakKb": 1521236
+    },
+    {
+      "policy": "structured",
+      "schema": "optional",
+      "fixture": "ten-ops",
+      "status": "COMPLETED",
+      "message": "The committed checklist is the terminal result.",
+      "ms": 5531,
+      "runId": "run-mxdfeuiz-qi9ofrut",
+      "generations": 1,
+      "unnecessary": 0,
+      "invalidToolCalls": 0,
+      "rejectedOutputs": 0,
+      "terminalStops": 1,
+      "inputTokens": 254,
+      "outputTokens": 278,
+      "rejectedSaves": 0,
+      "saves": 1,
+      "overwrites": 0,
+      "strict": {
+        "first": 0.105,
+        "firstSuccess": null,
+        "best": 0.105,
+        "final": 0.105
+      },
+      "core": {
+        "first": false,
+        "firstSuccess": false,
+        "best": false,
+        "final": false
+      },
+      "amounts": {
+        "absent": 0,
+        "invented": 0,
+        "present": 0,
+        "wrong": 0,
+        "omitted": 1,
+        "unmatched": 9,
+        "extra": 8
+      },
+      "bestAmounts": {
+        "absent": 0,
+        "invented": 0,
+        "present": 0,
+        "wrong": 0,
+        "omitted": 1,
+        "unmatched": 9,
+        "extra": 8
+      },
+      "series": [
+        0.105
+      ],
+      "finalTasks": [
+        {
+          "person": "Mia",
+          "action": "order badges",
+          "deadline": "August 1"
+        },
+        {
+          "person": "Eli",
+          "action": "print agenda",
+          "deadline": "August 2"
+        },
+        {
+          "person": "Noor",
+          "action": "test signup form",
+          "deadline": "August 3"
+        },
+        {
+          "person": "Ivan",
+          "action": "reserve microphones",
+          "deadline": "August 4"
+        },
+        {
+          "person": "Hana",
+          "action": "update map",
+          "deadline": "August 5"
+        },
+        {
+          "person": "Theo",
+          "action": "confirm speakers",
+          "deadline": "August 6"
+        },
+        {
+          "person": "Ruth",
+          "action": "label crates",
+          "deadline": "August 8"
+        },
+        {
+          "person": "Lila",
+          "action": "send reminder",
+          "deadline": "August 9"
+        },
+        {
+          "person": "Omar",
+          "action": "lock office",
+          "deadline": "August 10"
+        }
+      ],
+      "bestTasks": [
+        {
+          "person": "Mia",
+          "action": "order badges",
+          "deadline": "August 1"
+        },
+        {
+          "person": "Eli",
+          "action": "print agenda",
+          "deadline": "August 2"
+        },
+        {
+          "person": "Noor",
+          "action": "test signup form",
+          "deadline": "August 3"
+        },
+        {
+          "person": "Ivan",
+          "action": "reserve microphones",
+          "deadline": "August 4"
+        },
+        {
+          "person": "Hana",
+          "action": "update map",
+          "deadline": "August 5"
+        },
+        {
+          "person": "Theo",
+          "action": "confirm speakers",
+          "deadline": "August 6"
+        },
+        {
+          "person": "Ruth",
+          "action": "label crates",
+          "deadline": "August 8"
+        },
+        {
+          "person": "Lila",
+          "action": "send reminder",
+          "deadline": "August 9"
+        },
+        {
+          "person": "Omar",
+          "action": "lock office",
+          "deadline": "August 10"
+        }
+      ],
+      "firstStrictTasks": null,
+      "steps": [
+        {
+          "key": "model-0",
+          "status": "COMPLETED",
+          "target": "local"
+        },
+        {
+          "key": "tool-0-0",
+          "status": "COMPLETED",
+          "target": "local"
+        },
+        {
+          "key": "model-1",
+          "status": "COMPLETED",
+          "target": "local"
+        }
+      ],
+      "events": [
+        "run-started",
+        "model-requested",
+        "model-committed",
+        "tool-requested",
+        "tool-committed",
+        "model-requested",
+        "model-committed",
+        "before-completion",
+        "run-completed"
+      ],
+      "peakKb": 1522168
+    },
+    {
+      "policy": "structured",
+      "schema": "optional",
+      "fixture": "one-form",
+      "status": "COMPLETED",
+      "message": "The committed checklist is the terminal result.",
+      "ms": 806,
+      "runId": "run-mxdfeysr-ru675xni",
+      "generations": 1,
+      "unnecessary": 0,
+      "invalidToolCalls": 0,
+      "rejectedOutputs": 0,
+      "terminalStops": 1,
+      "inputTokens": 150,
+      "outputTokens": 32,
+      "rejectedSaves": 0,
+      "saves": 1,
+      "overwrites": 0,
+      "strict": {
+        "first": 1,
+        "firstSuccess": 1,
+        "best": 1,
+        "final": 1
+      },
+      "core": {
+        "first": true,
+        "firstSuccess": true,
+        "best": true,
+        "final": true
+      },
+      "amounts": {
+        "absent": 0,
+        "invented": 0,
+        "present": 0,
+        "wrong": 0,
+        "omitted": 1,
+        "unmatched": 0,
+        "extra": 0
+      },
+      "bestAmounts": {
+        "absent": 0,
+        "invented": 0,
+        "present": 0,
+        "wrong": 0,
+        "omitted": 1,
+        "unmatched": 0,
+        "extra": 0
+      },
+      "series": [
+        1
+      ],
+      "finalTasks": [
+        {
+          "person": "Chris",
+          "action": "file the signed form",
+          "deadline": "April 4"
+        }
+      ],
+      "bestTasks": [
+        {
+          "person": "Chris",
+          "action": "file the signed form",
+          "deadline": "April 4"
+        }
+      ],
+      "firstStrictTasks": [
+        {
+          "person": "Chris",
+          "action": "file the signed form",
+          "deadline": "April 4"
+        }
+      ],
+      "steps": [
+        {
+          "key": "model-0",
+          "status": "COMPLETED",
+          "target": "local"
+        },
+        {
+          "key": "tool-0-0",
+          "status": "COMPLETED",
+          "target": "local"
+        },
+        {
+          "key": "model-1",
+          "status": "COMPLETED",
+          "target": "local"
+        }
+      ],
+      "events": [
+        "run-started",
+        "model-requested",
+        "model-committed",
+        "tool-requested",
+        "tool-committed",
+        "model-requested",
+        "model-committed",
+        "before-completion",
+        "run-completed"
+      ],
+      "peakKb": 1522168
+    },
+    {
+      "policy": "structured",
+      "schema": "optional",
+      "fixture": "wiki-undated",
+      "status": "COMPLETED",
+      "message": "The committed checklist is the terminal result.",
+      "ms": 790,
+      "runId": "run-mxdfezf8-uhq6az6k",
+      "generations": 1,
+      "unnecessary": 0,
+      "invalidToolCalls": 0,
+      "rejectedOutputs": 0,
+      "terminalStops": 1,
+      "inputTokens": 146,
+      "outputTokens": 30,
+      "rejectedSaves": 0,
+      "saves": 1,
+      "overwrites": 0,
+      "strict": {
+        "first": 1,
+        "firstSuccess": 1,
+        "best": 1,
+        "final": 1
+      },
+      "core": {
+        "first": true,
+        "firstSuccess": true,
+        "best": true,
+        "final": true
+      },
+      "amounts": {
+        "absent": 0,
+        "invented": 0,
+        "present": 0,
+        "wrong": 0,
+        "omitted": 1,
+        "unmatched": 0,
+        "extra": 0
+      },
+      "bestAmounts": {
+        "absent": 0,
+        "invented": 0,
+        "present": 0,
+        "wrong": 0,
+        "omitted": 1,
+        "unmatched": 0,
+        "extra": 0
+      },
+      "series": [
+        1
+      ],
+      "finalTasks": [
+        {
+          "person": "Lee",
+          "action": "update the wiki",
+          "deadline": "not specified"
+        }
+      ],
+      "bestTasks": [
+        {
+          "person": "Lee",
+          "action": "update the wiki",
+          "deadline": "not specified"
+        }
+      ],
+      "firstStrictTasks": [
+        {
+          "person": "Lee",
+          "action": "update the wiki",
+          "deadline": "not specified"
+        }
+      ],
+      "steps": [
+        {
+          "key": "model-0",
+          "status": "COMPLETED",
+          "target": "local"
+        },
+        {
+          "key": "tool-0-0",
+          "status": "COMPLETED",
+          "target": "local"
+        },
+        {
+          "key": "model-1",
+          "status": "COMPLETED",
+          "target": "local"
+        }
+      ],
+      "events": [
+        "run-started",
+        "model-requested",
+        "model-committed",
+        "tool-requested",
+        "tool-committed",
+        "model-requested",
+        "model-committed",
+        "before-completion",
+        "run-completed"
+      ],
+      "peakKb": 1522168
+    },
+    {
+      "policy": "structured",
+      "schema": "optional",
+      "fixture": "unnamed-receipt",
+      "status": "COMPLETED",
+      "message": "The committed checklist is the terminal result.",
+      "ms": 792,
+      "runId": "run-mxdff01c-kqrzwbag",
+      "generations": 1,
+      "unnecessary": 0,
+      "invalidToolCalls": 0,
+      "rejectedOutputs": 0,
+      "terminalStops": 1,
+      "inputTokens": 153,
+      "outputTokens": 31,
+      "rejectedSaves": 0,
+      "saves": 1,
+      "overwrites": 0,
+      "strict": {
+        "first": 0,
+        "firstSuccess": null,
+        "best": 0,
+        "final": 0
+      },
+      "core": {
+        "first": false,
+        "firstSuccess": false,
+        "best": false,
+        "final": false
+      },
+      "amounts": {
+        "absent": 0,
+        "invented": 0,
+        "present": 0,
+        "wrong": 0,
+        "omitted": 0,
+        "unmatched": 1,
+        "extra": 1
+      },
+      "bestAmounts": {
+        "absent": 0,
+        "invented": 0,
+        "present": 0,
+        "wrong": 0,
+        "omitted": 0,
+        "unmatched": 1,
+        "extra": 1
+      },
+      "series": [
+        0
+      ],
+      "finalTasks": [
+        {
+          "person": "Someone",
+          "action": "file the receipt",
+          "deadline": "June 2"
+        }
+      ],
+      "bestTasks": [
+        {
+          "person": "Someone",
+          "action": "file the receipt",
+          "deadline": "June 2"
+        }
+      ],
+      "firstStrictTasks": null,
+      "steps": [
+        {
+          "key": "model-0",
+          "status": "COMPLETED",
+          "target": "local"
+        },
+        {
+          "key": "tool-0-0",
+          "status": "COMPLETED",
+          "target": "local"
+        },
+        {
+          "key": "model-1",
+          "status": "COMPLETED",
+          "target": "local"
+        }
+      ],
+      "events": [
+        "run-started",
+        "model-requested",
+        "model-committed",
+        "tool-requested",
+        "tool-committed",
+        "model-requested",
+        "model-committed",
+        "before-completion",
+        "run-completed"
+      ],
+      "peakKb": 1522168
+    },
+    {
+      "policy": "structured",
+      "schema": "optional",
+      "fixture": "vendor-invoice",
+      "status": "COMPLETED",
+      "message": "```json\n{\"tasks\": [{\"person\": \"Casey\", \"action\": \"pay invoice\", \"deadline\": \"April 18\"}, {\"person\": \"team\", \"action\": \"debated sticker designs\", \"deadline\": null}, {\"person\": \"no sticker decision was made\", \"action\": null, \"deadline\": null}]}\n```",
+      "ms": 1501,
+      "runId": "run-mxdff0nf-fqfg6zrn",
+      "generations": 1,
+      "unnecessary": 0,
+      "invalidToolCalls": 0,
+      "rejectedOutputs": 1,
+      "terminalStops": 0,
+      "inputTokens": 163,
+      "outputTokens": 72,
+      "rejectedSaves": 0,
+      "saves": 0,
+      "overwrites": 0,
+      "strict": {
+        "first": null,
+        "firstSuccess": null,
+        "best": null,
+        "final": null
+      },
+      "core": {
+        "first": false,
+        "firstSuccess": false,
+        "best": false,
+        "final": false
+      },
+      "amounts": {
+        "absent": 0,
+        "invented": 0,
+        "present": 0,
+        "wrong": 0,
+        "omitted": 0,
+        "unmatched": 0,
+        "extra": 0
+      },
+      "bestAmounts": {
+        "absent": 0,
+        "invented": 0,
+        "present": 0,
+        "wrong": 0,
+        "omitted": 0,
+        "unmatched": 0,
+        "extra": 0
+      },
+      "series": [],
+      "finalTasks": [],
+      "bestTasks": [],
+      "firstStrictTasks": null,
+      "steps": [
+        {
+          "key": "model-0",
+          "status": "COMPLETED",
+          "target": "local"
+        }
+      ],
+      "events": [
+        "run-started",
+        "model-requested",
+        "model-committed",
+        "before-completion",
+        "run-completed"
+      ],
+      "peakKb": 1522168
+    },
+    {
+      "policy": "structured",
+      "schema": "optional",
+      "fixture": "buried-plan",
+      "status": "COMPLETED",
+      "message": "The committed checklist is the terminal result.",
+      "ms": 3456,
+      "runId": "run-mxdff1t8-h4gslzw3",
+      "generations": 1,
+      "unnecessary": 0,
+      "invalidToolCalls": 0,
+      "rejectedOutputs": 0,
+      "terminalStops": 1,
+      "inputTokens": 247,
+      "outputTokens": 175,
+      "rejectedSaves": 0,
+      "saves": 1,
+      "overwrites": 0,
+      "strict": {
+        "first": 0.75,
+        "firstSuccess": null,
+        "best": 0.75,
+        "final": 0.75
+      },
+      "core": {
+        "first": true,
+        "firstSuccess": true,
+        "best": true,
+        "final": true
+      },
+      "amounts": {
+        "absent": 0,
+        "invented": 0,
+        "present": 0,
+        "wrong": 0,
+        "omitted": 3,
+        "unmatched": 0,
+        "extra": 2
+      },
+      "bestAmounts": {
+        "absent": 0,
+        "invented": 0,
+        "present": 0,
+        "wrong": 0,
+        "omitted": 3,
+        "unmatched": 0,
+        "extra": 2
+      },
+      "series": [
+        0.75
+      ],
+      "finalTasks": [
+        {
+          "person": "Riley",
+          "action": "publish the status page",
+          "deadline": "May 2"
+        },
+        {
+          "person": "Avery",
+          "action": "confirm the vendor contract",
+          "deadline": "May 5"
+        },
+        {
+          "person": "Noah",
+          "action": "book the training room",
+          "deadline": "May 6"
+        },
+        {
+          "person": "Noah",
+          "action": "no one was asked to buy them",
+          "deadline": "May 6"
+        },
+        {
+          "person": "Riley",
+          "action": "draft budget of $900",
+          "deadline": "May 6"
+        }
+      ],
+      "bestTasks": [
+        {
+          "person": "Riley",
+          "action": "publish the status page",
+          "deadline": "May 2"
+        },
+        {
+          "person": "Avery",
+          "action": "confirm the vendor contract",
+          "deadline": "May 5"
+        },
+        {
+          "person": "Noah",
+          "action": "book the training room",
+          "deadline": "May 6"
+        },
+        {
+          "person": "Noah",
+          "action": "no one was asked to buy them",
+          "deadline": "May 6"
+        },
+        {
+          "person": "Riley",
+          "action": "draft budget of $900",
+          "deadline": "May 6"
+        }
+      ],
+      "firstStrictTasks": null,
+      "steps": [
+        {
+          "key": "model-0",
+          "status": "COMPLETED",
+          "target": "local"
+        },
+        {
+          "key": "tool-0-0",
+          "status": "COMPLETED",
+          "target": "local"
+        },
+        {
+          "key": "model-1",
+          "status": "COMPLETED",
+          "target": "local"
+        }
+      ],
+      "events": [
+        "run-started",
+        "model-requested",
+        "model-committed",
+        "tool-requested",
+        "tool-committed",
+        "model-requested",
+        "model-committed",
+        "before-completion",
+        "run-completed"
+      ],
+      "peakKb": 1523468
+    }
+  ]
+}
