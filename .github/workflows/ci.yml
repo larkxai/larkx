@@ -19,6 +19,8 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm build
+      - name: Install and typecheck the release candidate tarball
+        run: node scripts/inspect-published-sdk.mjs --local
       - run: pnpm typecheck
       - run: pnpm lint
       - run: pnpm format:check
@@ -106,5 +108,12 @@ jobs:
             -DANDROID_STL=c++_shared \
             -DCMAKE_BUILD_TYPE=Release
           cmake --build packages/react-native/build-android
-      - name: Build the same library from the published npm package
+      - name: Build the last verified published npm package
         run: node scripts/inspect-published-sdk.mjs --android
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.33.4
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build
+      - name: Build the release candidate from its packed tarball
+        run: node scripts/inspect-published-sdk.mjs --local --android
