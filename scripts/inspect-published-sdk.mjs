@@ -80,7 +80,8 @@ try {
 
   const published = JSON.parse(readFileSync(join(packedRoot, "package.json"), "utf8"));
   if (published.version !== version) throw new Error(`Tarball version is ${published.version}`);
-  if (published.license !== "Apache-2.0") throw new Error(`Tarball license is ${published.license}`);
+  if (published.license !== "Apache-2.0")
+    throw new Error(`Tarball license is ${published.license}`);
   const serialized = JSON.stringify(published);
   if (serialized.includes("workspace:"))
     throw new Error("Published package.json still references workspace:");
